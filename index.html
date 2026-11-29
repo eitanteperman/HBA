@@ -333,6 +333,10 @@
                     <span class="text-sm text-slate-700">No tengo</span>
                   </label>
                 </div>
+                <div x-show="sinGarantia()" x-cloak x-transition role="alert"
+                     class="mt-2 p-4 rounded-xl bg-amber-50 border border-amber-200 text-amber-800 text-sm font-medium">
+                  Disculpe, solo hacemos préstamos hipotecarios que tengan una propiedad como garantía únicamente. Muchas gracias.
+                </div>
               </div>
 
               <div>
@@ -360,6 +364,11 @@
                     <input type="radio" x-model="form.localidad" value="Otro" class="w-4 h-4 accent-[#778873]">
                     <span class="text-sm text-slate-700">Otro</span>
                   </label>
+                </div>
+                <div x-show="form.localidad === 'Otro'" x-cloak x-transition class="mt-2">
+                  <input type="text" x-model="form.localidadOtro" x-ref="localidadOtroInput"
+                    :required="form.localidad === 'Otro'" placeholder="¿Cuál es tu localidad?" aria-label="Indicá tu localidad"
+                    class="w-full px-4 py-3 rounded-xl border border-slate-200 text-slate-800 focus:outline-none focus:ring-2 focus:ring-[#778873]/30 focus:border-[#778873] text-sm placeholder-slate-400">
                 </div>
               </div>
 
@@ -1153,29 +1162,40 @@
     function loanForm() {
       return {
         emailStatus: '',
-        form: { monto: '', garantia: '', localidad: '', nombre: '', telefono: '', email: '' },
+        form: { monto: '', garantia: '', localidad: '', localidadOtro: '', nombre: '', telefono: '', email: '' },
+        init() {
+          this.$watch('form.localidad', v => {
+            if (v === 'Otro') this.$nextTick(() => this.$refs.localidadOtroInput.focus());
+          });
+        },
+        sinGarantia() { return this.form.garantia === 'No tengo'; },
+        _zona() {
+          return this.form.localidad === 'Otro'
+            ? 'Otro: ' + (this.form.localidadOtro.trim() || '-')
+            : (this.form.localidad || '-');
+        },
         _msg() {
           return [
             'Hola, consulto desde la web de Hipotecas Buenos Aires:',
             '• Monto: '    + (this.form.monto     || '-'),
             '• Garantía: ' + (this.form.garantia  || '-'),
-            '• Zona: '     + (this.form.localidad || '-'),
+            '• Zona: '     + this._zona(),
             '• Nombre: '   + (this.form.nombre    || '-'),
             '• Teléfono: ' + (this.form.telefono  || '-'),
             '• Email: '    + (this.form.email     || '-'),
           ].join('\n');
         },
         submitWA(formEl) {
-          if (!formEl.reportValidity()) return;
+          if (this.sinGarantia() || !formEl.reportValidity()) return;
           trackLead('hero', 'whatsapp');
           window.open(buildWAUrl(this._msg()), '_blank');
         },
         async submitEmail(formEl) {
-          if (!validateWithEmail(formEl, this.$refs.emailInput) || this.emailStatus === 'sending') return;
+          if (this.sinGarantia() || !validateWithEmail(formEl, this.$refs.emailInput) || this.emailStatus === 'sending') return;
           this.emailStatus = 'sending';
           const ok = await sendEmailLead('Solicitud de préstamo - Hipotecas Buenos Aires', this._msg(), 'hero', this.form.email);
           this.emailStatus = ok ? 'sent' : 'error';
-          if (ok) this.form = { monto: '', garantia: '', localidad: '', nombre: '', telefono: '', email: '' };
+          if (ok) this.form = { monto: '', garantia: '', localidad: '', localidadOtro: '', nombre: '', telefono: '', email: '' };
         }
       }
     }
