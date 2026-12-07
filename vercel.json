@@ -1,0 +1,33 @@
+{
+  "$schema": "https://openapi.vercel.sh/vercel.json",
+  "trailingSlash": false,
+  "redirects": [
+    {
+      "source": "/index.html",
+      "destination": "https://www.hipotecasbuenosaires.com/",
+      "permanent": true
+    },
+    {
+      "source": "/prestamo-con-garantia-hipotecaria.html",
+      "destination": "https://www.hipotecasbuenosaires.com/prestamo-con-garantia-hipotecaria",
+      "permanent": true
+    },
+    {
+      "source": "/:path*",
+      "has": [
+        {
+          "type": "host",
+          "value": "hba-seven.vercel.app"
+        }
+      ],
+      "destination": "https://www.hipotecasbuenosaires.com/:path*",
+      "permanent": true
+    }
+  ],
+  "rewrites": [
+    {
+      "source": "/prestamo-con-garantia-hipotecaria",
+      "destination": "/prestamo-con-garantia-hipotecaria.html"
+    }
+  ]
+}
