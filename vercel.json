@@ -3,6 +3,17 @@
   "trailingSlash": false,
   "redirects": [
     {
+      "source": "/",
+      "has": [
+        {
+          "type": "host",
+          "value": "hba-seven.vercel.app"
+        }
+      ],
+      "destination": "https://www.hipotecasbuenosaires.com/",
+      "permanent": true
+    },
+    {
       "source": "/index.html",
       "destination": "https://www.hipotecasbuenosaires.com/",
       "permanent": true
