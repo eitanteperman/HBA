@@ -41,7 +41,6 @@
     "description": "Préstamos hipotecarios privados no bancarios en Capital Federal y Zona Norte de Buenos Aires. Condiciones según cada operación y fondos de destino libre.",
     "url": "https://www.hipotecasbuenosaires.com/",
     "telephone": "+5491178229764",
-    "email": "infohipotecasbuenosaires@gmail.com",
     "address": {
       "@type": "PostalAddress",
       "streetAddress": "La Pampa 2540",
@@ -161,15 +160,10 @@
 
         <!-- Desktop CTAs -->
         <div class="hidden lg:flex items-center gap-3">
-          <button @click="$dispatch('open-quick-modal')" :disabled="$store.lead.sinGarantia" :title="$store.lead.sinGarantia ? 'Solo préstamos con propiedad como garantía' : null"
+          <button @click="goToLoanForm()" :disabled="$store.lead.sinGarantia" :title="$store.lead.sinGarantia ? 'Solo préstamos con propiedad como garantía' : null"
              class="inline-flex items-center gap-2 px-4 py-2 rounded-xl bg-[#25D366] text-white text-sm font-semibold hover:bg-[#1ebe5a] transition-colors shadow-sm disabled:opacity-40 disabled:cursor-not-allowed disabled:pointer-events-none">
             <svg class="w-4 h-4" fill="currentColor" viewBox="0 0 24 24" aria-hidden="true"><path d="M17.472 14.382c-.297-.149-1.758-.867-2.03-.967-.273-.099-.471-.148-.67.15-.197.297-.767.966-.94 1.164-.173.199-.347.223-.644.075-.297-.15-1.255-.463-2.39-1.475-.883-.788-1.48-1.761-1.653-2.059-.173-.297-.018-.458.13-.606.134-.133.298-.347.446-.52.149-.174.198-.298.298-.497.099-.198.05-.371-.025-.52-.075-.149-.669-1.612-.916-2.207-.242-.579-.487-.5-.669-.51-.173-.008-.371-.01-.57-.01-.198 0-.52.074-.792.372-.272.297-1.04 1.016-1.04 2.479 0 1.462 1.065 2.875 1.213 3.074.149.198 2.096 3.2 5.077 4.487.709.306 1.262.489 1.694.625.712.227 1.36.195 1.871.118.571-.085 1.758-.719 2.006-1.413.248-.694.248-1.289.173-1.413-.074-.124-.272-.198-.57-.347m-5.421 7.403h-.004a9.87 9.87 0 01-5.031-1.378l-.361-.214-3.741.982.998-3.648-.235-.374a9.86 9.86 0 01-1.51-5.26c.001-5.45 4.436-9.884 9.888-9.884 2.64 0 5.122 1.03 6.988 2.898a9.825 9.825 0 012.893 6.994c-.003 5.45-4.437 9.884-9.885 9.884m8.413-18.297A11.815 11.815 0 0012.05 0C5.495 0 .16 5.335.157 11.892c0 2.096.547 4.142 1.588 5.945L.057 24l6.305-1.654a11.882 11.882 0 005.683 1.448h.005c6.554 0 11.89-5.335 11.893-11.893a11.821 11.821 0 00-3.48-8.413Z"/></svg>
             WhatsApp
-          </button>
-          <button @click="$dispatch('open-quick-modal')" :disabled="$store.lead.sinGarantia" :title="$store.lead.sinGarantia ? 'Solo préstamos con propiedad como garantía' : null"
-             class="inline-flex items-center gap-2 px-4 py-2 rounded-xl bg-[#778873] text-white text-sm font-semibold hover:bg-[#5C6A57] transition-colors shadow-sm disabled:opacity-40 disabled:cursor-not-allowed disabled:pointer-events-none">
-            <svg class="w-4 h-4" fill="none" stroke="currentColor" viewBox="0 0 24 24" aria-hidden="true"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M3 8l7.89 5.26a2 2 0 002.22 0L21 8M5 19h14a2 2 0 002-2V7a2 2 0 00-2-2H5a2 2 0 00-2 2v10a2 2 0 002 2z"/></svg>
-            Email
           </button>
           <a href="#consultar" class="px-5 py-2 rounded-xl bg-slate-800 text-white text-sm font-bold hover:bg-slate-900 transition-colors shadow-sm">
             Solicitar préstamo
@@ -207,15 +201,10 @@
         <a href="#faq"           @click="open = false" class="text-slate-700 font-medium py-3 px-3 rounded-lg hover:bg-[#EDE9E3] hover:text-[#778873] transition-colors">Preguntas Frecuentes</a>
         <a href="#contacto"      @click="open = false" class="text-slate-700 font-medium py-3 px-3 rounded-lg hover:bg-[#EDE9E3] hover:text-[#778873] transition-colors">Contacto</a>
         <div class="pt-3 mt-2 flex flex-col gap-3 border-t border-slate-100">
-          <button @click="open = false; $dispatch('open-quick-modal')" :disabled="$store.lead.sinGarantia" :title="$store.lead.sinGarantia ? 'Solo préstamos con propiedad como garantía' : null"
+          <button @click="open = false; goToLoanForm()" :disabled="$store.lead.sinGarantia" :title="$store.lead.sinGarantia ? 'Solo préstamos con propiedad como garantía' : null"
              class="flex items-center justify-center gap-2 py-3 px-4 rounded-xl bg-[#25D366] text-white font-semibold disabled:opacity-40 disabled:cursor-not-allowed disabled:pointer-events-none">
             <svg class="w-5 h-5" fill="currentColor" viewBox="0 0 24 24" aria-hidden="true"><path d="M17.472 14.382c-.297-.149-1.758-.867-2.03-.967-.273-.099-.471-.148-.67.15-.197.297-.767.966-.94 1.164-.173.199-.347.223-.644.075-.297-.15-1.255-.463-2.39-1.475-.883-.788-1.48-1.761-1.653-2.059-.173-.297-.018-.458.13-.606.134-.133.298-.347.446-.52.149-.174.198-.298.298-.497.099-.198.05-.371-.025-.52-.075-.149-.669-1.612-.916-2.207-.242-.579-.487-.5-.669-.51-.173-.008-.371-.01-.57-.01-.198 0-.52.074-.792.372-.272.297-1.04 1.016-1.04 2.479 0 1.462 1.065 2.875 1.213 3.074.149.198 2.096 3.2 5.077 4.487.709.306 1.262.489 1.694.625.712.227 1.36.195 1.871.118.571-.085 1.758-.719 2.006-1.413.248-.694.248-1.289.173-1.413-.074-.124-.272-.198-.57-.347m-5.421 7.403h-.004a9.87 9.87 0 01-5.031-1.378l-.361-.214-3.741.982.998-3.648-.235-.374a9.86 9.86 0 01-1.51-5.26c.001-5.45 4.436-9.884 9.888-9.884 2.64 0 5.122 1.03 6.988 2.898a9.825 9.825 0 012.893 6.994c-.003 5.45-4.437 9.884-9.885 9.884m8.413-18.297A11.815 11.815 0 0012.05 0C5.495 0 .16 5.335.157 11.892c0 2.096.547 4.142 1.588 5.945L.057 24l6.305-1.654a11.882 11.882 0 005.683 1.448h.005c6.554 0 11.89-5.335 11.893-11.893a11.821 11.821 0 00-3.48-8.413Z"/></svg>
             WhatsApp
-          </button>
-          <button @click="open = false; $dispatch('open-quick-modal')" :disabled="$store.lead.sinGarantia" :title="$store.lead.sinGarantia ? 'Solo préstamos con propiedad como garantía' : null"
-             class="flex items-center justify-center gap-2 py-3 px-4 rounded-xl bg-[#778873] text-white font-semibold disabled:opacity-40 disabled:cursor-not-allowed disabled:pointer-events-none">
-            <svg class="w-5 h-5" fill="none" stroke="currentColor" viewBox="0 0 24 24" aria-hidden="true"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M3 8l7.89 5.26a2 2 0 002.22 0L21 8M5 19h14a2 2 0 002-2V7a2 2 0 00-2-2H5a2 2 0 00-2 2v10a2 2 0 002 2z"/></svg>
-            Email
           </button>
           <a href="#consultar" @click="open = false"
              class="text-center py-3 px-4 rounded-xl bg-slate-800 text-white font-bold">
@@ -289,8 +278,8 @@
           </div>
 
           <!-- Right: Form card -->
-          <div id="consultar" class="bg-white rounded-3xl shadow-2xl p-8">
-            <h2 class="text-xl font-bold text-slate-900 mb-1">Consultá tu préstamo:</h2>
+          <div id="consultar" class="scroll-mt-24 bg-white rounded-3xl shadow-2xl p-8">
+            <h2 id="loan-form-heading" tabindex="-1" class="text-xl font-bold text-slate-900 mb-1">Consultá tu préstamo:</h2>
             <p class="text-sm text-slate-500 mb-6">Consultas y asesoramiento sin compromiso<br>Nos contactaremos a la brevedad</p>
 
             <form x-data="loanForm()" x-ref="heroForm" @submit.prevent="submitWA($refs.heroForm)" class="space-y-4">
@@ -385,37 +374,14 @@
                   class="w-full px-4 py-3 rounded-xl border border-slate-200 text-slate-800 focus:outline-none focus:ring-2 focus:ring-[#778873]/30 focus:border-[#778873] text-sm placeholder-slate-400">
               </div>
 
-              <div>
-                <label class="block text-xs font-semibold text-slate-700 uppercase tracking-wide mb-1.5">
-                  Email <span class="normal-case font-normal tracking-normal text-slate-400">(obligatorio si enviás por email)</span>
-                </label>
-                <input type="email" x-model="form.email" x-ref="emailInput" placeholder="tu@email.com"
-                  class="w-full px-4 py-3 rounded-xl border border-slate-200 text-slate-800 focus:outline-none focus:ring-2 focus:ring-[#778873]/30 focus:border-[#778873] text-sm placeholder-slate-400">
-              </div>
-
-              <div class="grid grid-cols-2 gap-3 mt-2">
+              <div class="grid mt-2">
                 <button type="submit" :disabled="sinGarantia()"
                   class="py-4 rounded-xl bg-[#25D366] text-white font-bold text-sm hover:bg-[#1ebe5a] active:scale-[0.98] transition-all flex items-center justify-center gap-2 disabled:opacity-40 disabled:cursor-not-allowed disabled:hover:bg-[#25D366] disabled:active:scale-100">
                   <svg class="w-4 h-4 flex-shrink-0" fill="currentColor" viewBox="0 0 24 24" aria-hidden="true"><path d="M17.472 14.382c-.297-.149-1.758-.867-2.03-.967-.273-.099-.471-.148-.67.15-.197.297-.767.966-.94 1.164-.173.199-.347.223-.644.075-.297-.15-1.255-.463-2.39-1.475-.883-.788-1.48-1.761-1.653-2.059-.173-.297-.018-.458.13-.606.134-.133.298-.347.446-.52.149-.174.198-.298.298-.497.099-.198.05-.371-.025-.52-.075-.149-.669-1.612-.916-2.207-.242-.579-.487-.5-.669-.51-.173-.008-.371-.01-.57-.01-.198 0-.52.074-.792.372-.272.297-1.04 1.016-1.04 2.479 0 1.462 1.065 2.875 1.213 3.074.149.198 2.096 3.2 5.077 4.487.709.306 1.262.489 1.694.625.712.227 1.36.195 1.871.118.571-.085 1.758-.719 2.006-1.413.248-.694.248-1.289.173-1.413-.074-.124-.272-.198-.57-.347m-5.421 7.403h-.004a9.87 9.87 0 01-5.031-1.378l-.361-.214-3.741.982.998-3.648-.235-.374a9.86 9.86 0 01-1.51-5.26c.001-5.45 4.436-9.884 9.888-9.884 2.64 0 5.122 1.03 6.988 2.898a9.825 9.825 0 012.893 6.994c-.003 5.45-4.437 9.884-9.885 9.884m8.413-18.297A11.815 11.815 0 0012.05 0C5.495 0 .16 5.335.157 11.892c0 2.096.547 4.142 1.588 5.945L.057 24l6.305-1.654a11.882 11.882 0 005.683 1.448h.005c6.554 0 11.89-5.335 11.893-11.893a11.821 11.821 0 00-3.48-8.413Z"/></svg>
-                  WhatsApp
-                </button>
-                <button type="button" @click="submitEmail($refs.heroForm)" :disabled="sinGarantia() || emailStatus === 'sending'"
-                  :class="sinGarantia() ? 'disabled:opacity-40 disabled:cursor-not-allowed disabled:hover:bg-[#778873] disabled:active:scale-100' : 'disabled:opacity-60 disabled:cursor-wait'"
-                  class="py-4 rounded-xl bg-[#778873] text-white font-bold text-sm hover:bg-[#5C6A57] active:scale-[0.98] transition-all flex items-center justify-center gap-2">
-                  <svg class="w-4 h-4 flex-shrink-0" fill="none" stroke="currentColor" viewBox="0 0 24 24" aria-hidden="true"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M3 8l7.89 5.26a2 2 0 002.22 0L21 8M5 19h14a2 2 0 002-2V7a2 2 0 00-2-2H5a2 2 0 00-2 2v10a2 2 0 002 2z"/></svg>
-                  <span x-text="emailStatus === 'sending' ? 'Enviando…' : 'Email'">Email</span>
+                  Continuar por WhatsApp
                 </button>
               </div>
-              <div x-show="emailStatus === 'sent'" x-cloak x-transition
-                   class="p-4 rounded-xl bg-emerald-50 border border-emerald-200 text-emerald-800 text-sm font-medium text-center">
-                ¡Mensaje enviado! Te respondemos en menos de 24 hs hábiles.
-              </div>
-              <div x-show="emailStatus === 'error'" x-cloak x-transition
-                   class="p-4 rounded-xl bg-red-50 border border-red-200 text-red-700 text-sm font-medium text-center">
-                No se pudo enviar el email. Probá por WhatsApp o escribinos a infohipotecasbuenosaires@gmail.com
-              </div>
-
-              <p class="text-xs text-slate-400 text-center">Tus datos son confidenciales. Sin costo ni compromiso.</p>
+              <p class="text-xs text-slate-400 text-center">Revisá el mensaje y envialo desde WhatsApp. Sin costo ni compromiso.</p>
             </form>
           </div>
 
@@ -748,14 +714,10 @@
         </div>
       </div>
 
-      <div id="contacto" class="border-t border-white/15 py-10 grid sm:grid-cols-3 gap-8">
+      <div id="contacto" x-data class="border-t border-white/15 py-10 grid sm:grid-cols-2 gap-8">
         <div>
-          <p class="text-xs font-semibold uppercase tracking-widest text-white/50 mb-2">Teléfono / WhatsApp</p>
-          <a href="https://wa.me/5491178229764" target="_blank" rel="noopener" class="text-white/90 hover:text-white hover:underline">+54 9 11 7822-9764</a>
-        </div>
-        <div>
-          <p class="text-xs font-semibold uppercase tracking-widest text-white/50 mb-2">Email</p>
-          <a href="mailto:infohipotecasbuenosaires@gmail.com" class="text-white/90 hover:text-white hover:underline break-all">infohipotecasbuenosaires@gmail.com</a>
+          <p class="text-xs font-semibold uppercase tracking-widest text-white/50 mb-2">WhatsApp</p>
+          <button type="button" @click="goToLoanForm()" :disabled="$store.lead.sinGarantia" class="text-white/90 hover:text-white hover:underline disabled:opacity-40 disabled:cursor-not-allowed">Consultar por WhatsApp</button>
         </div>
         <div>
           <p class="text-xs font-semibold uppercase tracking-widest text-white/50 mb-2">Dirección</p>
@@ -781,151 +743,28 @@
     </div>
   </footer>
 
-  <!-- Floating buttons: WhatsApp + Email (both open the quick modal) -->
-  <div x-data="quickModal()" @open-quick-modal.window="open()" class="fixed bottom-6 right-6 z-50 flex flex-col gap-3 items-end">
-
-    <!-- Email float -->
-    <button @click="open()" :disabled="$store.lead.sinGarantia" :title="$store.lead.sinGarantia ? 'Solo préstamos con propiedad como garantía' : null"
-            class="w-12 h-12 rounded-full bg-[#778873] disabled:opacity-40 disabled:cursor-not-allowed disabled:pointer-events-none shadow-lg hover:shadow-xl flex items-center justify-center hover:scale-110 active:scale-95 transition-all duration-200"
-            aria-label="Contactar por email">
-      <svg class="w-6 h-6 text-white" fill="none" stroke="currentColor" viewBox="0 0 24 24" aria-hidden="true">
-        <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M3 8l7.89 5.26a2 2 0 002.22 0L21 8M5 19h14a2 2 0 002-2V7a2 2 0 00-2-2H5a2 2 0 00-2 2v10a2 2 0 002 2z"/>
-      </svg>
-    </button>
+  <!-- Floating WhatsApp shortcut to the loan form -->
+  <div x-data class="fixed bottom-6 right-6 z-50">
 
     <!-- WhatsApp float -->
-    <button @click="open()" :disabled="$store.lead.sinGarantia" :title="$store.lead.sinGarantia ? 'Solo préstamos con propiedad como garantía' : null"
+    <button @click="goToLoanForm()" :disabled="$store.lead.sinGarantia" :title="$store.lead.sinGarantia ? 'Solo préstamos con propiedad como garantía' : null"
             class="w-14 h-14 rounded-full bg-[#25D366] disabled:opacity-40 disabled:cursor-not-allowed disabled:pointer-events-none shadow-lg hover:shadow-xl flex items-center justify-center hover:scale-110 active:scale-95 transition-all duration-200"
             aria-label="Contactar por WhatsApp">
       <svg class="w-8 h-8 text-white" fill="currentColor" viewBox="0 0 24 24" aria-hidden="true"><path d="M17.472 14.382c-.297-.149-1.758-.867-2.03-.967-.273-.099-.471-.148-.67.15-.197.297-.767.966-.94 1.164-.173.199-.347.223-.644.075-.297-.15-1.255-.463-2.39-1.475-.883-.788-1.48-1.761-1.653-2.059-.173-.297-.018-.458.13-.606.134-.133.298-.347.446-.52.149-.174.198-.298.298-.497.099-.198.05-.371-.025-.52-.075-.149-.669-1.612-.916-2.207-.242-.579-.487-.5-.669-.51-.173-.008-.371-.01-.57-.01-.198 0-.52.074-.792.372-.272.297-1.04 1.016-1.04 2.479 0 1.462 1.065 2.875 1.213 3.074.149.198 2.096 3.2 5.077 4.487.709.306 1.262.489 1.694.625.712.227 1.36.195 1.871.118.571-.085 1.758-.719 2.006-1.413.248-.694.248-1.289.173-1.413-.074-.124-.272-.198-.57-.347m-5.421 7.403h-.004a9.87 9.87 0 01-5.031-1.378l-.361-.214-3.741.982.998-3.648-.235-.374a9.86 9.86 0 01-1.51-5.26c.001-5.45 4.436-9.884 9.888-9.884 2.64 0 5.122 1.03 6.988 2.898a9.825 9.825 0 012.893 6.994c-.003 5.45-4.437 9.884-9.885 9.884m8.413-18.297A11.815 11.815 0 0012.05 0C5.495 0 .16 5.335.157 11.892c0 2.096.547 4.142 1.588 5.945L.057 24l6.305-1.654a11.882 11.882 0 005.683 1.448h.005c6.554 0 11.89-5.335 11.893-11.893a11.821 11.821 0 00-3.48-8.413Z"/></svg>
     </button>
 
-    <!-- Quick contact modal -->
-    <div x-show="isOpen" x-cloak
-         x-transition:enter="transition ease-out duration-200"
-         x-transition:enter-start="opacity-0 scale-95"
-         x-transition:enter-end="opacity-100 scale-100"
-         x-transition:leave="transition ease-in duration-150"
-         x-transition:leave-start="opacity-100 scale-100"
-         x-transition:leave-end="opacity-0 scale-95"
-         class="fixed inset-0 z-[200] flex items-center justify-center p-4"
-         style="transform-origin: bottom right;">
-
-      <!-- Backdrop -->
-      <div class="absolute inset-0 bg-black/50 backdrop-blur-sm" @click="close()" aria-hidden="true"></div>
-
-      <!-- Modal card -->
-      <div class="relative bg-white rounded-3xl shadow-2xl w-full max-w-lg p-8 overflow-y-auto max-h-[90vh]" @click.stop>
-
-        <!-- Header -->
-        <div class="flex items-start justify-between mb-6">
-          <div>
-            <h2 class="font-display font-bold text-2xl text-slate-900">Contanos tu consulta</h2>
-            <p class="text-sm text-slate-500 mt-1">Completá los datos y te respondemos rápido.</p>
-          </div>
-          <button @click="close()" class="w-8 h-8 rounded-full bg-[#F5F2ED] flex items-center justify-center text-slate-500 hover:bg-slate-200 transition-colors flex-shrink-0 ml-4" aria-label="Cerrar">
-            <svg class="w-4 h-4" fill="none" stroke="currentColor" viewBox="0 0 24 24" aria-hidden="true"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M6 18L18 6M6 6l12 12"/></svg>
-          </button>
-        </div>
-
-        <!-- Fields -->
-        <div class="space-y-4">
-
-          <div class="grid sm:grid-cols-2 gap-4">
-            <div>
-              <label class="block text-xs font-semibold text-slate-700 uppercase tracking-wide mb-1.5">Nombre y Apellido <span class="text-red-500" aria-hidden="true">*</span></label>
-              <input type="text" x-model="form.nombre" placeholder="Juan García"
-                class="w-full px-4 py-3 rounded-xl border border-slate-200 text-slate-800 focus:outline-none focus:ring-2 focus:ring-[#778873]/30 focus:border-[#778873] text-sm placeholder-slate-400">
-            </div>
-            <div>
-              <label class="block text-xs font-semibold text-slate-700 uppercase tracking-wide mb-1.5">Teléfono / WhatsApp <span class="text-red-500" aria-hidden="true">*</span></label>
-              <input type="tel" x-model="form.telefono" placeholder="+54 11 0000-0000"
-                class="w-full px-4 py-3 rounded-xl border border-slate-200 text-slate-800 focus:outline-none focus:ring-2 focus:ring-[#778873]/30 focus:border-[#778873] text-sm placeholder-slate-400">
-            </div>
-          </div>
-
-          <div>
-            <label class="block text-xs font-semibold text-slate-700 uppercase tracking-wide mb-1.5">Email <span class="normal-case font-normal tracking-normal text-slate-400">(obligatorio si enviás por email)</span></label>
-            <input type="email" x-model="form.email" placeholder="tu@email.com"
-              class="w-full px-4 py-3 rounded-xl border border-slate-200 text-slate-800 focus:outline-none focus:ring-2 focus:ring-[#778873]/30 focus:border-[#778873] text-sm placeholder-slate-400">
-          </div>
-
-          <div class="grid sm:grid-cols-2 gap-4">
-            <div>
-              <label class="block text-xs font-semibold text-slate-700 uppercase tracking-wide mb-1.5">Zona</label>
-              <select x-model="form.zona"
-                class="w-full px-4 py-3 rounded-xl border border-slate-200 text-slate-800 bg-white focus:outline-none focus:ring-2 focus:ring-[#778873]/30 focus:border-[#778873] text-sm">
-                <option value="">Seleccioná tu zona</option>
-                <option value="Capital Federal">Capital Federal</option>
-                <option value="Zona Norte GBA">Zona Norte GBA</option>
-                <option value="Zona Sur GBA">Zona Sur GBA</option>
-                <option value="Zona Oeste GBA">Zona Oeste GBA</option>
-                <option value="Otra">Otra</option>
-              </select>
-            </div>
-            <div>
-              <label class="block text-xs font-semibold text-slate-700 uppercase tracking-wide mb-1.5">Monto aproximado</label>
-              <select x-model="form.monto"
-                class="w-full px-4 py-3 rounded-xl border border-slate-200 text-slate-800 bg-white focus:outline-none focus:ring-2 focus:ring-[#778873]/30 focus:border-[#778873] text-sm">
-                <option value="">Seleccioná un rango</option>
-                <option value="USD 6.000 – 15.000">USD 6.000 – 15.000</option>
-                <option value="USD 15.000 – 50.000">USD 15.000 – 50.000</option>
-                <option value="USD 50.000 o más">USD 50.000 o más</option>
-              </select>
-            </div>
-          </div>
-
-          <div>
-            <label class="block text-xs font-semibold text-slate-700 uppercase tracking-wide mb-1.5">Mensaje (opcional)</label>
-            <textarea x-model="form.mensaje" rows="3" placeholder="Contanos brevemente tu situación o consulta..."
-              class="w-full px-4 py-3 rounded-xl border border-slate-200 text-slate-800 focus:outline-none focus:ring-2 focus:ring-[#778873]/30 focus:border-[#778873] text-sm placeholder-slate-400 resize-none"></textarea>
-          </div>
-
-          <!-- Validation hint -->
-          <p x-show="!valid() && emailStatus !== 'sent'" class="text-xs text-red-500">* Completá nombre y teléfono para continuar.</p>
-          <p x-show="valid() && !validEmail()" class="text-xs text-slate-500">Para enviar por email, completá también tu email.</p>
-
-          <!-- Send buttons -->
-          <div class="grid grid-cols-2 gap-3 pt-1">
-            <button @click="sendWA()" :disabled="!valid()"
-              class="flex items-center justify-center gap-2 py-3.5 rounded-xl bg-[#25D366] text-white font-semibold text-sm hover:bg-[#1ebe5a] disabled:opacity-40 disabled:cursor-not-allowed transition-all active:scale-[0.98]">
-              <svg class="w-5 h-5 flex-shrink-0" fill="currentColor" viewBox="0 0 24 24" aria-hidden="true"><path d="M17.472 14.382c-.297-.149-1.758-.867-2.03-.967-.273-.099-.471-.148-.67.15-.197.297-.767.966-.94 1.164-.173.199-.347.223-.644.075-.297-.15-1.255-.463-2.39-1.475-.883-.788-1.48-1.761-1.653-2.059-.173-.297-.018-.458.13-.606.134-.133.298-.347.446-.52.149-.174.198-.298.298-.497.099-.198.05-.371-.025-.52-.075-.149-.669-1.612-.916-2.207-.242-.579-.487-.5-.669-.51-.173-.008-.371-.01-.57-.01-.198 0-.52.074-.792.372-.272.297-1.04 1.016-1.04 2.479 0 1.462 1.065 2.875 1.213 3.074.149.198 2.096 3.2 5.077 4.487.709.306 1.262.489 1.694.625.712.227 1.36.195 1.871.118.571-.085 1.758-.719 2.006-1.413.248-.694.248-1.289.173-1.413-.074-.124-.272-.198-.57-.347m-5.421 7.403h-.004a9.87 9.87 0 01-5.031-1.378l-.361-.214-3.741.982.998-3.648-.235-.374a9.86 9.86 0 01-1.51-5.26c.001-5.45 4.436-9.884 9.888-9.884 2.64 0 5.122 1.03 6.988 2.898a9.825 9.825 0 012.893 6.994c-.003 5.45-4.437 9.884-9.885 9.884m8.413-18.297A11.815 11.815 0 0012.05 0C5.495 0 .16 5.335.157 11.892c0 2.096.547 4.142 1.588 5.945L.057 24l6.305-1.654a11.882 11.882 0 005.683 1.448h.005c6.554 0 11.89-5.335 11.893-11.893a11.821 11.821 0 00-3.48-8.413Z"/></svg>
-              WhatsApp
-            </button>
-            <button @click="sendEmail()" :disabled="!validEmail() || emailStatus === 'sending'"
-              class="flex items-center justify-center gap-2 py-3.5 rounded-xl bg-[#778873] text-white font-semibold text-sm hover:bg-[#5C6A57] disabled:opacity-40 disabled:cursor-not-allowed transition-all active:scale-[0.98]">
-              <svg class="w-5 h-5 flex-shrink-0" fill="none" stroke="currentColor" viewBox="0 0 24 24" aria-hidden="true">
-                <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M3 8l7.89 5.26a2 2 0 002.22 0L21 8M5 19h14a2 2 0 002-2V7a2 2 0 00-2-2H5a2 2 0 00-2 2v10a2 2 0 002 2z"/>
-              </svg>
-              <span x-text="emailStatus === 'sending' ? 'Enviando…' : 'Email'">Email</span>
-            </button>
-          </div>
-
-          <div x-ref="emailStatusMsg">
-          <div x-show="emailStatus === 'sent'" x-cloak x-transition
-               class="p-4 rounded-xl bg-emerald-50 border border-emerald-200 text-emerald-800 text-sm font-medium text-center">
-            ¡Mensaje enviado! Te respondemos en menos de 24 hs hábiles.
-          </div>
-          <div x-show="emailStatus === 'error'" x-cloak x-transition
-               class="p-4 rounded-xl bg-red-50 border border-red-200 text-red-700 text-sm font-medium text-center">
-            No se pudo enviar el email. Probá por WhatsApp o escribinos a infohipotecasbuenosaires@gmail.com
-          </div>
-          </div>
-        </div>
-
-      </div>
-    </div>
   </div>
 
   <script>
     const WA_NUMBER = '5491178229764';
-    const EMAIL     = 'infohipotecasbuenosaires@gmail.com';
 
     function buildWAUrl(text) {
       return 'https://wa.me/' + WA_NUMBER + '?text=' + encodeURIComponent(text);
     }
-    function buildEmailUrl(subject, text) {
-      return 'mailto:' + EMAIL + '?subject=' + encodeURIComponent(subject) + '&body=' + encodeURIComponent(text);
+
+    function goToLoanForm() {
+      document.getElementById('consultar').scrollIntoView({ block: 'start' });
+      document.getElementById('loan-form-heading').focus({ preventScroll: true });
     }
 
     /* ── Google Ads lead tracking ──
@@ -939,89 +778,6 @@
       if (ADS_LEAD_LABEL) gtag('event', 'conversion', { send_to: ADS_ID + '/' + ADS_LEAD_LABEL });
     }
 
-    /* ── Email sending ──
-       With a Web3Forms access key the message is sent straight from the page to
-       EMAIL (no email app needed). Without one, falls back to a mailto: link. */
-    // Email button: the visitor's email becomes required so we can reply to them.
-    function validateWithEmail(formEl, emailEl) {
-      emailEl.required = true;
-      const ok = formEl.reportValidity();
-      emailEl.required = false;
-      return ok;
-    }
-    const WEB3FORMS_KEY = 'a9a64b89-4d6f-49d1-b574-5bc0046fc694';
-    async function sendEmailLead(subject, text, source, replyTo) {
-      if (!WEB3FORMS_KEY) {
-        trackLead(source, 'email');
-        window.location.href = buildEmailUrl(subject, text);
-        return true;
-      }
-      try {
-        const res = await fetch('https://api.web3forms.com/submit', {
-          method: 'POST',
-          headers: { 'Content-Type': 'application/json', 'Accept': 'application/json' },
-          body: JSON.stringify({
-            access_key: WEB3FORMS_KEY,
-            subject: subject,
-            from_name: 'Web Hipotecas Buenos Aires',
-            email: replyTo || undefined,
-            replyto: replyTo || undefined,
-            message: text
-          })
-        });
-        const data = await res.json();
-        if (!data.success) return false;
-        trackLead(source, 'email');
-        return true;
-      } catch (e) {
-        return false;
-      }
-    }
-
-    /* ── Quick-contact modal (triggered from header & floating buttons) ── */
-    function quickModal() {
-      return {
-        isOpen: false,
-        emailStatus: '',
-        form: { nombre: '', telefono: '', email: '', zona: '', monto: '', mensaje: '' },
-        open() { if (Alpine.store('lead').sinGarantia) return; this.isOpen = true; document.body.style.overflow = 'hidden'; },
-        close() {
-          this.isOpen = false;
-          this.emailStatus = '';
-          document.body.style.overflow = '';
-          this.form = { nombre: '', telefono: '', email: '', zona: '', monto: '', mensaje: '' };
-        },
-        valid() { return this.form.nombre && this.form.telefono; },
-        validEmail() { return this.valid() && /^\S+@\S+\.\S+$/.test(this.form.email); },
-        _msg() {
-          const parts = [
-            'Hola, me comunico desde el sitio web de Hipotecas Buenos Aires:',
-            '• Nombre: '   + this.form.nombre,
-            '• Teléfono: ' + this.form.telefono,
-          ];
-          if (this.form.email)   parts.push('• Email: '  + this.form.email);
-          if (this.form.zona)    parts.push('• Zona: '   + this.form.zona);
-          if (this.form.monto)   parts.push('• Monto: '  + this.form.monto);
-          if (this.form.mensaje) parts.push('• Mensaje: ' + this.form.mensaje);
-          return parts.join('\n');
-        },
-        sendWA() {
-          if (!this.valid()) return;
-          trackLead('modal', 'whatsapp');
-          window.open(buildWAUrl(this._msg()), '_blank');
-          this.close();
-        },
-        async sendEmail() {
-          if (!this.validEmail() || this.emailStatus === 'sending') return;
-          this.emailStatus = 'sending';
-          const ok = await sendEmailLead('Consulta - Hipotecas Buenos Aires', this._msg(), 'modal', this.form.email);
-          this.emailStatus = ok ? 'sent' : 'error';
-          if (ok) this.form = { nombre: '', telefono: '', email: '', zona: '', monto: '', mensaje: '' };
-          this.$nextTick(() => this.$refs.emailStatusMsg.scrollIntoView({ block: 'nearest', behavior: 'smooth' }));
-        }
-      }
-    }
-
     /* ── Shared state: visitor said they have no property as guarantee ── */
     document.addEventListener('alpine:init', () => {
       Alpine.store('lead', { sinGarantia: false });
@@ -1030,8 +786,7 @@
     /* ── Hero loan form ── */
     function loanForm() {
       return {
-        emailStatus: '',
-        form: { monto: '', garantia: '', localidad: '', localidadOtro: '', nombre: '', telefono: '', email: '' },
+        form: { monto: '', garantia: '', localidad: '', localidadOtro: '', nombre: '', telefono: '' },
         init() {
           this.$watch('form.garantia', v => { this.$store.lead.sinGarantia = (v === 'No tengo'); });
           this.$watch('form.localidad', v => {
@@ -1052,20 +807,12 @@
             '• Zona: '     + this._zona(),
             '• Nombre: '   + (this.form.nombre    || '-'),
             '• Teléfono: ' + (this.form.telefono  || '-'),
-            '• Email: '    + (this.form.email     || '-'),
           ].join('\n');
         },
         submitWA(formEl) {
           if (this.sinGarantia() || !formEl.reportValidity()) return;
           trackLead('hero', 'whatsapp');
-          window.open(buildWAUrl(this._msg()), '_blank');
-        },
-        async submitEmail(formEl) {
-          if (this.sinGarantia() || !validateWithEmail(formEl, this.$refs.emailInput) || this.emailStatus === 'sending') return;
-          this.emailStatus = 'sending';
-          const ok = await sendEmailLead('Solicitud de préstamo - Hipotecas Buenos Aires', this._msg(), 'hero', this.form.email);
-          this.emailStatus = ok ? 'sent' : 'error';
-          if (ok) this.form = { monto: '', garantia: '', localidad: '', localidadOtro: '', nombre: '', telefono: '', email: '' };
+          window.open(buildWAUrl(this._msg()), '_blank', 'noopener');
         }
       }
     }
