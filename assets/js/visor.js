@@ -9,7 +9,6 @@
  */
 
 const LUCES = 64;
-const VERSION = '?v=1';                                  // subirla al volver a exportar: el navegador guarda estos archivos un año
 
 const COMUN = `#version 300 es
 precision highp float;
@@ -49,8 +48,8 @@ vec3 luz(vec3 alb, vec3 l, float on, vec3 p) {
          + l.y * l.y * u_k.y * u_cA * mix(u_cie.y, u_cie.x, bajo)
          + l.z * l.z * l.z * u_k.z * u_cW * on;
   vec3 c = alb * L;
-  float t = (p.z - u_nivel) / .055;
-  c += u_linea * vec3(1., .66, .34) * (exp(-t * t) * 1.6 + exp(-abs(p.z - u_nivel) * 2.4) * .16) * (.25 + .75 * l.y);
+  float t = (p.z - u_nivel) / .045;
+  c += u_linea * vec3(1., .66, .34) * exp(-t * t) * .95 * (.25 + .75 * l.y);
   return c;
 }
 `;
@@ -298,7 +297,7 @@ export function agx(c) {
 
 const lin = (h) => [1, 3, 5].map((i) => { const x = parseInt(h.slice(i, i + 2), 16) / 255; return x <= 0.04045 ? x / 12.92 : ((x + 0.055) / 1.055) ** 2.4; });
 
-export async function crearVisor(canvas, { base, lado = 2048, movil = false, conservar = false, sinPlaca = false }) {
+export async function crearVisor(canvas, { archivos, movil = false, conservar = false, sinPlaca = false }) {
   const gl = canvas.getContext('webgl2', { alpha: false, antialias: false, depth: false, stencil: false, powerPreference: 'default', preserveDrawingBuffer: conservar, failIfMajorPerformanceCaveat: !sinPlaca });   // dibujar con el procesador trabaría la página: mejor las fotos
   if (!gl) throw new Error('sin WebGL2');
 
@@ -321,12 +320,10 @@ export async function crearVisor(canvas, { base, lado = 2048, movil = false, con
     const w = new Worker(new URL('maqueta-datos.js', import.meta.url));
     w.onmessage = (e) => { w.terminate(); e.data.error ? mal(new Error(e.data.error)) : ok(e.data); };
     w.onerror = (e) => { w.terminate(); mal(e); };
-    w.postMessage({ url: new URL(base + 'maqueta.bin' + VERSION, location.href).href });
+    archivos.bin.then((b) => w.postMessage(b, [b]), mal);
   });
   const mapa = async (c) => {
-    const r = await fetch(base + 'luz-' + c + '-' + lado + '.webp' + VERSION);
-    if (!r.ok) throw new Error('mapa ' + c);
-    return createImageBitmap(await r.blob(), { premultiplyAlpha: 'none', colorSpaceConversion: 'none' });
+    return createImageBitmap(await archivos[c], { premultiplyAlpha: 'none', colorSpaceConversion: 'none' });
   };
   const [D, mS, mA, mW] = await Promise.all([datos, mapa('S'), mapa('A'), mapa('W')]);
 
@@ -380,6 +377,7 @@ export async function crearVisor(canvas, { base, lado = 2048, movil = false, con
   M.H = malla(D.H, D.Hi, [[0, 3, SHORT, false, 0], [1, 4, UB, true, 8], [2, 3, UB, true, 12]], 16); await respiro();
   M.G = malla(D.G, D.Gi, [[0, 3, SHORT, false, 0], [1, 2, UB, false, 6, 1]], 8);
   const vacio = gl.createVertexArray();
+  for (const k of ['L', 'Li', 'V', 'Vi', 'H', 'Hi', 'G', 'Gi']) D[k] = null;   // ya están en la placa
 
   const colores = new Float32Array(72);
   for (const k in D.info.colores) colores.set(lin(D.info.colores[k]), k * 3);

@@ -74,9 +74,7 @@ const PUNTAS = [[-1, -0.7], [0.8, -1], [1, 0.7], [-0.7, 1]];
 
 self.onmessage = async (ev) => {
   try {
-    const res = await fetch(ev.data.url);
-    if (!res.ok) throw new Error('HTTP ' + res.status);
-    const buf = await new Response(res.body.pipeThrough(new DecompressionStream('gzip'))).arrayBuffer();
+    const buf = await new Response(new Response(ev.data).body.pipeThrough(new DecompressionStream('gzip'))).arrayBuffer();
     const { cab, p } = abrir(buf);
 
     // piezas chicas: 16 bytes por vértice

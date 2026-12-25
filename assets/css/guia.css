@@ -57,7 +57,7 @@
 .lamina__dibujo::after, .vineta__marco::before { content: ""; position: absolute; inset: 47.6% 0 3.72%; background: linear-gradient(90deg, var(--borra) 14.1%, transparent 14.7%, transparent 85.3%, var(--borra) 85.9%); }
 .lamina__dibujo::after { --borra: #fff; opacity: var(--n, 0); }
 /* el 45 % de la altura: una aguada tibia que sube desde la vereda */
-.lamina__agua, .vineta__agua { position: absolute; left: 14.87%; width: 70.26%; top: 57.56%; height: 38.91%; background: linear-gradient(#f4c57e, #f6d7a4); mix-blend-mode: multiply; transform-origin: 50% 100%; transform: scaleY(var(--n, 0)); }
+.lamina__agua, .vineta__agua { position: absolute; left: 14.87%; width: 70.26%; top: 66.82%; height: 29.65%; background: linear-gradient(#f4c57e, #f6d7a4); mix-blend-mode: multiply; transform-origin: 50% 100%; transform: scaleY(var(--n, 0)); }
 .lamina__agua { transition: opacity .4s; opacity: .8; }
 .lamina__cotas { position: absolute; inset: 0; opacity: var(--cotas, 0); }
 .lamina__cotas > * { position: absolute; left: 0; top: 0; }
@@ -118,11 +118,11 @@
   .vineta__marco { position: absolute; width: calc(38 * var(--m)); height: calc(34 * var(--m)); left: calc(50% - (var(--u) + 19) * var(--m)); top: calc(50% - (32.8 - var(--z)) * var(--m)); }
   .vineta__marco > * { position: absolute; }
   .vineta--nivel .vineta__agua { --n: 1; opacity: .8; }
-  .vineta__linea { left: 11.2%; right: calc(11.2% - 6px); top: 57.56%; height: 1.6px; background: var(--ladrillo); }
-  .vineta .cota-v { top: 10%; bottom: 3.53%; left: calc(88.8% + 42px); } .vineta .cota-v--nivel { top: 57.56%; left: calc(88.8% + 6px); }
-  .vineta__t { font-size: 15px; } .vineta__t--por { font-size: 26px; right: calc(11.2% - 37px); bottom: calc(42.44% + 5px); }
+  .vineta__linea { left: 11.2%; right: calc(11.2% - 6px); top: 66.82%; height: 1.6px; background: var(--ladrillo); }
+  .vineta .cota-v { top: 30.59%; bottom: 3.53%; left: calc(88.8% + 42px); } .vineta .cota-v--nivel { top: 66.82%; left: calc(88.8% + 6px); }
+  .vineta__t { font-size: 15px; } .vineta__t--por { font-size: 23px; right: calc(11.2% - 37px); bottom: calc(33.18% + 5px); }
   .vineta__t--total, .vineta__t--mitad { writing-mode: vertical-rl; rotate: 180deg; }
-  .vineta__t--total { left: calc(88.8% + 48px); top: 53.2%; translate: 0 -50%; } .vineta__t--mitad { left: calc(88.8% + 12px); top: 77%; translate: 0 -50%; }
+  .vineta__t--total { left: calc(88.8% + 48px); top: 63.53%; translate: 0 -50%; } .vineta__t--mitad { left: calc(88.8% + 12px); top: 81.65%; translate: 0 -50%; }
 
   .salida { display: block; padding: 0 0 44px; }
   .salida__foto { position: relative; right: auto; top: auto; translate: none; display: block; width: 100%; max-width: 760px; margin-inline: auto; margin-bottom: -3vw; }

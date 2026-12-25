@@ -95,6 +95,7 @@ function menuMovil() {
     uno('.barra').classList.toggle('con-menu', abrir);
   };
   boton.addEventListener('click', () => menu(panel.hidden));
+  uno('.barra').addEventListener('focusout', (e) => { if (!panel.hidden && e.relatedTarget && !e.relatedTarget.closest('.barra')) menu(false); });
   panel.addEventListener('click', (e) => { if (e.target.closest('a')) menu(false); });
   document.addEventListener('click', (e) => { if (!panel.hidden && !e.target.closest('.barra')) menu(false); });
   document.addEventListener('keydown', (e) => { if (e.key === 'Escape' && !panel.hidden) { menu(false); boton.focus(); } });
@@ -144,10 +145,6 @@ function barra() {
   };
   addEventListener('scroll', alBajar, { passive: true });
   alBajar();
-
-  // los dibujos se trazan cuando se los empieza a ver
-  const croquis = uno('.requisitos__cabeza');
-  if (croquis) { const io3 = new IntersectionObserver((es) => { if (es.some((e) => e.isIntersecting)) { croquis.classList.add('prendida'); io3.disconnect(); } }, { rootMargin: '0px 0px -35% 0px' }); io3.observe(uno('.croquis') || croquis); }
 
   const atajo = uno('.a-un-toque'), form = uno('#consultar');
   if (atajo) mirar(atajo, 95, 4.5);
