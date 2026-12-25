@@ -154,7 +154,7 @@ function barra() {
     es[es.length - 1].isIntersecting ? visibles.add(el) : visibles.delete(el);
     atajo.classList.toggle('escondido', visibles.size > 0);
   }, { rootMargin, threshold }).observe(el);
-  if (atajo) { esconder(form, '0px 0px -30% 0px'); esconder(uno('.cierre [data-wa]'), '-64px 0px -84px 0px', 1); }
+  if (atajo) { esconder(form, '-150px 0px -30% 0px'); esconder(uno('.cierre [data-wa]'), '-64px 0px -12px 0px', 1); }
 }
 
 /* ── El alzado: cada ventaja señala su abertura en el dibujo ── */
@@ -189,11 +189,16 @@ function alzado() {
   trazar();
   if ('ResizeObserver' in window) new ResizeObserver(trazar).observe(seccion);
   if (document.fonts && document.fonts.ready) document.fonts.ready.then(trazar);
-  // cuando la lámina terminó de apoyarse, las guías se trazan de a una
-  const prender = () => notas.forEach((n, i) => setTimeout(() => { n.guia.classList.add('prendida'); n.luz.classList.add('prendida'); }, 140 * i));
-  if (!('IntersectionObserver' in window)) return prender();
-  const io = new IntersectionObserver((es) => { if (es.some((e) => e.isIntersecting)) { prender(); io.disconnect(); } }, { rootMargin: '0px 0px -84% 0px' });
-  io.observe(seccion);
+  // las letras esperan al dibujo; y cuando la lámina terminó de apoyarse, las guías se trazan de a una
+  const img = uno('img', dibujo);
+  let cerca = false;
+  const prender = () => {
+    dibujo.classList.toggle('lista', img.complete);
+    if (img.complete && cerca) notas.forEach((n, i) => setTimeout(() => { n.guia.classList.add('prendida'); n.luz.classList.add('prendida'); }, 140 * i));
+  };
+  img.addEventListener('load', prender);
+  prender();
+  new IntersectionObserver((es, io) => { if (es.some((e) => e.isIntersecting)) { cerca = true; prender(); io.disconnect(); } }, { rootMargin: '0px 0px -84% 0px' }).observe(seccion);
 }
 
 addEventListener('load', () => setTimeout(() => document.documentElement.classList.add('suave'), 300));

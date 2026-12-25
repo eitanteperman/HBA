@@ -200,7 +200,7 @@ legend, .rotulo li, .cierre__bajada, .folio__bajada { text-wrap: balance; }
 .pasos__titulo h2 { font-size: clamp(2.6rem, min(4.3vw, 7.4vh), 5rem); }
 .pasos__titulo p { text-wrap: balance; margin-top: clamp(8px, 1.8vh, 18px); font-size: clamp(1.05rem, min(1.35vw, 2.6vh), 1.4rem); line-height: 1.42; color: #dfe3d6; max-width: 24em; }
 .paso__texto { position: relative; max-width: min(30vw, 30rem); padding-left: 76px; }
-.paso__eje, .ejes button { width: 46px; height: 46px; border-radius: 50%; border: 1.3px solid currentColor; display: grid; place-items: center; font-family: var(--titulo); font-size: 24px; line-height: 1; }
+.paso__eje, .escalones button { width: 46px; height: 46px; border-radius: 50%; border: 1.3px solid currentColor; display: grid; place-items: center; font-family: var(--titulo); font-size: 24px; line-height: 1; }
 .paso__eje { position: absolute; left: 0; top: -2px; }
 .paso h3 { font-size: clamp(2.1rem, min(3.2vw, 5.8vh), 3.4rem); }
 .paso p { margin-top: 14px; font-size: clamp(1.08rem, 1.28vw, 1.3rem); line-height: 1.48; color: #dfe3d6; }
@@ -225,21 +225,18 @@ html:not(.va-3d) .paso { display: flex; align-items: center; min-height: min(66v
 .va-3d .paso { grid-area: 1 / 1; will-change: transform, opacity; }
 .va-3d .paso:not(:first-child) { opacity: 0; }
 .va-3d .paso:not(.activo) { pointer-events: none; user-select: none; -webkit-user-select: none; }
-/* con el dedo, cada deslizamiento frena en el paso que sigue */
-html.con-paradas { scroll-snap-type: y proximity; } html.viajando { scroll-snap-type: none; scroll-behavior: auto; } html.frenando { overflow: hidden; }
-.parada { position: absolute; left: 0; width: 1px; height: 1px; pointer-events: none; scroll-snap-align: start; scroll-snap-stop: always; scroll-margin-top: calc(-12px - var(--barra)); }
-.parada:nth-of-type(1) { top: calc(0 * var(--tramo)); } .parada:nth-of-type(2) { top: calc(1 * var(--tramo)); } .parada:nth-of-type(3) { top: calc(2 * var(--tramo)); } .parada:nth-of-type(4) { top: calc(3 * var(--tramo)); } .parada:nth-of-type(5) { top: calc(4 * var(--tramo)); } .parada:nth-of-type(6) { top: calc(5 * var(--tramo)); }
+html.viajando { scroll-behavior: auto; } html.frenando { overflow: hidden; }
 /* los números de los pasos, como los ejes de un plano, y la flecha para seguir */
-.ejes { display: none; }
-.va-3d .ejes { position: absolute; left: 0; top: calc(43vh - 1px); display: grid; gap: clamp(3px, 1vh, 11px); }
-.ejes::before { content: ""; position: absolute; left: 50%; top: 0; bottom: 60px; width: 1.3px; translate: -50% 0; background: repeating-linear-gradient(currentColor 0 18px, transparent 18px 23px, currentColor 23px 26px, transparent 26px 31px); opacity: .45; }
-.ejes button { --lado: clamp(34px, 5.3vh, 46px); position: relative; width: var(--lado); height: var(--lado); font-size: calc(var(--lado) * .5); padding: 0; background: var(--noche); color: var(--crema); border-color: rgb(243 238 226 / .5); cursor: pointer; transition: background-color .35s, color .35s, border-color .35s; }
-.ejes button[aria-current] { background: var(--crema); color: var(--noche); border-color: var(--crema); } .ejes button[aria-current]:focus-visible { outline-color: var(--crema); }
-@media (hover: hover) { .ejes button:hover { border-color: var(--crema); } }
-.ejes__sigue svg { width: 46%; height: 46%; }
-.ejes .ejes__sigue { border-color: var(--luz); color: var(--luz); margin-top: clamp(2px, .8vh, 8px); }
-@media (hover: hover) { .ejes .ejes__sigue:hover { background: var(--luz); color: var(--noche); border-color: var(--luz); } }
-.ejes--llama .ejes__sigue svg { animation: seguir .9s var(--sale) 3; }
+.escalones { display: none; }
+.va-3d .escalones { position: absolute; left: 0; top: calc(43vh - 1px); display: grid; gap: clamp(3px, 1vh, 11px); }
+.escalones::before { content: ""; position: absolute; left: 50%; top: 0; bottom: 60px; width: 1.3px; translate: -50% 0; background: repeating-linear-gradient(currentColor 0 18px, transparent 18px 23px, currentColor 23px 26px, transparent 26px 31px); opacity: .45; }
+.escalones button { --lado: clamp(34px, 5.3vh, 46px); position: relative; width: var(--lado); height: var(--lado); font-size: calc(var(--lado) * .5); padding: 0; background: var(--noche); color: var(--crema); border-color: rgb(243 238 226 / .5); cursor: pointer; transition: background-color .35s, color .35s, border-color .35s; }
+.escalones button[aria-current] { background: var(--crema); color: var(--noche); border-color: var(--crema); } .escalones button[aria-current]:focus-visible { outline-color: var(--crema); }
+@media (hover: hover) { .escalones button:hover { border-color: var(--crema); } }
+.escalones__sigue svg { width: 46%; height: 46%; }
+.escalones .escalones__sigue { border-color: var(--luz); color: var(--luz); margin-top: clamp(2px, .8vh, 8px); }
+@media (hover: hover) { .escalones .escalones__sigue:hover { background: var(--luz); color: var(--noche); border-color: var(--luz); } }
+.escalones--llama .escalones__sigue svg { animation: seguir .9s var(--sale) 3; }
 @keyframes seguir { 50% { translate: 0 5px; } }
 
 /* ------------------------------------------------------------ la maqueta se vuelve plano */
@@ -269,7 +266,7 @@ html.con-paradas { scroll-snap-type: y proximity; } html.viajando { scroll-snap-
 .luz.prendida::before { opacity: .62; } .luz.marcada::before { opacity: 1; }
 /* referencias del plano: la misma letra en la abertura y junto a su título */
 .luz b, .nota__letra { display: grid; place-items: center; width: 26px; height: 26px; border: 1.3px solid var(--ladrillo); border-radius: 50%; color: var(--ladrillo); font: 400 17px/1 var(--titulo); }
-.luz b { position: absolute; left: 50%; top: calc((var(--g) - (var(--z0) + var(--z1)) / 2) * var(--m)); translate: -50% -50%; width: 22px; height: 22px; font-size: 15px; background: var(--papel); }
+.luz b { position: absolute; left: 50%; top: calc((var(--g) - (var(--z0) + var(--z1)) / 2) * var(--m)); translate: -50% -50%; width: 22px; height: 22px; font-size: 15px; background: var(--papel); transition: opacity .3s; } .js .calco__dibujo:not(.lista) .luz b { opacity: 0; }
 
 .ventajas { --hoja-alto: 100vh; --h3: clamp(1.45rem, 1.9vw, 2rem); position: relative; margin-top: calc(-1 * var(--hoja-alto)); min-height: var(--hoja-alto); background: linear-gradient(var(--papel-capa), var(--papel-capa)) 0 var(--hoja-alto) / 100% 100% no-repeat; color: var(--tinta); padding: calc(var(--barra) + clamp(20px, 4.5vh, 56px)) var(--margen) clamp(20px, 5vh, 56px); display: grid; }
 @supports (height: 1lvh) { .ventajas { --hoja-alto: 100lvh; } }
@@ -393,6 +390,7 @@ html:not(.va-3d) .cierre[data-toma]::before { content: ""; position: absolute; z
 /* ============================================================ teléfono y tableta */
 @media (max-width: 1023px) {
   :root { --barra: 60px; --margen: clamp(20px, 5.4vw, 56px); --texto-paso: max(284px, 740px - 126vw); --banda: min(max(58vh, 100vh - 306px), 100vh - var(--texto-paso)); --atajo: calc(76px + env(safe-area-inset-bottom)); }
+  html { scroll-padding-bottom: calc(var(--atajo) + 8px); }
   @supports (height: 1svh) { :root { --banda: min(max(58svh, 100svh - 306px), 100svh - var(--texto-paso)); } }
   .menu, .barra__acciones { display: none; }
   .hamburguesa { display: block; }
@@ -525,11 +523,7 @@ html:not(.va-3d) .cierre[data-toma]::before { content: ""; position: absolute; z
   .va-3d .pasos__titulo { position: sticky; top: calc(var(--barra) + clamp(14px, 4.6vh, 60px)); align-self: start; z-index: 1; }
   .va-3d .pasos .paso__eje { display: none; }
 }
-/* hasta 1023 px el título de los pasos va antes que ellos, y también es una parada */
-@media (max-width: 1023px) {
-  .va-3d .pasos { scroll-margin-top: -18px; }
-  .con-paradas .pasos__titulo { scroll-snap-align: start; scroll-snap-stop: always; scroll-margin-top: -18px; }
-}
+@media (max-width: 1023px) { .va-3d .pasos { scroll-margin-top: -18px; } }
 /* teléfono y tableta parados: la maqueta arriba, en una banda, y el texto abajo */
 @media (max-width: 1023px) and (min-height: 501px) {
   .escena { clip-path: inset(0 0 calc(100% - var(--banda)) 0); }
@@ -540,8 +534,8 @@ html:not(.va-3d) .cierre[data-toma]::before { content: ""; position: absolute; z
   @supports (height: 1svh) { .va-3d .pasos__fijo, .va-3d .pasos__riel { --alto: 100svh; } }
   .va-3d .pasos__riel { height: calc(var(--alto) + 6 * var(--tramo)); } .va-3d .pasos__fijo { height: var(--alto); }
   .va-3d .pasos ol { top: calc(var(--banda) + 16px); right: 0; }
-  .va-3d .ejes { left: auto; right: 0; top: calc(var(--banda) - 34px); z-index: 1; } .ejes::before, .ejes button:not(.ejes__sigue) { display: none; }
-  .ejes button { --lado: 48px; } .ejes .ejes__sigue { margin: 0; background: var(--noche); }
+  .va-3d .escalones { left: auto; right: 0; top: calc(var(--banda) - 34px); z-index: 1; } .escalones::before, .escalones button:not(.escalones__sigue) { display: none; }
+  .escalones button { --lado: 48px; } .escalones .escalones__sigue { margin: 0; background: var(--noche); }
   .va-3d .papeles { margin-top: calc(var(--banda) - 100vh); }
   .va-3d .cierre { padding-top: calc(var(--banda) - 1vh); }
 }
@@ -551,7 +545,7 @@ html:not(.va-3d) .cierre[data-toma]::before { content: ""; position: absolute; z
   .portada__marco { min-height: 0; margin: 0 calc(var(--margen) * -1) 0 0; }
   .va-3d .pasos__titulo { padding: 40px 0 10px; max-width: 42vw; } .va-3d .paso__texto { max-width: 42vw; }
   .va-3d .pasos__riel { --tramo: 70vh; } .va-3d .pasos ol { top: 26vh; }
-  .va-3d .ejes { left: auto; right: 0; top: auto; bottom: 16px; } .ejes::before, .ejes button:not(.ejes__sigue) { display: none; } .ejes button { --lado: 44px; }
+  .va-3d .escalones { left: auto; right: 0; top: auto; bottom: 16px; } .escalones::before, .escalones button:not(.escalones__sigue) { display: none; } .escalones button { --lado: 44px; }
   .paso h3 { font-size: 1.75rem; } .paso p { font-size: 1rem; }
   .va-3d .cierre { padding-top: 60vh; }
   .cotas span:last-child { display: none; }

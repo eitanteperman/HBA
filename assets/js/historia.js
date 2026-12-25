@@ -194,7 +194,7 @@ function acomodar(y) {
   });
   estilo('datos', chico || acostado.matches ? 1 : +(1 - suave(tope((y / H - 0.1) / 0.16))).toFixed(3), (x) => { datos.style.opacity = x; });   // se va antes de pasar por delante del edificio
   estilo('n', n, (x) => {
-    pasos.forEach((e, i) => { e.classList.toggle('activo', i === x); i === x ? ejes[i].setAttribute('aria-current', 'step') : ejes[i].removeAttribute('aria-current'); });
+    pasos.forEach((e, i) => { e.classList.toggle('activo', i === x); i === x ? escalones[i].setAttribute('aria-current', 'step') : escalones[i].removeAttribute('aria-current'); });
     if (x > 2) for (const i of document.querySelectorAll('.pliego img')) i.loading = 'eager';      // el alzado en tinta ya tiene que estar cuando la maqueta le deja el lugar
   });
   estilo('sale', +sale.toFixed(3), (x) => { nav.style.opacity = x; nav.style.visibility = x ? '' : 'hidden'; });
@@ -203,7 +203,7 @@ function acomodar(y) {
 
 /* ------------------------------------------------ desplazamiento asistido: con un gesto se pasa al paso siguiente
    La página sigue siendo la que se desplaza (barra, dedo, teclado y lector andan como siempre); acá sólo se completa el tramo. */
-const nav = document.createElement('nav'), ejes = [];
+const nav = document.createElement('nav'), escalones = [];
 let topes = [];                                          // dónde se detiene: el título (hasta 1023 px), los seis pasos y las ventajas
 let viaje = 0, rumbo = 0, meta = 0, dedo = false, suelto = false;
 const soltarse = () => { cancelAnimationFrame(viaje); viaje = 0; raiz.classList.remove('viajando', 'frenando'); };
@@ -224,18 +224,17 @@ const proxima = (dir, y) => (dir > 0 ? topes.find((t) => t > y + 4) : topes.filt
 const irAlPaso = (i) => viajar(i > ULTIMO ? notas : paradas[i]);
 
 function asistir() {
-  nav.className = 'ejes'; nav.setAttribute('aria-label', 'Pasos');
-  pasos.forEach((e, i) => { const b = document.createElement('button'); b.type = 'button'; b.textContent = i + 1; b.setAttribute('aria-label', `Paso ${i + 1}: ${e.querySelector('h3').textContent}`); b.addEventListener('click', () => irAlPaso(i)); ejes.push(b); });
+  nav.className = 'escalones'; nav.setAttribute('aria-label', 'Pasos');
+  pasos.forEach((e, i) => { const b = document.createElement('button'); b.type = 'button'; b.textContent = i + 1; b.setAttribute('aria-label', `Paso ${i + 1}: ${e.querySelector('h3').textContent}`); b.addEventListener('click', () => irAlPaso(i)); escalones.push(b); });
   const sigue = document.createElement('button');
-  sigue.type = 'button'; sigue.className = 'ejes__sigue'; sigue.setAttribute('aria-label', 'Siguiente');
+  sigue.type = 'button'; sigue.className = 'escalones__sigue'; sigue.setAttribute('aria-label', 'Siguiente');
   sigue.innerHTML = '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 3.5V20M5 13.5l7 7 7-7"/></svg>';
   sigue.addEventListener('click', () => viajar(proxima(1, viaje ? meta : scrollY) || notas));
-  nav.append(...ejes, sigue); fijo.append(nav);
-  new IntersectionObserver((es, io) => { if (es.some((e) => e.isIntersecting)) { nav.classList.add('ejes--llama'); io.disconnect(); } }, { threshold: 1 }).observe(sigue);
+  nav.append(...escalones, sigue); fijo.append(nav);
+  new IntersectionObserver((es, io) => { if (es.some((e) => e.isIntersecting)) { nav.classList.add('escalones--llama'); io.disconnect(); } }, { threshold: 1 }).observe(sigue);
   const seccion = uno('.pasos');
 
-  // con el dedo: un gesto, un paso
-  if (tactil) { for (const _ of pasos) riel.append(Object.assign(document.createElement('i'), { className: 'parada' })); raiz.classList.add('con-paradas'); }
+  // con el dedo: un gesto, un paso. (Sin scroll-snap: en Safari devuelve la página a la parada anterior al terminar el viaje)
   const enParada = (y) => topes.some((t) => t !== notas && Math.abs(t - y) < 4);
   let toque = null;
   addEventListener('touchstart', (e) => { dedo = true; if (viaje && !seccion.contains(e.target)) soltarse(); }, { passive: true });
@@ -269,7 +268,7 @@ function asistir() {
   addEventListener('keydown', (e) => {
     if (!vivo || e.defaultPrevented || e.ctrlKey || e.metaKey || e.altKey || !enPasos(scrollY)) return;
     const q = e.target.closest ? e.target.closest('input,select,textarea,button,a,[contenteditable]') : null, espacio = e.key === ' ';
-    if (q && (espacio || !q.closest('.ejes'))) return;
+    if (q && (espacio || !q.closest('.escalones'))) return;
     const dir = e.key === 'ArrowDown' || e.key === 'PageDown' || (espacio && !e.shiftKey) ? 1 : e.key === 'ArrowUp' || e.key === 'PageUp' || (espacio && e.shiftKey) ? -1 : 0, a = dir && proxima(dir, viaje ? meta : scrollY);
     if (a) { e.preventDefault(); if (!viaje || !e.repeat) viajar(a); }
   });
@@ -499,7 +498,7 @@ if (escena && raiz.classList.contains('va-3d')) {
     console.info('Maqueta fija:', e && (e.message || e.type));
     const leido = document.elementsFromPoint(innerWidth / 3, innerHeight * 0.6).find((x) => x.closest('main, footer') && x.textContent.trim() && !x.closest('.escena')), y = leido && leido.getBoundingClientRect().top;
     vivo = false; soltarse(); nav.remove();
-    raiz.classList.remove('va-3d', 'con-3d', 'con-paradas');
+    raiz.classList.remove('va-3d', 'con-3d');
     for (const x of [escena, borde, titulo, datos, ...pasos]) x.removeAttribute('style');
     if (leido && scrollY > 0) scrollBy({ top: leido.getBoundingClientRect().top - y, behavior: 'instant' });
   };
