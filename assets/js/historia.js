@@ -7,6 +7,7 @@ const raiz = document.documentElement;
 const uno = (s) => document.querySelector(s);
 const escena = uno('.escena');
 const angosto = matchMedia('(max-width: 1023px) and (min-height: 501px)');  // la maqueta arriba, en una banda
+const banco = new URLSearchParams(location.search).has('banco');            // para las fotos del taller: dibuja aunque no haya placa de video
 
 /* ------------------------------------------------ medidas del edificio (las mismas de taller/edificio.py) */
 const C = 4.4, L = 18.84, ALTO = 29.4, NIVEL = 13.23, PISOS = [5.15, 9.72, 13.42, 16.9, 18.5, 21.75], EJES = [5.02, 8.32, 11.62, 14.92, 18.22];
@@ -29,8 +30,8 @@ const TOMAS = {
   'inicio-pasos': { az: 229, el: 17, d: 100, caja: TODO, luz: TARDE, foco: 0.016, par: 1 },
   esquina: { az: 233, el: 15, d: 90, caja: CASA, luz: TARDE, foco: 0.02, par: 1 },
   lote: { az: 226, el: 38, d: 110, caja: [...TODO, [L, L, 22], [0, L, 22], [L, 0, 22]], luz: CLARA, lineas: [1, 0, 0, 0, 1], foco: 0, velo: 0.8, par: 0.6 },
-  medidas: { az: 219, el: 12, d: 110, caja: [...CASA, [-6, 20, 0], [20, -6, 0], [-2.4, 22.2, 0]], luz: CLARA, lineas: [0, 1, 1, 0, 0], foco: 0, par: 0.5 },
-  nivel: { az: 225, el: 7, d: 120, caja: [...CASA, [-2.4, 23.4, 0]], luz: CORTE, lineas: [0, 0, 0, 1, 0], foco: 0, par: 0.5 },
+  medidas: { az: 219, el: 12, d: 110, caja: [...CASA, [-6, 20, 0], [20, -6, 0], [-2.4, 22.2, 0], [-0.9, 20.4, 30]], luz: CLARA, lineas: [0, 1, 1, 0, 0], foco: 0, par: 0.5 },
+  nivel: { az: 225, el: 7, d: 120, caja: [...CASA, [-2.4, 23.4, 0], [-1.2, 21.4, 30]], luz: CORTE, lineas: [0, 0, 0, 1, 0], foco: 0, par: 0.5 },
   puerta: { az: 225, el: 3.5, d: 62, caja: PUERTA, luz: FIRMA, foco: 0.05, velo: 1, par: 0.5 },
   noche: { az: 217, el: 11, d: 96, caja: TODO, luz: NOCHE, foco: 0.014, par: 0.8 },
   frente: { az: 225, el: 0, d: 420, luz: NOCHE, foco: 0, par: 0 },
@@ -91,7 +92,7 @@ function plano() {
 }
 const ROTULOS = [
   ['Frente', [-5.7, 11.6, 0], 1, 0.4], ['Frente', [11.6, -5.7, 0], 1, 0.4], ['Ochava', [-2.1, -2.1, 0], 1, 0.75],
-  ['Altura', [-1.1, 21.1, 11.6], 2, 0.6], ['45%', [-1.2, 21.4, NIVEL], 3, 0.85, 'grande'],
+  ['Altura', [-1.1, 21.1, 11.6], 2, 0.6, 'alto'], ['45%', [-1.2, 21.4, NIVEL], 3, 0.85, 'grande'],
 ];
 
 /* ------------------------------------------------ utilidades */
@@ -188,7 +189,27 @@ async function empezar() {
   const { crearVisor } = await import('./visor.js');
   const canvas = escena.querySelector('canvas'), rotulos = escena.querySelector('.cotas');
   const red = navigator.connection || {}, modesto = (navigator.deviceMemory || 8) <= 3 || red.effectiveType === '3g';
-  v = await crearVisor(canvas, { base: escena.dataset.base || '/assets/maqueta/', lado: modesto ? 1024 : 2048, movil: angosto.matches });
+  const tactil = matchMedia('(pointer: coarse)').matches;
+  const opciones = { base: escena.dataset.base || '/assets/maqueta/', lado: modesto ? 1024 : 2048, movil: tactil || angosto.matches, sinPlaca: banco };
+  let est = null, meta = null, ult = 0, pedido = 0, escala = 1, cuadros = 0, suma = 0, antes = 0, fijo = false, reposo = 0;
+
+  /* El teléfono puede quitarle la placa de video a la página cuando pasa a otra aplicación, por ejemplo al abrir WhatsApp.
+     Mientras no vuelve queda la foto fija; cuando vuelve, la maqueta se arma de nuevo donde estaba. */
+  let perdido = false, vueltas = 0;
+  const soltar = () => { v = null; if (pedido) cancelAnimationFrame(pedido); pedido = 0; clearTimeout(reposo); raiz.classList.remove('con-3d'); };
+  canvas.addEventListener('webglcontextlost', (e) => { if (vueltas < 2) e.preventDefault(); perdido = true; soltar(); });
+  canvas.addEventListener('webglcontextrestored', async () => {
+    if (!raiz.classList.contains('va-3d')) return;
+    vueltas++; perdido = false;
+    try {
+      const nuevo = await crearVisor(canvas, opciones);
+      if (perdido) return;
+      nuevo.lineas(plano()); v = nuevo; tamano(); meta = objetivo(scrollY); saltar();
+      if (dibujar(Q.fin) && !perdido) raiz.classList.add('con-3d');
+    } catch { soltar(); }
+  });
+
+  v = await crearVisor(canvas, opciones);
   v.lineas(plano());
   const letreros = ROTULOS.map(([texto, p, g, t, clase]) => { const s = document.createElement('span'); s.textContent = texto; if (clase) s.className = clase; rotulos.append(s); return { s, p, g, t, o: 0 }; });
 
@@ -236,9 +257,13 @@ async function empezar() {
     return e;
   }
 
-  let est = null, meta = null, ult = 0, pedido = 0, escala = 1, lentos = 0, cuadros = 0, reposo = 0;
   const puntero = { x: 0, y: 0, ax: 0, ay: 0 };
-  const calidad = () => { const d = Math.min(devicePixelRatio || 1, 2); return { lienzo: d, mov: angosto.matches ? Math.min(d, 1.75) : tope(d, 1.25, 1.6), fin: Math.max(1.6, d * 1.12) }; };
+  // píxeles reales por píxel de la página: al moverse, al quedarse quieta y en el lienzo, con un tope de memoria
+  const calidad = () => {
+    const d = Math.min(devicePixelRatio || 1, 2), cabe = (e, millones) => Math.min(e, Math.sqrt((millones * 1e6) / (W * H)));
+    const m = tactil ? 2.2 : 6;
+    return { lienzo: cabe(d, tactil ? 4.2 : 8.4), mov: cabe(opciones.movil ? Math.min(d, 1.75) : tope(d, 1.25, 1.6), m), fin: cabe(Math.max(1.6, d * 1.12), m) };
+  };
   let Q = calidad(); escala = Q.mov;
 
   function tamano() {
@@ -248,18 +273,21 @@ async function empezar() {
   }
 
   const EST = { mesa: [26, 52], tinta: [0.95, 0.91, 0.82], desenfoque: 9, grano: 0.02, trazo: new Float32Array(8), focoV: [0, 0], camV: {} };
-  function dibujar(esc) {
+  function dibujar(esc, quieta = true) {
+    if (!v) return false;
     v.on.set(prendidas);
     Object.assign(EST.camV, est.cam);
     EST.camV.az += puntero.ax * 2.4 * est.par; EST.camV.el = Math.max(0, est.cam.el - puntero.ay * 1.1 * est.par);
     EST.focoV[1] = est.foco; EST.trazo.set(est.lineas);
     const lineas = Math.max(...est.lineas) > 0.004 ? 1 : 0;
-    v.dibujar({ ...est, ...EST, cam: EST.camV, foco: EST.focoV, lineas, recorte: 1 - est.corte / H }, W, H, esc);
+    try { v.dibujar({ ...est, ...EST, cam: EST.camV, foco: EST.focoV, lineas, recorte: 1 - est.corte / H }, W, H, esc, quieta); }
+    catch { soltar(); return false; }
     for (const l of letreros) {
       const o = tope((est.lineas[l.g] - l.t) / 0.2);
       if (o || l.o) { l.s.style.opacity = o; const [x, y] = v.proyectar(l.p); l.s.style.transform = `translate(${x.toFixed(1)}px,${y.toFixed(1)}px)`; }
       l.o = o;
     }
+    return true;
   }
 
   let mov = 0;
@@ -271,16 +299,25 @@ async function empezar() {
   function cuadro(ahora) {
     pedido = 0;
     const dt = ult ? Math.min(0.06, (ahora - ult) / 1000) : 0.016;
-    if (ult && ahora - ult < 200) { cuadros++; if (ahora - ult > 26) lentos++; if (cuadros >= 24) { if (lentos > 10 && escala > 0.9) escala = Math.max(0.9, escala * 0.82); cuadros = lentos = 0; } }
+    const ms = ult ? ahora - ult : 0;
+    if (ms && ms < 1000 && !fijo && ++cuadros && (suma += ms) && cuadros >= 20) {
+      // si va lenta dibuja con menos detalle; si así tampoco mejora, el freno es otro (ahorro de batería) y vuelve a la nitidez de antes
+      const m = suma / cuadros;
+      if (antes && m > antes * 0.9) { escala = Math.min(Q.mov, escala / 0.8); fijo = true; }
+      else if (m > 24 && escala > 1) { antes = m; escala = Math.max(1, escala * 0.8); }
+      else antes = 0;
+      cuadros = suma = 0;
+    }
     ult = ahora; mov = 0;
     const k = 1 - Math.exp(-dt * 7.5), kl = 1 - Math.exp(-dt * 5), ks = 1 - Math.exp(-dt * 3);
     for (const c in meta.cam) est.cam[c] = ir(est.cam[c], meta.cam[c], k);
     est.foco = ir(est.foco, meta.foco, k); est.par = ir(est.par, meta.par, k); est.lineas = ir(est.lineas, meta.lineas, 1 - Math.exp(-dt * 2.2));
     est.corte = meta.corte;
-    for (const c of CAMPOS) est[c] = ir(est[c], meta[c], c === 'nivel' ? 1 - Math.exp(-dt * 1.6) : kl);
+    for (const c of CAMPOS) if (c !== 'nivel') est[c] = ir(est[c], meta[c], kl);
+    { const d = meta.nivel - est.nivel, a = Math.abs(d); if (a) { const p = Math.max(a * (1 - Math.exp(-dt * 1.6)), dt * 1.1); est.nivel = p >= a ? meta.nivel : est.nivel + Math.sign(d) * p; mov = Math.max(mov, a); } }
     puntero.ax = ir(puntero.ax, puntero.x, ks); puntero.ay = ir(puntero.ay, puntero.y, ks);
     for (let i = 0; i < 64; i++) { const d = destino[i] - prendidas[i]; if (d) { mov = Math.max(mov, Math.abs(d)); prendidas[i] = Math.abs(d) < 0.004 ? destino[i] : prendidas[i] + d * (1 - Math.exp(-dt * 6)); } }
-    dibujar(escala);
+    if (!dibujar(escala, false)) return;
     if (mov > 0.004) pedido = requestAnimationFrame(cuadro);
     else { ult = 0; clearTimeout(reposo); reposo = setTimeout(() => { if (!pedido && !document.hidden) dibujar(Q.fin); }, 60); }
   }
@@ -292,19 +329,20 @@ async function empezar() {
     if (!pedido && !document.hidden) { ult = 0; clearTimeout(reposo); pedido = requestAnimationFrame(cuadro); }
   }
 
-  medir(); acomodar(scrollY); tamano(); meta = objetivo(scrollY); saltar(); dibujar(Q.fin);
-  await new Promise((r) => requestAnimationFrame(() => requestAnimationFrame(r)));
+  medir(); acomodar(scrollY); tamano(); meta = objetivo(scrollY); saltar();
+  // el primer cuadro se dibuja dos veces: algunos teléfonos descartan el que nace junto con el lienzo
+  await new Promise((r) => requestAnimationFrame(() => { dibujar(Q.fin); requestAnimationFrame(() => { dibujar(Q.fin); r(); }); }));
+  if (!v || perdido) throw new Error('sin placa de video');
   raiz.classList.add('con-3d');
   alCambiar = (nuevo) => { if (nuevo) tamano(); pedir(); };
 
   document.addEventListener('visibilitychange', () => { if (!document.hidden) pedir(); });
   document.addEventListener('hba:respuestas', (e) => { respuestas = e.detail; pedir(); });
   if (matchMedia('(hover: hover) and (pointer: fine)').matches) addEventListener('pointermove', (e) => { puntero.x = (e.clientX / innerWidth) * 2 - 1; puntero.y = (e.clientY / innerHeight) * 2 - 1; pedir(); }, { passive: true });
-  canvas.addEventListener('webglcontextlost', (e) => { e.preventDefault(); if (pedido) cancelAnimationFrame(pedido); clearTimeout(reposo); v = null; raiz.classList.remove('con-3d'); });
   alLlegar.forEach((_, i) => setTimeout(() => { llegadas = i + 1; pedir(); }, 1400 + i * 1500));
 
-  if (new URLSearchParams(location.search).has('banco')) window.HBA = {
-    v, TOMAS, encuadrar, get est() { return est; }, get puntos() { return puntos; },
+  if (banco) window.HBA = {
+    get v() { return v; }, get escala() { return escala; }, TOMAS, encuadrar, get est() { return est; }, get puntos() { return puntos; },
     ir(y) { scrollTo({ top: y, behavior: 'instant' }); meta = objetivo(y); saltar(); acomodar(y); dibujar(Q.fin); },
     foto(id, w, h, cam, esc = 2, avance = 1) { W = w; H = h; canvas.width = w; canvas.height = h; const T = TOMAS[id]; ventanas(id, avance); prendidas.set(destino); est = { ...copia(T.luz), cam: cam.w ? encuadrar({ ...T, ...cam }, cam) : camara({ ...T, ...cam }, cam.px, cam.cx, cam.cy), foco: T.foco, par: 0, corte: 0, lineas: T.lineas || SIN }; dibujar(esc); return canvas.toDataURL('image/png'); },
   };

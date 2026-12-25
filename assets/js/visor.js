@@ -1,7 +1,7 @@
 /*
  * Visor de la maqueta. WebGL2 sin bibliotecas.
  *
- * La luz ya viene calculada (ver /maqueta): cada superficie trae tres capas sueltas,
+ * La luz ya viene calculada (ver /taller): cada superficie trae tres capas sueltas,
  * S sol, A cielo y W ventanas. Acá sólo se suman con el peso de cada momento, y por eso
  * anochecer o prender una ventana no cuesta más que dibujar un cuadro.
  *
@@ -9,6 +9,7 @@
  */
 
 const LUCES = 64;
+const VERSION = '?v=1';                                  // subirla al volver a exportar: el navegador guarda estos archivos un año
 
 const COMUN = `#version 300 es
 precision highp float;
@@ -61,10 +62,10 @@ layout(location=2) in vec2 a_uv;
 layout(location=3) in vec2 a_q;
 layout(location=4) in float a_t;
 out vec3 v_p; out vec2 v_uv, v_q; out float v_d;
-flat out vec3 v_alb; flat out float v_on; flat out int v_m;
+out vec3 v_alb; out float v_on, v_m;
 void main() {
   v_p = a_p * .002; v_uv = a_uv; v_q = a_q * .005;
-  v_m = int(a_mb.x); v_alb = u_mat[v_m] * (1. + a_t * .001); v_on = u_on[int(a_mb.y)];
+  int m = int(a_mb.x); v_m = float(m); v_alb = u_mat[m] * (1. + a_t * .001); v_on = u_on[int(a_mb.y)];
   gl_Position = u_vp * vec4(v_p, 1.);
   v_d = dot(v_p - u_ojo, u_eje);
 }`;
@@ -74,7 +75,7 @@ precision highp float;
 precision highp int;
 uniform sampler2D u_S, u_A, u_W;
 in vec3 v_p; in vec2 v_uv, v_q; in float v_d;
-flat in vec3 v_alb; flat in float v_on; flat in int v_m;
+in vec3 v_alb; in float v_on, v_m;
 ${LUZ}
 float azar(vec2 p) { p = fract(p * vec2(123.34, 456.21)); p += dot(p, p + 45.32); return fract(p.x * p.y); }
 float ruido(vec2 p) {
@@ -86,30 +87,31 @@ float junta(float x, float ancho, float px) {          // línea fina que se apa
   return (1. - smoothstep(ancho, ancho + px, d)) * clamp(ancho * 2.2 / px, 0., 1.);
 }
 void main() {
+  int mt = int(v_m + .5);
   vec3 alb = v_alb;
   vec2 q = v_q, px = fwidth(q);
-  if (v_m == 2) {                                       // pizarras
+  if (mt == 2) {                                       // pizarras
     float f = q.y / .27, fila = floor(f);
     float c = q.x / .34 + .5 * mod(fila, 2.);
     float n = azar(vec2(floor(c), fila));
     float lejos = clamp(1.4 - max(px.x, px.y) * 9., 0., 1.);
     alb *= 1. + (n - .5) * .16 * lejos;
     alb *= 1. - .34 * max(junta(f, .035, px.y / .27), .7 * junta(c, .02, px.x / .34)) * lejos;
-  } else if (v_m == 6) {                                // vereda de vainillas
+  } else if (mt == 6) {                                // vereda de vainillas
     float lejos = clamp(1.3 - max(px.x, px.y) * 7., 0., 1.);
     alb *= 1. + (azar(floor(q / .4)) - .5) * .05 * lejos;
     alb *= 1. - .16 * max(junta(q.x / .4, .02, px.x / .4), junta(q.y / .4, .02, px.y / .4)) * lejos;
-  } else if (v_m == 4) {                                // veta de la madera de la base
+  } else if (mt == 4) {                                // veta de la madera de la base
     float v = ruido(vec2(q.x * .35, q.y * 7.)) * .6 + ruido(vec2(q.x * 1.3, q.y * 34.)) * .4;
     alb *= .84 + .32 * v;
-  } else if (v_m == 0 || v_m == 7) {                    // yeso
+  } else if (mt == 0 || mt == 7) {                    // yeso
     alb *= 1. + (ruido(q * 1.7 + v_uv * 90.) - .5) * .035;
-  } else if (v_m == 5) {
+  } else if (mt == 5) {
     alb *= 1. + (ruido(q * 2.3) - .5) * .05;
   }
   vec3 l = vec3(texture(u_S, v_uv).r, texture(u_A, v_uv).r, texture(u_W, v_uv).r);
   vec3 c = luz(alb, l, v_on, v_p);
-  if (v_m == 15) {
+  if (mt == 15) {
     float r = length(v_p.xy - vec2(9.));
     c = mix(c, u_fondo, smoothstep(u_mesa.x, u_mesa.y, r));
   }
@@ -122,7 +124,7 @@ layout(location=1) in vec3 a_l;
 layout(location=2) in float a_t;
 layout(location=3) in uvec2 a_mb;
 out vec3 v_p, v_l; out float v_d;
-flat out vec3 v_alb; flat out float v_on, v_e;
+out vec3 v_alb; out float v_on, v_e;
 void main() {
   v_p = a_p * .002; v_l = a_l;
   int m = int(a_mb.x);
@@ -135,7 +137,7 @@ void main() {
 const F_V = `#version 300 es
 precision highp float;
 in vec3 v_p, v_l; in float v_d;
-flat in vec3 v_alb; flat in float v_on, v_e;
+in vec3 v_alb; in float v_on, v_e;
 ${LUZ}
 void main() {
   vec3 c = luz(v_alb, v_l, v_on, v_p) + v_e * vec3(5.5, 3.5, 1.7);
@@ -147,7 +149,7 @@ layout(location=0) in vec3 a_p;
 layout(location=1) in vec4 a_f;
 layout(location=2) in vec3 a_r;
 out vec3 v_p; out float v_d;
-flat out vec3 v_f, v_r, v_alb; flat out float v_on;
+out vec3 v_f, v_r, v_alb; out float v_on;
 void main() {
   v_p = a_p * .002; v_f = a_f.rgb; v_r = a_r;
   v_alb = u_mat[12] * mix(vec3(.86, .88, .84), vec3(1.14, 1.12, 1.08), a_f.a);
@@ -159,7 +161,7 @@ void main() {
 const F_H = `#version 300 es
 precision highp float;
 in vec3 v_p; in float v_d;
-flat in vec3 v_f, v_r, v_alb; flat in float v_on;
+in vec3 v_f, v_r, v_alb; in float v_on;
 ${LUZ}
 void main() {
   vec3 c = luz(v_alb, gl_FrontFacing ? v_f : v_r, v_on, v_p);
@@ -168,25 +170,24 @@ void main() {
 
 const V_G = COMUN + `
 layout(location=0) in vec3 a_p;
-layout(location=1) in uint a_b;
-out vec3 v_p; out float v_d; flat out float v_on, v_n;
+layout(location=1) in uvec2 a_b;                        // ventana y número de paño
+out vec3 v_p; out float v_d, v_on; out vec2 v_n;
 void main() {
-  v_p = a_p * .002; v_on = u_on[int(a_b)]; v_n = float(gl_VertexID / 4) + float(a_b) * 7.;
+  v_p = a_p * .002; v_on = u_on[int(a_b.x)]; v_n = fract(float(a_b.y) * vec2(.754878, .569840) + .5);
   gl_Position = u_vp * vec4(v_p, 1.);
   v_d = dot(v_p - u_ojo, u_eje);
 }`;
 
 const F_G = `#version 300 es
 precision highp float;
-in vec3 v_p; in float v_d; flat in float v_on, v_n;
+in vec3 v_p; in float v_d, v_on; in vec2 v_n;
 ${LUZ}
 void main() {
   vec3 n = normalize(cross(dFdx(v_p), dFdy(v_p)));
   vec3 v = normalize(u_ojo - v_p);
   if (dot(n, v) < 0.) n = -n;
   // ninguna hoja cierra perfectamente a plomo: cada paño devuelve la luz con otro ángulo
-  float a = fract(sin(v_n * 12.9898) * 43758.5453), b = fract(sin(v_n * 78.233) * 24634.6345);
-  n = normalize(n + vec3(a - .5, b - .5, (a - b) * .6) * .05);
+  n = normalize(n + vec3(v_n - .5, (v_n.x - v_n.y) * .6) * .05);
   float f = .045 + .955 * pow(1. - clamp(dot(n, v), 0., 1.), 5.);
   vec3 r = reflect(-v, n);
   float bajo = 1. - smoothstep(u_nivel - .10, u_nivel + .10, v_p.z);
@@ -251,8 +252,9 @@ void main() {
   o = vec4(s, 1);
 }`;
 
-const F_FIN = (taps) => `#version 300 es
+const F_FIN = `#version 300 es
 precision highp float;
+uniform int u_n;                // muestras del desenfoque: pocas al moverse, muchas al quedarse quieta
 uniform sampler2D u_c, u_b; uniform vec2 u_px; uniform float u_R, u_brillo, u_grano, u_vin; uniform vec4 u_vista;
 in vec2 v; out vec4 o;
 float azar(vec2 p) { vec3 q = fract(vec3(p.xyx) * .1031); q += dot(q, q.yzx + 33.33); return fract((q.x + q.y) * q.z); }
@@ -260,12 +262,11 @@ void main() {
   vec4 c0 = texture(u_c, v);
   vec3 c = c0.rgb;
   float k0 = (c0.a * 2. - 1.) * u_R;
-  ${taps ? `
-  if (u_R > .5) {
+  if (u_R > .5 && u_n > 0) {
     float n = 1., g = azar(gl_FragCoord.xy) * 6.2832;
     float r1 = max(abs(k0), u_R * .5);
-    for (int i = 0; i < ${taps}; i++) {
-      float r = sqrt((float(i) + .5) / ${taps}.) * u_R, t = float(i) * 2.39996 + g;
+    for (int i = 0; i < u_n; i++) {
+      float r = sqrt((float(i) + .5) / float(u_n)) * u_R, t = float(i) * 2.39996 + g;
       vec4 s = texture(u_c, v + vec2(cos(t), sin(t)) * r * u_px);
       float ks = (s.a * 2. - 1.) * u_R;
       float cob = ks > k0 ? min(abs(ks), abs(k0) * 1.5) : abs(ks);
@@ -273,7 +274,7 @@ void main() {
       c += mix(c / n, s.rgb, w); n += 1.;
     }
     c /= n;
-  }` : ''}
+  }
   vec3 b = texture(u_b, v).rgb;
   c = 1. - (1. - c) * (1. - b * u_brillo);
   vec2 q = (v - u_vista.xy) * u_vista.zw;
@@ -297,15 +298,15 @@ export function agx(c) {
 
 const lin = (h) => [1, 3, 5].map((i) => { const x = parseInt(h.slice(i, i + 2), 16) / 255; return x <= 0.04045 ? x / 12.92 : ((x + 0.055) / 1.055) ** 2.4; });
 
-export async function crearVisor(canvas, { base, lado = 2048, movil = false, conservar = false }) {
-  const gl = canvas.getContext('webgl2', { alpha: false, antialias: false, depth: false, stencil: false, powerPreference: 'default', preserveDrawingBuffer: conservar, failIfMajorPerformanceCaveat: false });
+export async function crearVisor(canvas, { base, lado = 2048, movil = false, conservar = false, sinPlaca = false }) {
+  const gl = canvas.getContext('webgl2', { alpha: false, antialias: false, depth: false, stencil: false, powerPreference: 'default', preserveDrawingBuffer: conservar, failIfMajorPerformanceCaveat: !sinPlaca });   // dibujar con el procesador trabaría la página: mejor las fotos
   if (!gl) throw new Error('sin WebGL2');
 
   // ------------------------------------------------ programas (sin frenar el hilo principal)
   const par = gl.getExtension('KHR_parallel_shader_compile');
   const fuentes = {
     L: [V_L, F_L], V: [V_V, F_V], H: [V_H, F_H], G: [V_G, F_G], R: [V_R, F_R],
-    brillo: [V_P, F_BRILLO], blur: [V_P, F_BLUR], fin: [V_P, F_FIN(movil ? 14 : 28)],
+    brillo: [V_P, F_BRILLO], blur: [V_P, F_BLUR], fin: [V_P, F_FIN],
   };
   const prog = {};
   for (const k in fuentes) {
@@ -320,10 +321,10 @@ export async function crearVisor(canvas, { base, lado = 2048, movil = false, con
     const w = new Worker(new URL('maqueta-datos.js', import.meta.url));
     w.onmessage = (e) => { w.terminate(); e.data.error ? mal(new Error(e.data.error)) : ok(e.data); };
     w.onerror = (e) => { w.terminate(); mal(e); };
-    w.postMessage({ url: new URL(base + 'maqueta.bin', location.href).href });
+    w.postMessage({ url: new URL(base + 'maqueta.bin' + VERSION, location.href).href });
   });
   const mapa = async (c) => {
-    const r = await fetch(base + 'luz-' + c + '-' + lado + '.webp');
+    const r = await fetch(base + 'luz-' + c + '-' + lado + '.webp' + VERSION);
     if (!r.ok) throw new Error('mapa ' + c);
     return createImageBitmap(await r.blob(), { premultiplyAlpha: 'none', colorSpaceConversion: 'none' });
   };
@@ -377,7 +378,7 @@ export async function crearVisor(canvas, { base, lado = 2048, movil = false, con
   M.L = malla(D.L, D.Li, [[0, 3, SHORT, false, 0], [1, 2, UB, false, 6, 1], [2, 2, US, true, 8], [3, 2, SHORT, false, 12], [4, 1, BYTE, false, 16]], 20); await respiro();
   M.V = malla(D.V, D.Vi, [[0, 3, SHORT, false, 0], [1, 3, UB, true, 8], [2, 1, BYTE, false, 11], [3, 2, UB, false, 12, 1]], 16); await respiro();
   M.H = malla(D.H, D.Hi, [[0, 3, SHORT, false, 0], [1, 4, UB, true, 8], [2, 3, UB, true, 12]], 16); await respiro();
-  M.G = malla(D.G, D.Gi, [[0, 3, SHORT, false, 0], [1, 1, UB, false, 6, 1]], 8);
+  M.G = malla(D.G, D.Gi, [[0, 3, SHORT, false, 0], [1, 2, UB, false, 6, 1]], 8);
   const vacio = gl.createVertexArray();
 
   const colores = new Float32Array(72);
@@ -397,10 +398,13 @@ export async function crearVisor(canvas, { base, lado = 2048, movil = false, con
 
   // ------------------------------------------------ superficies de dibujo
   let T = null;
+  const juegos = [];                                    // el de moverse y el de quedarse quieta
   const maxS = Math.min(4, gl.getParameter(gl.MAX_SAMPLES));
   function superficie(w, h) {
     if (T && T.w === w && T.h === h) return;
-    if (T) { T.tx.forEach((t) => gl.deleteTexture(t)); T.fb.forEach((f) => gl.deleteFramebuffer(f)); T.rb.forEach((r) => gl.deleteRenderbuffer(r)); }
+    const listo = juegos.find((j) => j.w === w && j.h === h);
+    if (listo) { T = listo; return; }
+    if (juegos.length > 1) { const x = juegos.splice(juegos[0] === T ? 1 : 0, 1)[0]; x.tx.forEach((t) => gl.deleteTexture(t)); x.fb.forEach((f) => gl.deleteFramebuffer(f)); x.rb.forEach((r) => gl.deleteRenderbuffer(r)); }
     const tx = [], fb = [], rb = [];
     const T2 = (a, b) => {
       const t = gl.createTexture(), f = gl.createFramebuffer();
@@ -418,6 +422,9 @@ export async function crearVisor(canvas, { base, lado = 2048, movil = false, con
     gl.framebufferRenderbuffer(gl.FRAMEBUFFER, gl.DEPTH_ATTACHMENT, gl.RENDERBUFFER, z);
     const qw = Math.max(2, w >> 2), qh = Math.max(2, h >> 2);
     T = { w, h, tx, fb, rb, ms, color: T2(w, h), b1: T2(qw, qh), b2: T2(qw, qh) };
+    juegos.push(T);
+    gl.bindFramebuffer(gl.FRAMEBUFFER, ms);
+    if (gl.checkFramebufferStatus(gl.FRAMEBUFFER) !== gl.FRAMEBUFFER_COMPLETE || gl.getError() !== gl.NO_ERROR) throw new Error('sin memoria de video');
   }
 
   // ------------------------------------------------ cámara de fotografía de arquitectura: horizontal, con lente descentrada
@@ -454,7 +461,7 @@ export async function crearVisor(canvas, { base, lado = 2048, movil = false, con
 
   const on = new Float32Array(LUCES);
 
-  function dibujar(e, W, H, escala) {                   // W,H en píxeles CSS; escala = píxeles reales por píxel CSS de la escena
+  function dibujar(e, W, H, escala, quieta = true) {                   // W,H en píxeles CSS; escala = píxeles reales por píxel CSS de la escena
     const w = Math.max(2, Math.round(W * escala)), h = Math.max(2, Math.round(H * escala));
     superficie(w, h);
     camara(e.cam, W, H);
@@ -497,9 +504,10 @@ export async function crearVisor(canvas, { base, lado = 2048, movil = false, con
     }
     gl.disable(gl.BLEND); gl.disable(gl.DEPTH_TEST);
 
+    gl.invalidateFramebuffer(gl.FRAMEBUFFER, [gl.DEPTH_ATTACHMENT]);
     gl.bindFramebuffer(gl.READ_FRAMEBUFFER, T.ms); gl.bindFramebuffer(gl.DRAW_FRAMEBUFFER, T.color.f);
     gl.blitFramebuffer(0, 0, w, h, 0, 0, w, h, gl.COLOR_BUFFER_BIT, gl.NEAREST);
-    gl.bindFramebuffer(gl.READ_FRAMEBUFFER, T.ms); gl.invalidateFramebuffer(gl.READ_FRAMEBUFFER, [gl.COLOR_ATTACHMENT0, gl.DEPTH_ATTACHMENT]);
+    gl.bindFramebuffer(gl.READ_FRAMEBUFFER, T.ms); gl.invalidateFramebuffer(gl.READ_FRAMEBUFFER, [gl.COLOR_ATTACHMENT0]);
 
     gl.bindVertexArray(vacio);
     const paso = (P, dst, t, px) => {
@@ -515,7 +523,7 @@ export async function crearVisor(canvas, { base, lado = 2048, movil = false, con
     const P = prog.fin; gl.useProgram(P.p);
     gl.activeTexture(gl.TEXTURE0); gl.bindTexture(gl.TEXTURE_2D, T.color.t); gl.uniform1i(P.u.u_c, 0);
     gl.activeTexture(gl.TEXTURE1); gl.bindTexture(gl.TEXTURE_2D, T.b1.t); gl.uniform1i(P.u.u_b, 1);
-    gl.uniform2f(P.u.u_px, 1 / w, 1 / h); gl.uniform1f(P.u.u_R, e.desenfoque * escala * (Math.min(W, H * 1.4) / 1000));
+    gl.uniform2f(P.u.u_px, 1 / w, 1 / h); gl.uniform1i(P.u.u_n, (movil ? 14 : 28) >> (quieta ? 0 : 1)); gl.uniform1f(P.u.u_R, e.desenfoque * escala * (Math.min(W, H * 1.4) / 1000));
     gl.uniform1f(P.u.u_brillo, e.brillo); gl.uniform1f(P.u.u_grano, e.grano); gl.uniform1f(P.u.u_vin, e.vin);
     gl.uniform4f(P.u.u_vista, e.cam.cx / W, 1 - e.cam.cy / H, (2 * W) / Math.max(W, H), (2 * H) / Math.max(W, H));
     gl.drawArrays(gl.TRIANGLES, 0, 3);

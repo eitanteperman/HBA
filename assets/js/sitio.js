@@ -21,7 +21,8 @@ const todos = (s, r = document) => [...r.querySelectorAll(s)];
 
 /* ── Formulario ── */
 function goToLoanForm() {
-  uno('#consultar').scrollIntoView({ block: 'start' });
+  const hoja = uno('#consultar'), lejos = Math.abs(hoja.getBoundingClientRect().top) > innerHeight * 3;
+  hoja.scrollIntoView({ block: 'start', behavior: lejos ? 'instant' : 'auto' });
   uno('#loan-form-heading').focus({ preventScroll: true });
 }
 
@@ -150,7 +151,13 @@ function barra() {
 
   const atajo = uno('.a-un-toque'), form = uno('#consultar');
   if (atajo) mirar(atajo, 95, 4.5);
-  if (atajo && form) new IntersectionObserver((es) => atajo.classList.toggle('escondido', es[es.length - 1].isIntersecting), { rootMargin: '0px 0px -30% 0px' }).observe(form);
+  // se esconde mientras se ve el formulario o el botón del cierre: nunca dos veces el mismo
+  const visibles = new Set();
+  const esconder = (el, rootMargin, threshold = 0) => el && new IntersectionObserver((es) => {
+    es[es.length - 1].isIntersecting ? visibles.add(el) : visibles.delete(el);
+    atajo.classList.toggle('escondido', visibles.size > 0);
+  }, { rootMargin, threshold }).observe(el);
+  if (atajo) { esconder(form, '0px 0px -30% 0px'); esconder(uno('.cierre [data-wa]'), '-64px 0px -84px 0px', 1); }
 }
 
 /* ── El alzado: cada ventaja señala su abertura en el dibujo ── */
@@ -192,6 +199,7 @@ function alzado() {
   io.observe(seccion);
 }
 
+addEventListener('load', () => setTimeout(() => document.documentElement.classList.add('suave'), 300));
 menuMovil();
 formulario();
 preguntas();

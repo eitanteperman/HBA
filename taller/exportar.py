@@ -138,7 +138,7 @@ def main():
     P.agregar('Vm', mat); P.agregar('Vb', bay)
     P.agregar('Vt', np.clip(np.round(ton * 1000), -127, 127).astype(np.int8))
     P.agregar('Vi', idx.reshape(-1).astype(np.uint32))
-    P.agregar('Lp', np.round(L['pos'] * ESC).astype(np.int16))
+    P.agregar('Lp', np.clip(np.round(L['pos'] * ESC), -32767, 32767).astype(np.int16))   # la mesa llega a 65,59 m: 6 cm más de lo que entra
     P.agregar('Lu', np.round(L['uv'] * 65535).astype(np.uint16))
     P.agregar('Lq', np.clip(np.round(L['q'] * 200), -32767, 32767).astype(np.int16))
     P.agregar('Lm', L['mat']); P.agregar('Lb', L['bay'])

@@ -1,7 +1,7 @@
 /*
  * Lee maqueta.bin fuera del hilo principal: descomprime, deshace las diferencias
  * y arma los buffers tal como los espera la placa de video.
- * El formato lo escribe maqueta/exportar.py
+ * El formato lo escribe taller/exportar.py
  */
 'use strict';
 
@@ -151,6 +151,9 @@ self.onmessage = async (ev) => {
         i16[i * 4] = p.Gp[0][i]; i16[i * 4 + 1] = p.Gp[1][i]; i16[i * 4 + 2] = p.Gp[2][i];
         u8[i * 8 + 6] = p.Gb[0][i];
       }
+      // número de paño: ninguna hoja cierra perfectamente a plomo, cada una devuelve la luz con otro ángulo
+      const t = p.Gi[0];
+      for (let k = 0, hoja = 0; k < t.length; k += 3) { if (k && t[k] !== t[k - 3]) hoja++; u8[t[k] * 8 + 7] = u8[t[k + 1] * 8 + 7] = u8[t[k + 2] * 8 + 7] = hoja; }
     }
 
     const Vi = p.Vi[0], Li = p.Li[0], Gi = p.Gi[0];

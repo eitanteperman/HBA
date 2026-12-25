@@ -181,7 +181,7 @@
         <h2 id="loan-form-heading" tabindex="-1">Consultá tu préstamo:</h2>
         <p class="folio__bajada">Consultas y asesoramiento sin compromiso<br>Nos contactaremos a la brevedad</p>
 
-        <form id="form-prestamo" aria-labelledby="loan-form-heading">
+        <form id="form-prestamo" aria-labelledby="loan-form-heading" method="dialog" onsubmit="return false"><!-- si sitio.js no llegara a cargar, los datos no salen en la dirección -->
           <div class="campo">
             <label class="campo__nombre" for="f-monto">Monto a solicitar <em aria-hidden="true">*</em></label>
             <span class="campo__linea"><select id="f-monto" name="monto" required>
@@ -200,13 +200,13 @@
             <label class="opcion"><input type="radio" name="garantia" value="Quiero comprar un inmueble"><span class="ventana" aria-hidden="true"></span><span class="opcion__texto">Quiero comprar un inmueble</span></label>
             <label class="opcion"><input type="radio" name="garantia" value="No tengo"><span class="ventana" aria-hidden="true"></span><span class="opcion__texto">No tengo</span></label>
             </div>
-            <div class="aviso" id="aviso-garantia" role="alert" hidden>Disculpá, solo hacemos préstamos hipotecarios que tengan una propiedad como garantía. Muchas gracias.</div>
+            <div class="aviso" id="aviso-garantia" role="alert" hidden>Disculpá, solo hacemos préstamos hipotecarios que tengan una propiedad como garantía únicamente. Muchas gracias.</div>
           </fieldset>
 
           <fieldset>
             <legend>Localidad <em aria-hidden="true">*</em></legend>
             <div class="opciones opciones--zona">
-            <label class="opcion"><input type="radio" name="localidad" value="Ciudad de Buenos Aires" required><span class="ventana" aria-hidden="true"></span><span class="opcion__texto">Ciudad de Buenos Aires</span></label>
+            <label class="opcion"><input type="radio" name="localidad" value="Ciudad de Buenos Aires" required><span class="ventana" aria-hidden="true"></span><span class="opcion__texto">Ciudad de Buenos&nbsp;Aires</span></label>
             <label class="opcion"><input type="radio" name="localidad" value="Zona Norte GBA"><span class="ventana" aria-hidden="true"></span><span class="opcion__texto">Zona Norte GBA</span></label>
             <label class="opcion"><input type="radio" name="localidad" value="Zona Sur GBA"><span class="ventana" aria-hidden="true"></span><span class="opcion__texto">Zona Sur GBA</span></label>
             <label class="opcion"><input type="radio" name="localidad" value="Zona Oeste GBA"><span class="ventana" aria-hidden="true"></span><span class="opcion__texto">Zona Oeste GBA</span></label>
@@ -227,7 +227,7 @@
           </div>
 
           <button type="submit" class="boton" data-wa="enviar"><svg aria-hidden="true"><use href="#ico-wa"/></svg>Continuar por WhatsApp</button>
-          <p class="folio__nota">Revisá el mensaje y envialo desde WhatsApp. Sin costo ni compromiso.</p>
+          <p class="folio__nota">Revisá el mensaje y envialo desde WhatsApp. <span class="junto">Sin costo ni compromiso.</span></p>
         </form>
       </div>
 
@@ -256,7 +256,7 @@
         <li class="paso" data-toma="esquina">
           <div class="paso__foto" aria-hidden="true"><img src="/assets/img/paso-1.webp" width="1200" height="1200" alt="" loading="lazy" decoding="async"></div>
           <div class="paso__texto">
-            <span class="paso__eje" aria-hidden="true">1</span>
+            <span class="paso__eje">1</span>
             <h3>Consulta de viabilidad</h3>
             <p>Evaluamos monto, destino, zona e inmueble disponible sin costo ni compromiso.</p>
           </div>
@@ -264,7 +264,7 @@
         <li class="paso" data-toma="lote">
           <div class="paso__foto" aria-hidden="true"><img src="/assets/img/paso-2.webp" width="1200" height="1200" alt="" loading="lazy" decoding="async"></div>
           <div class="paso__texto">
-            <span class="paso__eje" aria-hidden="true">2</span>
+            <span class="paso__eje">2</span>
             <h3>Documentación</h3>
             <p>Solicitamos título de propiedad, datos del solicitante y documentación básica de ingresos.</p>
           </div>
@@ -272,7 +272,7 @@
         <li class="paso" data-toma="medidas">
           <div class="paso__foto" aria-hidden="true"><img src="/assets/img/paso-3.webp" width="1200" height="1200" alt="" loading="lazy" decoding="async"></div>
           <div class="paso__texto">
-            <span class="paso__eje" aria-hidden="true">3</span>
+            <span class="paso__eje">3</span>
             <h3>Tasación del inmueble</h3>
             <p>Un tasador matriculado determina el valor real de la propiedad a hipotecar.</p>
           </div>
@@ -280,7 +280,7 @@
         <li class="paso" data-toma="nivel">
           <div class="paso__foto" aria-hidden="true"><img src="/assets/img/paso-4.webp" width="1200" height="1200" alt="" loading="lazy" decoding="async"></div>
           <div class="paso__texto">
-            <span class="paso__eje" aria-hidden="true">4</span>
+            <span class="paso__eje">4</span>
             <h3>Análisis de la solicitud</h3>
             <p>Revisamos la relación préstamo/valor y la capacidad de repago antes de formular una propuesta.</p>
             <p class="paso__dato">Hasta 45% del valor de la propiedad</p>
@@ -289,7 +289,7 @@
         <li class="paso" data-toma="puerta">
           <div class="paso__foto" aria-hidden="true"><img src="/assets/img/paso-5.webp" width="1200" height="1200" alt="" loading="lazy" decoding="async"></div>
           <div class="paso__texto">
-            <span class="paso__eje" aria-hidden="true">5</span>
+            <span class="paso__eje">5</span>
             <h3>Firma del contrato</h3>
             <p>La operación se formaliza ante escribano con toda la documentación en orden.</p>
           </div>
@@ -297,7 +297,7 @@
         <li class="paso" data-toma="noche">
           <div class="paso__foto" aria-hidden="true"><img src="/assets/img/paso-6.webp" width="1200" height="1200" alt="" loading="lazy" decoding="async"></div>
           <div class="paso__texto">
-            <span class="paso__eje" aria-hidden="true">6</span>
+            <span class="paso__eje">6</span>
             <h3>Seguimiento</h3>
             <p>Acompañamos cada cuota y estamos disponibles durante toda la vigencia del préstamo.</p>
           </div>
@@ -327,7 +327,7 @@
         <li class="nota" data-abertura="persiana"><span class="nota__detalle" aria-hidden="true"></span><div><h3>Condiciones según tu caso</h3><p>La tasa y los gastos se informan en la propuesta, según las condiciones de cada operación.</p></div></li>
         <li class="nota" data-abertura="puerta"><span class="nota__detalle" aria-hidden="true"></span><div><h3>Mínimos requisitos</h3><p>Título limpio, capacidad de repago y tasación. Sin trámites burocráticos ni papelerío interminable.</p></div></li>
         <li class="nota" data-abertura="cupula"><span class="nota__detalle" aria-hidden="true"></span><div><h3>Soluciones a medida</h3><p>Ofrecemos financiamiento adaptado a tu perfil único, resolviendo tus necesidades específicas.</p></div></li>
-        <li class="nota" data-abertura="buhardilla"><span class="nota__detalle" aria-hidden="true"></span><div><h3>Rápida aprobación</h3><p>Obtené tu préstamo en tiempo récord, de la consulta al desembolso, sin las demoras del sistema bancario tradicional.</p></div></li>
+        <li class="nota" data-abertura="buhardilla"><span class="nota__detalle" aria-hidden="true"></span><div><h3>Rápida aprobación</h3><p>Obtené tu préstamo en tiempo récord: de la consulta al desembolso, sin complicaciones y sin las demoras del sistema bancario tradicional.</p></div></li>
         <li class="nota" data-abertura="balcon"><span class="nota__detalle" aria-hidden="true"></span><div><h3>Cualquier destino</h3><p>Deudas, compras, refacciones, capital de trabajo o cualquier necesidad puntual.</p></div></li>
         <li class="nota" data-abertura="vidriera"><span class="nota__detalle" aria-hidden="true"></span><div><h3>Procesos transparentes</h3><p>Transparencia total en cada etapa del proceso, garantizando claridad y honestidad.</p></div></li>
       </ul>
@@ -337,7 +337,7 @@
     <!-- ===== REQUISITOS ===== -->
     <section id="requisitos" class="papel requisitos">
       <div class="requisitos__cabeza">
-        <h2>Simples y transparentes</h2>
+        <h2>Requisitos simples y transparentes</h2>
         <p>No pedimos lo imposible. Solo lo necesario para evaluar tu solicitud.</p>
         <p><a class="cota" href="/prestamo-con-garantia-hipotecaria">Guía de préstamos con garantía hipotecaria para propietarios</a></p>
         <svg class="croquis" viewBox="0 0 440 400" fill="none" stroke="currentColor" aria-hidden="true"><marker id="cq-a" viewBox="-4 -4 8 8" markerWidth="8" markerHeight="8" markerUnits="userSpaceOnUse"><circle r="2.2" fill="none" stroke="currentColor" stroke-width=".5"/><circle r=".45" fill="currentColor" stroke="none"/></marker>
@@ -367,17 +367,17 @@
       <h2>Lo que dicen nuestros clientes</h2>
       <div class="testimonios__hojas">
         <figure>
-          <p class="estrellas"><span class="solo-lector">5 de 5 estrellas</span><svg viewBox="0 0 76 14" aria-hidden="true"><g transform="translate(0.0 0)"><path d="M7 .9l1.75 4.1 4.45.4-3.38 2.93 1.02 4.35L7 10.36l-3.84 2.32 1.02-4.35L.8 5.4l4.45-.4z"/></g><g transform="translate(15.5 0)"><path d="M7 .9l1.75 4.1 4.45.4-3.38 2.93 1.02 4.35L7 10.36l-3.84 2.32 1.02-4.35L.8 5.4l4.45-.4z"/></g><g transform="translate(31.0 0)"><path d="M7 .9l1.75 4.1 4.45.4-3.38 2.93 1.02 4.35L7 10.36l-3.84 2.32 1.02-4.35L.8 5.4l4.45-.4z"/></g><g transform="translate(46.5 0)"><path d="M7 .9l1.75 4.1 4.45.4-3.38 2.93 1.02 4.35L7 10.36l-3.84 2.32 1.02-4.35L.8 5.4l4.45-.4z"/></g><g transform="translate(62.0 0)"><path d="M7 .9l1.75 4.1 4.45.4-3.38 2.93 1.02 4.35L7 10.36l-3.84 2.32 1.02-4.35L.8 5.4l4.45-.4z"/></g></svg></p>
+          <p class="estrellas"><span class="solo-lector">5 estrellas</span><svg viewBox="0 0 76 14" aria-hidden="true"><g transform="translate(0.0 0)"><path d="M7 .9l1.75 4.1 4.45.4-3.38 2.93 1.02 4.35L7 10.36l-3.84 2.32 1.02-4.35L.8 5.4l4.45-.4z"/></g><g transform="translate(15.5 0)"><path d="M7 .9l1.75 4.1 4.45.4-3.38 2.93 1.02 4.35L7 10.36l-3.84 2.32 1.02-4.35L.8 5.4l4.45-.4z"/></g><g transform="translate(31.0 0)"><path d="M7 .9l1.75 4.1 4.45.4-3.38 2.93 1.02 4.35L7 10.36l-3.84 2.32 1.02-4.35L.8 5.4l4.45-.4z"/></g><g transform="translate(46.5 0)"><path d="M7 .9l1.75 4.1 4.45.4-3.38 2.93 1.02 4.35L7 10.36l-3.84 2.32 1.02-4.35L.8 5.4l4.45-.4z"/></g><g transform="translate(62.0 0)"><path d="M7 .9l1.75 4.1 4.45.4-3.38 2.93 1.02 4.35L7 10.36l-3.84 2.32 1.02-4.35L.8 5.4l4.45-.4z"/></g></svg></p>
           <blockquote><p>“Necesitaba liquidez rápido para cancelar una deuda y el banco me pedía requisitos imposibles. En Hipotecas Buenos Aires lo resolvimos en tres semanas con mi departamento de Palermo como garantía.”</p></blockquote>
           <figcaption><strong>Marcela A.</strong><span>Palermo, CABA</span></figcaption>
         </figure>
         <figure>
-          <p class="estrellas"><span class="solo-lector">5 de 5 estrellas</span><svg viewBox="0 0 76 14" aria-hidden="true"><g transform="translate(0.0 0)"><path d="M7 .9l1.75 4.1 4.45.4-3.38 2.93 1.02 4.35L7 10.36l-3.84 2.32 1.02-4.35L.8 5.4l4.45-.4z"/></g><g transform="translate(15.5 0)"><path d="M7 .9l1.75 4.1 4.45.4-3.38 2.93 1.02 4.35L7 10.36l-3.84 2.32 1.02-4.35L.8 5.4l4.45-.4z"/></g><g transform="translate(31.0 0)"><path d="M7 .9l1.75 4.1 4.45.4-3.38 2.93 1.02 4.35L7 10.36l-3.84 2.32 1.02-4.35L.8 5.4l4.45-.4z"/></g><g transform="translate(46.5 0)"><path d="M7 .9l1.75 4.1 4.45.4-3.38 2.93 1.02 4.35L7 10.36l-3.84 2.32 1.02-4.35L.8 5.4l4.45-.4z"/></g><g transform="translate(62.0 0)"><path d="M7 .9l1.75 4.1 4.45.4-3.38 2.93 1.02 4.35L7 10.36l-3.84 2.32 1.02-4.35L.8 5.4l4.45-.4z"/></g></svg></p>
+          <p class="estrellas"><span class="solo-lector">5 estrellas</span><svg viewBox="0 0 76 14" aria-hidden="true"><g transform="translate(0.0 0)"><path d="M7 .9l1.75 4.1 4.45.4-3.38 2.93 1.02 4.35L7 10.36l-3.84 2.32 1.02-4.35L.8 5.4l4.45-.4z"/></g><g transform="translate(15.5 0)"><path d="M7 .9l1.75 4.1 4.45.4-3.38 2.93 1.02 4.35L7 10.36l-3.84 2.32 1.02-4.35L.8 5.4l4.45-.4z"/></g><g transform="translate(31.0 0)"><path d="M7 .9l1.75 4.1 4.45.4-3.38 2.93 1.02 4.35L7 10.36l-3.84 2.32 1.02-4.35L.8 5.4l4.45-.4z"/></g><g transform="translate(46.5 0)"><path d="M7 .9l1.75 4.1 4.45.4-3.38 2.93 1.02 4.35L7 10.36l-3.84 2.32 1.02-4.35L.8 5.4l4.45-.4z"/></g><g transform="translate(62.0 0)"><path d="M7 .9l1.75 4.1 4.45.4-3.38 2.93 1.02 4.35L7 10.36l-3.84 2.32 1.02-4.35L.8 5.4l4.45-.4z"/></g></svg></p>
           <blockquote><p>“Necesitaba capital de trabajo para mi ferretería en San Isidro y los bancos tardaban meses. Acá me dieron una respuesta en días y el proceso fue claro de principio a fin.”</p></blockquote>
           <figcaption><strong>Roberto S.</strong><span>San Isidro, Zona Norte</span></figcaption>
         </figure>
         <figure>
-          <p class="estrellas"><span class="solo-lector">5 de 5 estrellas</span><svg viewBox="0 0 76 14" aria-hidden="true"><g transform="translate(0.0 0)"><path d="M7 .9l1.75 4.1 4.45.4-3.38 2.93 1.02 4.35L7 10.36l-3.84 2.32 1.02-4.35L.8 5.4l4.45-.4z"/></g><g transform="translate(15.5 0)"><path d="M7 .9l1.75 4.1 4.45.4-3.38 2.93 1.02 4.35L7 10.36l-3.84 2.32 1.02-4.35L.8 5.4l4.45-.4z"/></g><g transform="translate(31.0 0)"><path d="M7 .9l1.75 4.1 4.45.4-3.38 2.93 1.02 4.35L7 10.36l-3.84 2.32 1.02-4.35L.8 5.4l4.45-.4z"/></g><g transform="translate(46.5 0)"><path d="M7 .9l1.75 4.1 4.45.4-3.38 2.93 1.02 4.35L7 10.36l-3.84 2.32 1.02-4.35L.8 5.4l4.45-.4z"/></g><g transform="translate(62.0 0)"><path d="M7 .9l1.75 4.1 4.45.4-3.38 2.93 1.02 4.35L7 10.36l-3.84 2.32 1.02-4.35L.8 5.4l4.45-.4z"/></g></svg></p>
+          <p class="estrellas"><span class="solo-lector">5 estrellas</span><svg viewBox="0 0 76 14" aria-hidden="true"><g transform="translate(0.0 0)"><path d="M7 .9l1.75 4.1 4.45.4-3.38 2.93 1.02 4.35L7 10.36l-3.84 2.32 1.02-4.35L.8 5.4l4.45-.4z"/></g><g transform="translate(15.5 0)"><path d="M7 .9l1.75 4.1 4.45.4-3.38 2.93 1.02 4.35L7 10.36l-3.84 2.32 1.02-4.35L.8 5.4l4.45-.4z"/></g><g transform="translate(31.0 0)"><path d="M7 .9l1.75 4.1 4.45.4-3.38 2.93 1.02 4.35L7 10.36l-3.84 2.32 1.02-4.35L.8 5.4l4.45-.4z"/></g><g transform="translate(46.5 0)"><path d="M7 .9l1.75 4.1 4.45.4-3.38 2.93 1.02 4.35L7 10.36l-3.84 2.32 1.02-4.35L.8 5.4l4.45-.4z"/></g><g transform="translate(62.0 0)"><path d="M7 .9l1.75 4.1 4.45.4-3.38 2.93 1.02 4.35L7 10.36l-3.84 2.32 1.02-4.35L.8 5.4l4.45-.4z"/></g></svg></p>
           <blockquote><p>“Quería ampliar mi departamento en Belgrano pero no calificaba en los bancos por tener ingresos variables. Acá analizaron mi situación real y encontramos una solución a medida.”</p></blockquote>
           <figcaption><strong>Daniela M.</strong><span>Belgrano, CABA</span></figcaption>
         </figure>
@@ -386,7 +386,10 @@
 
     <!-- ===== PREGUNTAS ===== -->
     <section id="faq" class="papel preguntas">
-      <h2>Todo lo que necesitás saber</h2>
+      <div class="preguntas__cabeza">
+        <h2>Todo lo que necesitás saber</h2>
+        <p>Preguntas frecuentes</p>
+      </div>
       <div class="preguntas__lista">
           <div class="pregunta">
             <h3><button type="button" aria-expanded="false" aria-controls="respuesta-1" id="pregunta-1"><svg class="puerta" viewBox="0 0 44 44" aria-hidden="true"><path class="puerta__muro" d="M0 36h9v6H0zM35 36h9v6h-9z"/><path class="puerta__arco" d="M35 38A26 26 0 0 0 9 12"/><path class="puerta__hoja" d="M9 36.5h26v3H9z"/></svg><span>¿El dinero puede usarse para cualquier destino?</span></button></h3>
@@ -429,7 +432,7 @@
         <a href="/legales.html#terminos">Términos y condiciones</a>
       </nav>
       <p>© 2026 Hipotecas Buenos Aires. Todos los derechos reservados.</p>
-      <p class="cierre__aviso">La información de este sitio es de carácter orientativo. Las operaciones están sujetas a evaluación crediticia, tasación del inmueble y análisis legal. No constituye una oferta vinculante de crédito.</p>
+      <p class="cierre__aviso">La información de este sitio es de carácter orientativo. Las operaciones están sujetas a evaluación crediticia, tasación del inmueble y análisis legal. No&nbsp;constituye una oferta vinculante de crédito.</p>
     </div>
   </footer>
 

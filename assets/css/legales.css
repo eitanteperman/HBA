@@ -10,9 +10,6 @@
   --monta: calc(var(--tapa) - var(--barra) - clamp(18px, 4.4vh, 48px)); /* cuánto se apoya la hoja sobre la carátula */
   --pie: clamp(80px, 13vh, 150px); }
 
-/* quien llega con un ancla cae directo en su cláusula; el deslizamiento es para los clics de adentro */
-html:not(.suave) { scroll-behavior: auto; }
-
 /* con títulos grandes pasando por debajo, la barra va opaca */
 .barra.es-papel { background: var(--papel); }
 
@@ -82,8 +79,6 @@ html:not(.suave) { scroll-behavior: auto; }
 .legales__pie { background: var(--noche-honda); }
 .legales__pie .cierre__pie { border-top: 0; padding: 40px 0 44px; }
 
-/* sin JavaScript la barra no puede cambiar de color sobre el papel: queda en la carátula */
-@media (scripting: none) { .barra { position: absolute; } .hamburguesa { display: none; } }
 
 /* ============================================================ teléfono y tableta */
 @media (max-width: 1023px) {
@@ -136,5 +131,5 @@ html:not(.suave) { scroll-behavior: auto; }
   .documento p, .documento li { font-size: 10.5pt; line-height: 1.55; color: #000; max-width: none; orphans: 3; widows: 3; }
   .documento li::before { height: 0; border-top: .6pt solid #000; } .documento p::after, .documento li::after { height: 0; background: none; border-top: .4pt solid #8d968a; } /* los fondos no se imprimen; los bordes, sí */
   .documento a[href*="policies"]::after { content: " (" attr(href) ")"; font-size: 8.5pt; }
-  .cierre.legales__pie { background: none; color: #333; padding: 0; } .legales__pie .cierre__pie { display: block; padding: 8mm 0 0 20mm; }
+  .cierre.legales__pie { background: none; color: #333; padding: 0; } .legales__pie .cierre__pie { display: block; padding: 8mm 0 0 20mm; background: none; color: #333; break-inside: avoid; } .legales__pie .cierre__pie a { color: #333; }
 }

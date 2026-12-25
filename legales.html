@@ -231,7 +231,6 @@
       if (location.hash) elegir(location.hash);
       // si las letras llegaron tarde y corrieron el texto, se vuelve a la cláusula pedida
       if (document.fonts && document.fonts.ready) document.fonts.ready.then(function () { if (elegida) document.getElementById(elegida.hash.slice(1)).scrollIntoView(); pedir(); });
-      addEventListener('load', function () { setTimeout(function () { document.documentElement.classList.add('suave'); }, 300); });
       mirar();
     })();
   </script>

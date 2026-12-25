@@ -21,7 +21,7 @@
 /* la línea del índice es una cota: una marca por capítulo, y se carga hasta donde vas leyendo */
 .indice ol::before, .indice ol::after { content: ""; position: absolute; left: 5px; top: 18px; bottom: 18px; width: 1px; background: var(--raya); }
 .indice ol::after { background: var(--tinta); width: 1.6px; transform: scaleY(var(--leido, 0)); transform-origin: 50% 0; }
-.indice a { position: relative; display: block; padding: 9px 0; color: var(--tinta-2); text-decoration: none; transition: color .25s; }
+.indice a { position: relative; display: block; padding: 9px 0; color: var(--tinta-2); text-decoration: none; text-wrap: balance; transition: color .25s; }
 .indice a::before { content: ""; position: absolute; left: -20px; top: 18px; width: 11px; height: 1.4px; background: currentColor; transform: rotate(-45deg); transition: scale .3s var(--sale); }
 @media (hover: hover) { .indice a:hover { color: var(--tinta); } .indice a:hover::before { scale: 1.5 1; } }
 .indice a[aria-current] { color: var(--tinta); font-weight: 600; } .indice a[aria-current]::before { scale: 1.7 1.25; }
@@ -62,7 +62,7 @@
 .lamina__cotas { position: absolute; inset: 0; opacity: var(--cotas, 0); }
 .lamina__cotas > * { position: absolute; left: 0; top: 0; }
 .cota-t, .vineta__t { font-family: var(--rotulo); line-height: 1; white-space: nowrap; color: var(--tinta); font-size: 17px; }
-.cota-t--por, .vineta__t--por { color: var(--ladrillo); font-size: clamp(24px, 2.3vw, 46px); text-shadow: 0 0 3px var(--papel), 0 0 3px var(--papel), 0 0 5px var(--papel), 0 0 7px var(--papel); }
+.cota-t--por, .vineta__t--por { color: var(--ladrillo); font-size: clamp(18px, 1.84vw, 37px); text-shadow: 0 0 3px var(--papel), 0 0 3px var(--papel), 0 0 5px var(--papel), 0 0 7px var(--papel); }
 /* cota vertical: línea con sus marcas a 45° en los extremos */
 .cota-v { width: 1px; background: var(--tinta); transform-origin: 0 0; }
 .cota-v::before, .cota-v::after { content: ""; position: absolute; left: -6px; width: 13px; height: 1.5px; background: var(--tinta); transform: rotate(-45deg); }
@@ -137,8 +137,11 @@
   .entrada__texto p { max-width: 32em; }
   .tramo { max-width: 44rem; }
   .planilla li { grid-template-columns: 13rem 1fr; }
+  /* las vistas del alzado van de borde a borde */
   .vineta { margin-inline: 0; }
-  .vineta--cupula { --m: calc(38rem / 19); --alto: 30rem; } .vineta--puerta { --m: calc(38rem / 14); --alto: 22rem; } .vineta--nivel { --m: calc(34rem / 29.5); --lado: 1.4rem; }
+  .vineta--cupula, .vineta--puerta { width: 100vw; margin-inline: calc(var(--margen) * -1) 0; }
+  .vineta--cupula { --m: calc(100vw / 23); --z: 24.8; --alto: calc(100vw * .62); } .vineta--puerta { --m: calc(100vw / 17.5); --z: 4.02; --alto: calc(100vw * .46); }
+  .vineta--nivel { --m: calc(34rem / 29.5); --lado: 1.4rem; }
 }
 /* teléfono acostado: título, texto y botón entran juntos */
 @media (max-width: 1023px) and (max-height: 500px) and (orientation: landscape) {
@@ -146,3 +149,11 @@
   .entrada__texto p { max-width: none; margin-top: 10px; font-size: 1.0625rem; line-height: 1.38; } .entrada .boton { margin-top: 14px; min-height: 48px; } .entrada__rotulo { margin-top: 12px; padding: 8px 0 10px; }
 }
 @media (prefers-reduced-motion: reduce) { .lamina__dibujo { will-change: auto; } }
+/* sin JavaScript nadie muestra el atajo del teléfono: queda siempre a la vista */
+@media (scripting: none) { .a-un-toque.escondido { translate: none; visibility: visible; } }
+@media print {
+  .entrada, .salida { display: block; min-height: 0; padding: 0 0 6mm; color: #000; background: none; }
+  .saltar, .entrada__foto, .salida__foto, .indice, .lamina, .vineta, .entrada .boton, .salida .boton { display: none; }
+  .entrada__texto p, .salida__texto p, .entrada__rotulo, .cierre--guia, .cierre--guia .cierre__pie, .cierre--guia a { color: #000; background: none; }
+  .lectura { display: block; padding: 0; } .tramo, .tramo:last-child { min-height: 0; padding: 6mm 0 0; break-inside: avoid; } .escritura { background: none; border: 1px solid #999; box-shadow: none; } .escritura::after { display: none; }
+}
