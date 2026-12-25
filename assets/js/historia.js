@@ -9,7 +9,7 @@ const escena = uno('.escena');
 const angosto = matchMedia('(max-width: 1023px) and (min-height: 501px)');  // la maqueta arriba, en una banda
 const acostado = matchMedia('(max-width: 1023px) and (max-height: 500px)');
 const tactil = matchMedia('(pointer: coarse)').matches;
-const VERSION = '?v=1';                                                    // subirla al volver a exportar la maqueta: el navegador guarda estos archivos un año
+const VERSION = '?v=2';                                                    // subirla al volver a exportar la maqueta: el navegador guarda estos archivos un año
 const banco = new URLSearchParams(location.search).has('banco');            // para las fotos del taller: dibuja aunque no haya placa de video
 
 /* ------------------------------------------------ medidas del edificio (las mismas de taller/edificio.py) */
@@ -195,7 +195,7 @@ function acomodar(y) {
   estilo('datos', chico || acostado.matches ? 1 : +(1 - suave(tope((y / H - 0.1) / 0.16))).toFixed(3), (x) => { datos.style.opacity = x; });   // se va antes de pasar por delante del edificio
   estilo('n', n, (x) => {
     pasos.forEach((e, i) => { e.classList.toggle('activo', i === x); i === x ? escalones[i].setAttribute('aria-current', 'step') : escalones[i].removeAttribute('aria-current'); });
-    if (x > 2) for (const i of document.querySelectorAll('.pliego img')) i.loading = 'eager';      // el alzado en tinta ya tiene que estar cuando la maqueta le deja el lugar
+    if (x) for (const i of document.querySelectorAll(x < 3 ? '.calco img' : '.papeles img')) i.loading = 'eager';      // el alzado en tinta ya tiene que estar cuando la maqueta le deja el lugar
   });
   estilo('sale', +sale.toFixed(3), (x) => { nav.style.opacity = x; nav.style.visibility = x ? '' : 'hidden'; });
   estilo('titulo', chico ? 1 : +sale.toFixed(3), (x) => { titulo.style.opacity = x; });

@@ -116,7 +116,7 @@ legend, .rotulo li, .cierre__bajada, .folio__bajada { text-wrap: balance; }
 .con-3d .escena canvas { opacity: 1; }
 /* mientras llega el 3D, si alguien baja rápido, está la foto */
 .escena__foto { position: absolute; left: 34%; right: 0; top: 2%; bottom: 0; background: 50% 50% / contain no-repeat; opacity: 0; transition: opacity .5s; -webkit-mask: radial-gradient(56vh, #000 76%, transparent); mask: radial-gradient(56vh, #000 76%, transparent); }
-.va-3d:not(.con-3d).bajo .escena__foto { opacity: 1; background-image: url("/assets/img/maqueta-portada.webp"); background-image: image-set(url("/assets/img/maqueta-portada.avif") type("image/avif"), url("/assets/img/maqueta-portada.webp") type("image/webp")); }
+.va-3d:not(.con-3d).bajo .escena__foto { opacity: 1; background-image: url("/assets/img/maqueta-portada.webp?v=2"); background-image: image-set(url("/assets/img/maqueta-portada.avif?v=2") type("image/avif"), url("/assets/img/maqueta-portada.webp?v=2") type("image/webp")); }
 .va-3d:not(.con-3d) .cotas { display: none; }
 .escena__velo { position: absolute; inset: 0; opacity: 0; background: linear-gradient(90deg, rgb(18 24 20 / .97) 6%, rgb(18 24 20 / .86) 30%, rgb(18 24 20 / .3) 46%, transparent 58%); }
 .escena-borde { display: none; }
@@ -230,7 +230,7 @@ html.viajando { scroll-behavior: auto; } html.frenando { overflow: hidden; }
 .escalones { display: none; }
 .va-3d .escalones { position: absolute; left: 0; top: calc(43vh - 1px); display: grid; gap: clamp(3px, 1vh, 11px); }
 .escalones::before { content: ""; position: absolute; left: 50%; top: 0; bottom: 60px; width: 1.3px; translate: -50% 0; background: repeating-linear-gradient(currentColor 0 18px, transparent 18px 23px, currentColor 23px 26px, transparent 26px 31px); opacity: .45; }
-.escalones button { --lado: clamp(34px, 5.3vh, 46px); position: relative; width: var(--lado); height: var(--lado); font-size: calc(var(--lado) * .5); padding: 0; background: var(--noche); color: var(--crema); border-color: rgb(243 238 226 / .5); cursor: pointer; transition: background-color .35s, color .35s, border-color .35s; }
+.escalones button { --lado: clamp(34px, 5.3vh, 46px); position: relative; width: var(--lado); height: var(--lado); font-size: calc(var(--lado) * .5); padding: 0; background: var(--noche); color: var(--crema); border-color: rgb(243 238 226 / .5); cursor: pointer; transition: background-color .3s, color .1s, border-color .3s; }
 .escalones button[aria-current] { background: var(--crema); color: var(--noche); border-color: var(--crema); } .escalones button[aria-current]:focus-visible { outline-color: var(--crema); }
 @media (hover: hover) { .escalones button:hover { border-color: var(--crema); } }
 .escalones__sigue svg { width: 46%; height: 46%; }
@@ -352,7 +352,7 @@ html.viajando { scroll-behavior: auto; } html.frenando { overflow: hidden; }
 /* ------------------------------------------------------------ cierre de noche */
 .cierre { position: relative; z-index: 3; color: var(--crema); padding-inline: var(--margen); }
 html:not(.va-3d) .cierre { background: var(--noche-honda); }
-html:not(.va-3d) .cierre[data-toma]::before { content: ""; position: absolute; z-index: -1; right: 0; top: 0; height: 100%; aspect-ratio: 1; max-width: 62%; background: url("/assets/img/paso-6.webp") 50% 50% / contain no-repeat; }
+html:not(.va-3d) .cierre[data-toma]::before { content: ""; position: absolute; z-index: -1; right: 0; top: 0; height: 100%; aspect-ratio: 1; max-width: 62%; background: url("/assets/img/paso-6.webp?v=2") 50% 50% / contain no-repeat; }
 .cierre__in { min-height: 86vh; display: flex; flex-direction: column; justify-content: center; align-items: flex-start; gap: 24px; max-width: 460px; }
 .cierre__in h2 { font-size: clamp(3rem, 5.6vw, 5.6rem); }
 .cierre__bajada { font-size: clamp(1.15rem, 1.4vw, 1.4rem); line-height: 1.45; color: #dfe3d6; }

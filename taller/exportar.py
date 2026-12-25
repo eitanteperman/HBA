@@ -16,12 +16,14 @@ import sys
 
 import numpy as np
 from PIL import Image
+from scipy import ndimage as nd
 
 sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))
 import edificio as E
 
 ESC = 500.0            # 2 mm
 KS, KA, KW = 1.5, 1.5, 12.0
+LIMPIAR = os.environ.get('LIMPIAR', '1') == '1'
 
 
 def cod(v, capa):
@@ -106,6 +108,9 @@ def main():
     # lo que quedó encerrado adentro de otra pieza no se ve nunca: no viaja
     nada = (luz[:, 0] < .004) & (luz[:, 1] < .004) & (luz[:, 2] < .01)
     tri = V['idx'][~nada[V['idx']].all(1)]
+    from limpiar import alisar_piezas, oidn, rect, rellenar
+    if LIMPIAR:
+        luz = alisar_piezas(V, luz, luz[:, 1] > .012)
     luz = rellenar_ocultos(V['idx'], luz, luz[:, 1].copy())
     usados = np.unique(tri)
     mapa_ = np.full(nV, -1); mapa_[usados] = np.arange(len(usados))
@@ -154,20 +159,24 @@ def main():
                  puerta=G['puerta'], farol=G['farol'], altura=E.ALTURA, colores={str(k): E_hex(k) for k in range(22)})
     a, b = P.escribir(out + '/maqueta.bin', extra)
     print('maqueta.bin crudo %.0f KB  gzip %.0f KB' % (a / 1024, b / 1024), ' V', len(pos), 'L', len(L['pos']))
-    from limpiar import oidn, rellenar
-    capas = rellenar({c: np.load('%s/L_%s.npy' % (src, c)) for c in 'SAW'}, L['cartas'])
+    capas = {c: np.load('%s/L_%s.npy' % (src, c)) for c in 'SAW'}
+    capas['W'] = np.minimum(capas['W'], KW)
+    adentro = np.zeros(capas['A'].shape, bool)
+    for p, c in zip(g.L, L['cartas']):
+        if 'cala' in p:
+            # la última hilera de téxeles de la pizarra ya cae adentro del tambor y trae la luz de la cortina
+            y0, y1, x0, x1 = rect(c)
+            hueco = nd.binary_opening(capas['A'][y0:y1, x0:x1] < .012, iterations=3)
+            adentro[y0:y1, x0:x1] = nd.binary_dilation(hueco, iterations=4)
+    capas = rellenar(capas, L['cartas'], sin=adentro)
     for c in 'SAW':
-        im = capas[c]
-        if c == 'W':
-            im = np.minimum(im, KW)
-        if os.environ.get('LIMPIAR', '1') == '1':
-            im = oidn(im)
+        im = oidn(capas[c]) if LIMPIAR and c != 'W' else capas[c]
         q = cod(im, c)
         I = Image.fromarray(q, 'L')      # fila 0 = v 0
         for lado in [int(x) for x in sys.argv[3:]] or [L['N']]:
             J = I if lado == L['N'] else I.resize((lado, lado), Image.BOX)
             r = '%s/luz-%s-%d.webp' % (out, c, lado)
-            J.save(r, quality=int(os.environ.get('Q', 82)), method=6)
+            J.save(r, quality=int(os.environ.get('Q', 94 if c == 'W' else 82)), method=6)      # W es tan tenue que con menos se le ven los cuadraditos
             print(r, '%.0f KB' % (os.path.getsize(r) / 1024))
 
 

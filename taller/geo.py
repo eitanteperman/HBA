@@ -11,6 +11,8 @@ Hay dos clases de pieza:
 Unidades: metros reales. Z hacia arriba. La vereda está en z = 0.
 """
 import math
+from contextlib import contextmanager
+
 import numpy as np
 
 
@@ -72,6 +74,13 @@ class Geo:
         self.focos = []      # luces reales (sólo para calcular)
         self.vanos = {}      # id -> centro del vano
         self.rng = np.random.default_rng(semilla)
+
+    @contextmanager
+    def aparte(self, semilla=41):
+        """Lo que se arma acá adentro usa su propio azar: así una pieza nueva no le cambia el tono a todas las que siguen."""
+        r, self.rng = self.rng, np.random.default_rng(semilla)
+        yield
+        self.rng = r
 
     # ------------------------------------------------------------------ L
     def grilla(self, P, mat, bay=0, dens=1.0, suave=False, tono=None):
@@ -265,6 +274,19 @@ class Geo:
             b = len(v)
             v += q
             f += [tuple(b + i for i in t) for t in orejas(q)]
+        self.pieza(v, f, mat, bay)
+
+    def resalto(self, fr, a0, a1, d0, d1, perfil, mat, bay=0):
+        """Moldura que da la vuelta a un bloque adosado al muro (costado, frente, costado).
+        perfil: [(vuelo, z)] de abajo hacia arriba, medido desde las caras del bloque."""
+        v, f = [], []
+        vuelta = lambda s, z: [fr.P(a0 - s, z, d0), fr.P(a0 - s, z, d1 + s), fr.P(a1 + s, z, d1 + s), fr.P(a1 + s, z, d0)]
+        for abajo, arriba in zip(perfil[:-1], perfil[1:]):
+            p, q = vuelta(*abajo), vuelta(*arriba)
+            for k in range(3):
+                b = len(v)
+                v += [p[k], p[k + 1], q[k + 1], q[k]]
+                f.append((b, b + 1, b + 2, b + 3))
         self.pieza(v, f, mat, bay)
 
     def placa(self, fr, contorno, d0, d1, mat, bay=0, dorso=False):

@@ -35,6 +35,8 @@ Z_CUP = 22.05                 # arranque de la cúpula
 ALTURA = 29.4                 # punta de la aguja
 NIVEL45 = ALTURA * .45        # hasta acá presta HBA
 TG = math.tan(math.radians(22.5))   # inglete de la ochava
+W_PUERTA = 2.02
+EJE_COL = W_PUERTA / 2 + .62  # del eje de la puerta al de cada columna
 
 
 FRISO = [(.12, Z_PB - .02), (.17, Z_PB + .02), (.17, Z_PB + .10), (.10, Z_PB + .14), (.10, Z1 - .08), (0, Z1 - .02)]
@@ -99,6 +101,13 @@ def cuarto(g, fr, ac, w, z0, z1, prof, bay, hondo=2.3, extra=0.7, alto=0.42, fue
         s = 0.42
         g.focos.append(dict(bay=bay, fuerza=fuerza, pts=[fr.P(am - s, zr1 - 0.03, dm - s), fr.P(am + s, zr1 - 0.03, dm - s),
                                                         fr.P(am + s, zr1 - 0.03, dm + s), fr.P(am - s, zr1 - 0.03, dm + s)]))
+
+
+def panel(g, fr, a0, a1, z0, z1, d, mat, bay, na=8, nz=9):
+    """Paño liso con la luz guardada en una cuadrícula de vértices."""
+    v = [fr.P(a, z, d) for z in np.linspace(z0, z1, nz + 1) for a in np.linspace(a0, a1, na + 1)]
+    m = na + 1
+    g.pieza(v, [(j * m + i, j * m + i + 1, (j + 1) * m + i + 1, (j + 1) * m + i) for j in range(nz) for i in range(na)], mat, bay, suave=True)
 
 
 def visillo(g, fr, a0, a1, z0, z1, d, bay, ondas=9, amp=0.028):
@@ -398,8 +407,13 @@ def balcon(g, fr, ac, z, ancho, vuelo, bay, bay_abajo, curva=0.0, mensulas=(), d
     ab2 = adentro[1:-1] if curva > 0 else [adentro[1], adentro[-2]]
     for i, (a, dd) in enumerate(ab2):
         I[i, 0], I[i, 1] = fr.P(ac + a, z - esp - .02, d - .02), fr.P(ac + a, z - esp - .02, dd)
-    g.grilla(S, AZOTEA, bay, 1.0)
-    g.grilla(I, MOLDURA, bay_abajo, 1.0)
+    # el mapa de luz se armó con el piso 12 cm corto (quedaba una ranura contra la moldura) y el cielorraso 20 cm largo
+    # (asomaba por abajo como una lámina): acá van las posiciones buenas, que hornear.py pone después de repartir el mapa
+    for G, corr, zz in ((S, -.06, z), (I, .10, z - esp - .02)):
+        b = desplazar(cam, corr)
+        R = np.array([[fr.P(ac + a, zz, dd), fr.P(ac + a, zz, d - .02)] for a, dd in (b[1:-1] if curva > 0 else (b[1], b[-2]))])
+        g.grilla(G, AZOTEA if G is S else MOLDURA, bay if G is S else bay_abajo, 1.0)
+        g.L[-1]['real'] = R if G is S else R[:, ::-1]
     reja(g, fr, ac, cam, z, bay, alto=alto, medallon=medallon)
     for m in mensulas:
         mensula(g, fr, ac + m, z - esp - .02, vuelo * .86, alto_m, bay_abajo, d=d)
@@ -436,6 +450,21 @@ def almohadillado(z0, z1, d, paso=0.43, junta=0.045, hondo=0.04):
     return pr
 
 
+def topes_junta(g, fr, a, lado, z0, z1, d, bay, paso=0.43, junta=0.045, hondo=0.04):
+    """Tapa las juntas del almohadillado donde terminan contra un vano (lado -1: el muro queda a la izquierda).
+    Sin esto, por la punta de cada ranura se ve de atrás el derrame iluminado: una hilera de puntos brillantes a la noche."""
+    n = int(round((z1 - z0) / paso))
+    h = (z1 - z0) / n
+    v, f = [], []
+    for i in range(1, n):
+        z = z0 + i * h
+        q = [fr.P(a + lado * .004, zz, dd) for dd, zz in ((d - hondo, z), (d, z - .008), (d, z + junta + .008), (d - hondo, z + junta))]
+        f.append(tuple(range(len(v), len(v) + 4)))
+        v += q if lado < 0 else q[::-1]
+    with g.aparte():
+        g.pieza(v, f, MURO, bay)
+
+
 def planta_baja(g, V):
     rng = np.random.default_rng(5)
     D = 0.12
@@ -462,6 +491,8 @@ def planta_baja(g, V):
             for k in range(5):
                 th = (k - 2) * 0.23
                 clave_dovela(g, fr, a, W, ZS, FL, k, 5, D, ids[i])
+            topes_junta(g, fr, a - W / 2, -1, 0.62, tapa, D, ids[max(0, i - 1)])
+            topes_junta(g, fr, a + W / 2, 1, 0.62, tapa, D, ids[i])
             vidriera(g, fr, a, W, ZS, FL, D, ids[i], tipo=(i + (0 if nom == 'A' else 1)) % 3)
             local(g, fr, a, W, ids[i], .4, rng)
             x = a + W / 2
@@ -500,16 +531,20 @@ def clave_dovela(g, fr, ac, w, zs, fl, k, n, D, bay):
 
 def vidriera(g, fr, ac, w, zs, fl, D, bay, tipo=0):
     """Local a la calle: antepecho, vidrio grande, banderola."""
+    n = len(g.L)
     if tipo == 0:
         ventana(g, fr, ac, 0.55, w, zs - 0.55, bay, d=D, prof=0.42, flecha=fl, hojas=3, trav=0.76, filas=(), fuerza=1.25, hondo=3.0, zocalo=0.10, mat=PUERTA)
         g.caja(fr, ac - w / 2, ac + w / 2, 0, 0.55, D - .42, D - .16, ZOCALO, bay, 1.0, 'fa')
+        ocultar(g, len(g.L) - 1)         # la tapa del antepecho cae justo en el plano del alféizar: titilaban
         toldo(g, fr, ac, w - .1, zs - .62, D - .02, bay)
     elif tipo == 1:
         ventana(g, fr, ac, 0.10, w, zs - 0.10, bay, d=D, prof=0.42, flecha=fl, hojas=4, trav=0.74, filas=(.45,), fuerza=1.1, hondo=3.0, zocalo=0.62, mat=PUERTA)
         g.caja(fr, ac - w / 2, ac + w / 2, 0, 0.10, D - .42, D + .10, ZOCALO, bay, 1.0, 'fais')
+        g.L[n + 3]['oculto'] = True      # el alféizar cae justo sobre el umbral: dos paños en el mismo plano titilan
     else:
         ventana(g, fr, ac, 0.55, w, zs - 0.55, bay, d=D, prof=0.42, flecha=fl, hojas=2, trav=0.76, filas=(), fuerza=1.2, hondo=3.0, zocalo=0.10, mat=PUERTA)
         g.caja(fr, ac - w / 2, ac + w / 2, 0, 0.55, D - .42, D - .16, ZOCALO, bay, 1.0, 'fa')
+        ocultar(g, len(g.L) - 1)
 
 
 def local(g, fr, ac, w, bay, prof, rng):
@@ -551,7 +586,7 @@ def toldo(g, fr, ac, w, z, d, bay):
 def portal(g, V, D):
     """La puerta de la ochava: arco de medio punto, dos columnas y dos escalones."""
     fr, a = FO, LO / 2
-    W, ZS = 2.02, 3.05
+    W, ZS = W_PUERTA, 3.05
     R = W / 2
     b = V.nuevo('puerta', fr.P(a, 2.0, 0))
     g.puerta_id = b
@@ -559,6 +594,8 @@ def portal(g, V, D):
         g.extr(fr, x0, x1, almohadillado(0.62, Z_PB, D), MURO, b, 1.25, inglete=ing)
         pr = [(D + .07, 0), (D + .07, .54), (D + .03, .60), (D, .62)]
         g.extr(fr, x0, x1, pr, ZOCALO, b, 1.0, inglete=ing)
+    for lado in (-1, 1):
+        topes_junta(g, fr, a + lado * W / 2, lado, 0.62, Z_PB, D, b)
     cur = curva_dintel(a, W, ZS, R, 24)
     Q = np.zeros((len(cur), 2, 3))
     for k, (p, q) in enumerate(cur):
@@ -622,24 +659,34 @@ def portal(g, V, D):
     for r in (.26, .66):
         pts = [fr.P(a + r * math.cos(t), ZS + r * math.sin(t), dd + .02) for t in np.linspace(0, math.pi, 17)]
         g.tubo(pts, .017, PUERTA, b, 4)
-    cuarto(g, fr, a, W, 0.34, ZS + R, prof, b, hondo=3.2, fuerza=1.5)
+    cuarto(g, fr, a, W, 0.34, ZS + R, prof, b, hondo=3.2, fuerza=.9)
+    # este ambiente se cruza con los locales de los costados: de lado, por la banderola se veía una pared apagada.
+    # Un fondo propio, más cerca, la tapa; la lámpara se corre para quedar de este lado
+    with g.aparte():
+        panel(g, fr, a - 1.7, a + 1.7, .31, 4.46, -2.0, INTERIOR, b)
+    g.focos[-1]['pts'] = [p + np.array([*fr.n, 0]) * 1.02 for p in g.focos[-1]['pts']]
     # farol del zaguán, bajo el arco
     # escalones
     for (z, vv, e) in ((0.17, .78, .34), (0.34, .42, .16)):
         g.caja(fr, a - W / 2 - e, a + W / 2 + e, z - .17, z, D - .3, D + vv, CORDON, b, 1.0, 'fisa')
+    with g.aparte():
+        g.cajita(fr, a - W / 2, a + W / 2, .30, .345, dv - .04, D - .28, CORDON, b, 'a')      # umbral, entre el escalón y las hojas
     # columnas
     for sg in (-1, 1):
-        ax = a + sg * (W / 2 + .62)
+        ax = a + sg * EJE_COL
         dc = D + .44
         g.caja(fr, ax - .36, ax + .36, 0, .78, D, dc + .36, MOLDURA, b, 1.0, 'fisa')
         g.caja(fr, ax - .39, ax + .39, 0, .14, D, dc + .39, MOLDURA, b, 1.0, 'fisa')
         g.extr(fr, ax - .39, ax + .39, [(dc + .36, .70), (dc + .40, .74), (dc + .40, .82), (D, .84)], MOLDURA, b, 1.0, tapas=(True, True))
         c = fr.P(ax, 0, dc)[:2]
-        pf = [(.30, .82), (.30, .90), (.315, .92), (.315, .98), (.27, 1.01), (.27, 1.05), (.29, 1.07), (.29, 1.12), (.235, 1.16), (.238, 1.9), (.232, 2.8), (.205, 4.02), (.205, 4.06), (.23, 4.08), (.23, 4.12), (.205, 4.14), (.205, 4.24), (.27, 4.34), (.29, 4.36)]
-        g.torno(c, pf, MOLDURA, b, 20)
+        pf = [(.30, .82), (.30, .90), (.315, .92), (.315, .98), (.27, 1.01), (.27, 1.05), (.29, 1.07), (.29, 1.12), (.235, 1.16), (.237, 1.5), (.238, 1.9), (.236, 2.35), (.232, 2.8), (.224, 3.25), (.214, 3.65), (.205, 4.02), (.205, 4.06), (.23, 4.08), (.23, 4.12), (.205, 4.14), (.205, 4.24), (.22, 4.25), (.22, 4.27), (.262, 4.31), (.285, 4.36)]
+        g.torno(c, pf, MOLDURA, b, 28)
+        # reservan su lugar en el mapa de luz del capitel viejo, que era un cubo: no se dibujan
+        n = len(g.L)
         g.caja(fr, ax - .31, ax + .31, 4.36, 4.46, dc - .31, dc + .31, MOLDURA, b, 1.0, 'fisb')
-        # entablamento de las columnas
         g.caja(fr, ax - .33, ax + .33, 4.46, 4.92, D, dc + .33, MOLDURA, b, 1.0, 'fisb')
+        ocultar(g, n)
+        entablamento(g, fr, ax, D, dc, b)
         # pilastra detrás
         g.caja(fr, ax - .30, ax + .30, .84, 4.46, D, D + .09, MURO, b, 1.0, 'fis')
     # ménsulas entre columnas para el balcón
@@ -647,6 +694,29 @@ def portal(g, V, D):
     for sg in (-1, 1):
         ax = a + sg * (W / 2 + 1.32)
         aplique(g, fr, ax, 2.55, D, b)
+
+
+def ocultar(g, desde):
+    """Paños que ya no se ven. Siguen en la lista para que el mapa de luz calculado sirva sin moverse; hornear.py no los dibuja."""
+    for p in g.L[desde:]:
+        p['oculto'] = True
+
+
+def entablamento(g, fr, ax, d0, dc, bay):
+    """Lo que hay entre la columna y el balcón: ábaco, arquitrabe de dos fajas, friso, cornisa y una ménsula maciza."""
+    with g.aparte():
+        m = .30
+        g.resalto(fr, ax - m, ax + m, d0, dc + m, [(-.03, 4.36), (0, 4.36), (0, 4.425), (.012, 4.43), (.028, 4.455), (.028, 4.48)], MOLDURA, bay)
+        g.cajita(fr, ax - m - .028, ax + m + .028, 4.40, 4.48, d0, dc + m + .028, MOLDURA, bay, 'a')
+        m = .215                     # a plomo con el cuello de la columna
+        g.resalto(fr, ax - m, ax + m, d0, dc + m, [(0, 4.48), (0, 4.58), (.014, 4.584), (.014, 4.69), (.04, 4.70), (.04, 4.73), (.0, 4.735), (.0, 4.885),
+                                                   (.022, 4.89), (.05, 4.93), (.13, 4.935), (.13, 4.985), (.142, 4.99), (.165, 5.025), (.165, 5.045)], MOLDURA, bay)
+        g.cajita(fr, ax - m - .165, ax + m + .165, 5.0, 5.045, d0, dc + m + .165, MOLDURA, bay, 'a')
+        z, m = 5.045, .17
+        ese = [(0, 0), (.70, 0), (.765, .015), (.80, .06), (.795, .11), (.765, .145), (.755, .18), (.775, .225), (.83, .262), (.90, .285), (.935, .315), (.94, .355), (.92, .385), (.92, .445), (0, .445)]
+        g.prisma(fr, [(d, z + q) for d, q in ese], ax - m, ax + m, MOLDURA, bay)
+        filete = [(.10, .04), (.70, .04), (.745, .065), (.74, .10), (.70, .15), (.70, .20), (.735, .26), (.80, .305), (.86, .33), (.86, .36), (.10, .36)]
+        g.prisma(fr, [(d, z + q) for d, q in filete], ax - m - .018, ax + m + .018, MOLDURA, bay)
 
 
 def aplique(g, fr, a, z, d, bay):
@@ -877,7 +947,8 @@ def ochava(g, V):
             cornisita(g, fr, a, w + .7, z0 + h + .34, b, .26, .22)
         # balcones con frente curvo
         if piso == 0:
-            balcon(g, fr, a, z0, 4.45, .86, b, prev, curva=.52, mensulas=(-1.98, 1.98), d=0.0, alto_m=.5)
+            balcon(g, fr, a, z0, 4.45, .86, b, prev, curva=.52, mensulas=(0, 0), d=0.0, alto_m=.5)
+            del g.V[-4:]           # sus ménsulas son las de las columnas: ver entablamento()
         elif piso == 1:
             balcon(g, fr, a, z0, 4.05, .62, b, prev, curva=.42, mensulas=(-1.5, -.55, .55, 1.5))
         else:
@@ -964,6 +1035,8 @@ def mansarda(g, V):
         da, db = d0 + (d1 - d0) * t0, d0 + (d1 - d0) * t1
         pr += [(da + .045, z_a), (db + .045 - .028, z_b)]
     g.barrido(linea, pr, PIZARRA, 0, 1.0)
+    for p in g.L[-3:]:
+        p['cala'] = (CT[0], CT[1], RT - .03)      # la torre atraviesa el techo: adentro del tambor no hay pizarra
     # cumbrera
     pr = [(d1 + .0, z1 - .02), (d1 + .12, z1), (d1 + .14, z1 + .08), (d1 + .08, z1 + .16), (d1 + .10, z1 + .20), (d1 - .10, z1 + .24), (d1 - .22, z1 + .10), (d1 - .22, z1 - .1)]
     g.barrido(linea, pr, MOLDURA, 0, 1.0)
@@ -1049,6 +1122,7 @@ def torre(g, V):
     zt = Z_CUP - .56
     ids = []
     for i in range(8):
+        nL, nV, nG = len(g.L), len(g.V), len(g.vidrios)
         a = vuelta * i / 8
         vis = i in (0, 1, 2, 6, 7)
         b = V.nuevo('tambor' if vis else 'tambor_fondo', fr.P(a, z0 + .8, 0))
@@ -1077,7 +1151,14 @@ def torre(g, V):
         # media columna entre vanos
         c = fr.P(a1, 0, .06)[:2]
         g.torno(c, [(.20, z + .72), (.20, z + .84), (.215, z + .86), (.215, z + .91), (.165, z + .96), (.165, z + 1.7), (.145, zt - .30), (.145, zt - .24), (.17, zt - .22), (.145, zt - .20), (.145, zt - .14), (.20, zt - .05), (.20, zt)], MOLDURA, b, 14)
-        # luz interior
+        if i:
+            # sólo la ventana del frente entra entera sobre la mansarda. Las demás, cortadas por el techo, se cambian
+            # por una pared lisa; quedan las dos medias columnas que se ven (la última pieza de los paños 0 y 7)
+            ocultar(g, nL)
+            del g.V[nV:len(g.V) - (i == 7)], g.vidrios[nG:]
+    pared_ciega(g, fr, vuelta, z + .70, zt, ids)
+    with g.aparte():
+        visillo(g, fr, -w / 2 + .02, w / 2 - .02, z0 + .02, zs + fl - .02, -.24 - .05, ids[0], 9)
     # interior de la torre: un cilindro hueco con la luz al centro
     n = 24
     P = np.zeros((n + 1, 2, 3))
@@ -1087,13 +1168,12 @@ def torre(g, V):
         P[i, 0] = v3(CT[0] + r * .28 * math.cos(th), CT[1] + r * .28 * math.sin(th), z + .3)
         P[i, 1] = v3(CT[0] + r * .28 * math.cos(th), CT[1] + r * .28 * math.sin(th), zt)
     g.grilla(P[::-1], INTERIOR, ids[0], .3, suave=True)
-    for i in (0, 1, 2, 6, 7):
-        c = fr.P(vuelta * i / 8, 0, -1.15)
-        t = unit(fr.P(vuelta * i / 8 + .1, 0, 0) - fr.P(vuelta * i / 8, 0, 0))
-        nn = np.array([t[1], -t[0], 0])
-        s = .3
-        zz = zt - .1
-        g.focos.append(dict(bay=ids[i], fuerza=.9, pts=[c + t * -s + nn * -s + v3(0, 0, zz), c + t * s + nn * -s + v3(0, 0, zz), c + t * s + nn * s + v3(0, 0, zz), c + t * -s + nn * s + v3(0, 0, zz)]))
+    c = fr.P(0, 0, -1.15)
+    t = unit(fr.P(.1, 0, 0) - fr.P(0, 0, 0))
+    nn = np.array([t[1], -t[0], 0])
+    s = .3
+    zz = zt - .1
+    g.focos.append(dict(bay=ids[0], fuerza=.9, pts=[c + t * -s + nn * -s + v3(0, 0, zz), c + t * s + nn * -s + v3(0, 0, zz), c + t * s + nn * s + v3(0, 0, zz), c + t * -s + nn * s + v3(0, 0, zz)]))
     # entablamento del tambor
     z = Z_CUP - .56
     corona([(.0, z - .02), (.10, z), (.10, z + .10), (.06, z + .12), (.06, z + .24), (.12, z + .28), (.17, z + .32), (.33, z + .33), (.33, z + .42), (.38, z + .49), (.38, z + .52), (.02, z + .62), (-.3, z + .62)], MOLDURA, 1.1)
@@ -1101,6 +1181,25 @@ def torre(g, V):
         a = vuelta * (k + .5) / 56
         g.cajita(fr, a - .06, a + .06, z + .23, z + .33, .09, .27, MOLDURA, 0, 'fisb')
     cupula(g, V, ids)
+
+
+def pared_ciega(g, fr, vuelta, z0, z1, ids):
+    """El tambor a los costados: pared lisa desde la media columna hasta donde la tapa el techo, y cerrada por atrás.
+    La última columna de puntos sigue el corte con la mansarda, así la luz no se mezcla con lo que queda abajo de las tejas."""
+    Z = np.linspace(z0, z1, 19)
+    adentro = np.linalg.norm(CT - np.array([C / 2, C / 2]))            # del centro de la torre a la línea de la ochava
+    v, f = [], []
+    for lado, bay in ((1, ids[1]), (-1, ids[7])):
+        v, f = [], []
+        for zz in Z:
+            t = min(max((zz - Z_COR - .05) / (Z_MAN - Z_COR - .05), 0), 1)
+            corte = math.acos((adentro - (.62 + 1.10 * t)) / RT) * RT + .10
+            A = list(np.linspace(vuelta / 16, corte, 17)) + [vuelta * k / 16 for k in (4, 6, 8)]
+            v += [fr.P(lado * a, zz, 0) for a in (A if lado > 0 else A[::-1])]
+        n = len(A)
+        f = [(j * n + i, j * n + i + 1, (j + 1) * n + i + 1, (j + 1) * n + i) for j in range(len(Z) - 1) for i in range(n - 1)]
+        with g.aparte():
+            g.pieza(v, f, MURO, bay, suave=True)
 
 
 def cupula(g, V, ids):
@@ -1129,6 +1228,9 @@ def cupula(g, V, ids):
             for j, (r, z) in enumerate(pr):
                 P[a_, j] = v3(CT[0] + r * math.cos(t), CT[1] + r * math.sin(t), z)
         g.grilla(P, PIZARRA, 0, 1.0, suave=True)
+    # junquillo de asiento: tapa la rendija entre la cornisa y la primera pizarra, por donde se colaba la luz de adentro
+    with g.aparte():
+        g.torno(CT, [(R0 + .06, z0 - .05), (R0 + .085, z0 - .02), (R0 + .085, z0 + .02), (R0 + .06, z0 + .05), (R0 + .02, z0 + .055)], MOLDURA, 0, 48)
     # nervaduras
     for i in range(8):
         t = ang + math.pi / 8 + 2 * math.pi * i / 8
@@ -1457,7 +1559,6 @@ def equipamiento(g, V):
         g.cuad4(v3(x - s, y - s, .006), v3(x + s, y - s, .006), v3(x + s, y + s, .006), v3(x - s, y + s, .006), TRONCO, 0, .8)
     persona(g, 'caminando', -1.05, 5.6, math.radians(-90 + 8))
     persona(g, 'vestido', -.75, 6.35, math.radians(-90 + 4), .97)
-    persona(g, 'parado', 1.15, .55, math.radians(-52))
     persona(g, 'caminando', 6.3, -1.0, math.radians(4), 1.0, True)
     persona(g, 'perro', 5.35, -1.12, math.radians(2), 1.0, True)
     persona(g, 'vestido', 12.2, -.85, math.radians(-6), 1.0)
