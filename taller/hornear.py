@@ -6,7 +6,11 @@ Calcula la luz de la maqueta con Cycles y la guarda en tres capas sueltas:
 El navegador sólo hace  color = material * (S*sol + A*cielo + W*ventana[i])  y por eso
 puede anochecer, prender una ventana o subir la luz sin volver a calcular nada.
 
-uso:  python hornear.py <salida> <lado_atlas> <muestras_L> <muestras_V> [capas]
+uso:  python hornear.py <salida> <lado_atlas> <muestras_L> <muestras_V> [capas] [LV]
+
+Para un retoque chico no hace falta rehacer los mapas enteros: con R en lugar de L se recalculan sólo los paños
+que tocan las zonas dadas (cilindros "x,y,radio,z0,z1;…") encima de los L_*.npy que ya estén en la carpeta:
+      python hornear.py /tmp/luz 2048 128 384 SAW RV "4.36,4.36,3.3,18.5,22.3"
 """
 import json
 import math
@@ -18,6 +22,7 @@ import numpy as np
 
 sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))
 import edificio as E
+from limpiar import rect
 
 SOL = dict(az=165, elev=21, angulo=2.6)
 
@@ -164,6 +169,64 @@ def aplanar_L(g, N, D=None):
                 tono=np.array(tono, np.float32), idx=np.array(idx, np.int64), suave=np.array(suave, bool), D=D, alto=alto, cartas=cs, N=N)
 
 
+def recortar(g, L):
+    """Saca lo que no se ve sin mover el atlas: los paños marcados como ocultos y la pizarra que cae adentro de la torre.
+    Los triángulos se van o se cortan; la luz y las coordenadas de lo que queda son las de siempre."""
+    ini = np.cumsum([0] + [p['P'].shape[0] * p['P'].shape[1] for p in g.L])
+    for k, p in enumerate(g.L):
+        if 'real' in p:
+            L['pos'][ini[k]:ini[k + 1]] = p['real'].reshape(-1, 3)
+    carta = np.repeat(np.arange(len(g.L)), np.diff(ini))
+    L['carta'] = carta
+    fuera = np.array([bool(p.get('oculto') or 'cala' in p) for p in g.L])
+    idx = [L['idx'][~fuera[carta[L['idx'][:, 0]]]]]
+    sua = [L['suave'][~fuera[carta[L['idx'][:, 0]]]]]
+    for k, p in enumerate(g.L):
+        if 'cala' not in p or p.get('oculto'):
+            continue
+        cx, cy, r = p['cala']
+        n = p['P'].shape[1]
+        a, b = np.arange(ini[k], ini[k] + n), np.arange(ini[k] + n, ini[k] + 2 * n)    # las dos puntas de cada hilada
+        A, B = L['pos'][a], L['pos'][b]
+        d, o = (B - A)[:, :2], A[:, :2] - np.array([cx, cy])
+        dd = (d * d).sum(1)
+        medio = -(d * o).sum(1) / dd                                                   # donde la hilada pasa más cerca del eje
+        media = np.sqrt(np.maximum(r * r - ((o + d * medio[:, None]) ** 2).sum(1), 0) / dd)
+        T = np.clip(np.stack([medio - media, medio + media]), 0, 1)
+        base = len(L['pos'])
+        for c in ('pos', 'uv', 'uvb', 'q'):
+            L[c] = np.concatenate([L[c]] + [L[c][a] + (L[c][b] - L[c][a]) * t[:, None] for t in T])
+        for c in ('mat', 'bay', 'tono', 'carta'):
+            L[c] = np.concatenate([L[c], L[c][a], L[c][a]])
+        c0, c1 = base + np.arange(n), base + n + np.arange(n)
+        for i, j, sobra in ((a, c0, T[0] < 1e-6), (c1, b, T[1] > 1 - 1e-6)):
+            for q in range(n - 1):
+                if not (sobra[q] and sobra[q + 1]):
+                    idx.append(np.array([(i[q], j[q], j[q + 1]), (i[q], j[q + 1], i[q + 1])]))
+                    sua.append(np.array([p['suave']] * 2))
+    L['idx'], L['suave'] = np.concatenate(idx), np.concatenate(sua)
+    return L
+
+
+def tocados(g, zonas):
+    """Paños que pasan por alguna zona: (x, y, radio, z0, z1)."""
+    out = []
+    for k, p in enumerate(g.L):
+        P = p['P']
+        if p.get('oculto'):
+            continue
+        t = np.linspace(0, 1, 41)
+        u = np.clip(np.linspace(0, P.shape[0] - 1, max(41, P.shape[0] * 4)), 0, P.shape[0] - 1)
+        i = np.minimum(u.astype(int), P.shape[0] - 2); fu = (u - i)[:, None, None]
+        Q = P[i] * (1 - fu) + P[i + 1] * fu
+        Q = np.concatenate([Q[:, :-1, None] * (1 - t[:, None]) + Q[:, 1:, None] * t[:, None]]).reshape(-1, 3)
+        for x, y, r, z0, z1 in zonas:
+            if ((np.hypot(Q[:, 0] - x, Q[:, 1] - y) < r) & (Q[:, 2] > z0) & (Q[:, 2] < z1)).any():
+                out.append(k)
+                break
+    return out
+
+
 TIRON = (.14, .42, .85)        # cuánto se corre el punto de medición hacia el centro de la cara
 
 
@@ -231,27 +294,37 @@ def hojas_arbol(a):
 
 
 # ---------------------------------------------------------------- Blender
-def preparar(g, L, dir_):
+def preparar(g, L, rehacer=None):
+    """Arma la escena. Devuelve el objeto con los paños a calcular: todos, o sólo los de la lista 'rehacer'."""
     import bpy
     import escena as S
     s = S.limpiar()
     ms = S.materiales()
-    me = bpy.data.meshes.new('L')
-    me.from_pydata(L['pos'].tolist(), [], L['idx'].tolist())
-    usados = sorted(set(L['mat'].tolist()))
-    slot = {k: i for i, k in enumerate(usados)}
-    for k in usados:
-        me.materials.append(ms[k])
-    fm = L['mat'][L['idx'][:, 0]]
-    me.polygons.foreach_set('material_index', [slot[int(k)] for k in fm])
-    me.polygons.foreach_set('use_smooth', L['suave'])
-    at = me.attributes.new('tono', 'FLOAT', 'FACE')
-    at.data.foreach_set('value', L['tono'][L['idx'][:, 0]].astype(np.float32))
-    ul = me.uv_layers.new(name='luz')
-    ul.data.foreach_set('uv', L['uvb'][L['idx'].reshape(-1)].astype(np.float32).reshape(-1))
-    me.update()
-    oL = bpy.data.objects.new('L', me)
-    bpy.context.scene.collection.objects.link(oL)
+
+    def panos(nombre, cual):
+        idx = L['idx'][cual]
+        me = bpy.data.meshes.new(nombre)
+        me.from_pydata(L['pos'].tolist(), [], idx.tolist())
+        fm = L['mat'][idx[:, 0]]
+        usados = sorted(set(fm.tolist()))
+        slot = {k: i for i, k in enumerate(usados)}
+        for k in usados:
+            me.materials.append(ms[k])
+        me.polygons.foreach_set('material_index', [slot[int(k)] for k in fm])
+        me.polygons.foreach_set('use_smooth', L['suave'][cual])
+        at = me.attributes.new('tono', 'FLOAT', 'FACE')
+        at.data.foreach_set('value', L['tono'][idx[:, 0]].astype(np.float32))
+        ul = me.uv_layers.new(name='luz')
+        ul.data.foreach_set('uv', L['uvb'][idx.reshape(-1)].astype(np.float32).reshape(-1))
+        me.update()
+        o = bpy.data.objects.new(nombre, me)
+        bpy.context.scene.collection.objects.link(o)
+        return o
+
+    cual = np.ones(len(L['idx']), bool) if rehacer is None else np.isin(L['carta'][L['idx'][:, 0]], rehacer)
+    oL = panos('L', cual)
+    if not cual.all():
+        panos('L_resto', ~cual)
     gg = type('G', (), {})()
     gg.L = []; gg.V = g.V; gg.tapas = g.tapas; gg.vidrios = []; gg.arboles = g.arboles
     S.malla('V', *S.juntar_V(g.V), ms)
@@ -386,16 +459,20 @@ def main():
     capas = sys.argv[5] if len(sys.argv) > 5 else 'SAW'
     que = sys.argv[6] if len(sys.argv) > 6 else 'LV'
     os.makedirs(out, exist_ok=True)
+    zonas = [[float(x) for x in z.split(',')] for z in sys.argv[7].split(';')] if 'R' in que else []
     g = E.construir()
     agregar_mesa(g)
     t = time.time()
-    L = aplanar_L(g, N)
+    L = recortar(g, aplanar_L(g, N))
     print('atlas %d  densidad %.1f px/m  alto %d  cartas %d  (%.1fs)' % (N, L['D'], L['alto'], len(L['cartas']), time.time() - t), flush=True)
     V = aplanar_V(g.V)
     print('L', len(L['pos']), len(L['idx']), ' V', len(V['pos']), len(V['idx']), flush=True)
     import pickle
     pickle.dump(dict(L=L, V=V, vanos=g.vanos, puerta=g.puerta_id, farol=g.farol_id, vidrios=g.vidrios), open(out + '/geo.pkl', 'wb'))
-    S, ms, oL = preparar(g, L, out)
+    rehacer = tocados(g, zonas) if zonas else None
+    if rehacer:
+        print('paños a rehacer: %d de %d, %.1f %% del mapa' % (len(rehacer), len(g.L), 100 * sum(L['cartas'][k]['w'] * L['cartas'][k]['h'] for k in rehacer) / N / N), flush=True)
+    S, ms, oL = preparar(g, L, rehacer)
     # muestras de V + reverso de cortinas + hojas y ramas de cada árbol
     P = [V['pos']]; Ce = [V['cen']]; Nn = [V['nor']]
     cort = np.where(V['mat'] == E.CORTINA)[0]
@@ -436,10 +513,16 @@ def main():
             a = hornear(oV, 512, altoV, sV, 2.5 if c == 'W' else 8)
             np.save('%s/V_%s.npy' % (out, c), a.mean(-1).reshape(-1)[:len(P)])
             print('capa', c, 'V %.0fs' % (time.time() - t), 'max', float(a.max()), flush=True)
-        if 'L' in que:
+        if 'L' in que or rehacer:
             t = time.time()
-            a = hornear(oL, N, N, sL, 2.5 if c == 'W' else 8)
-            np.save('%s/L_%s.npy' % (out, c), a.mean(-1))
+            a = hornear(oL, N, N, sL, 2.5 if c == 'W' else 8).mean(-1)
+            if rehacer:
+                todo = np.load('%s/L_%s.npy' % (out, c))
+                for k in rehacer:
+                    y0, y1, x0, x1 = rect(L['cartas'][k])
+                    todo[y0:y1, x0:x1] = a[y0:y1, x0:x1]
+                a = todo
+            np.save('%s/L_%s.npy' % (out, c), a)
             print('capa', c, 'L %.0fs' % (time.time() - t), 'max', float(a.max()), flush=True)
     json.dump(dict(cort=cort.tolist(), arb=arb), open(out + '/muestras.json', 'w'))
 
@@ -454,6 +537,8 @@ def agregar_mesa(g):
     q(R0, a0, a0, ay, .16)
     q(ax, a0, R1x, ay, .16)
     q(R0, ay, R1x, R1y, .10)
+    for p in g.L[-4:]:
+        p['tono'] = 0.0                              # es una sola superficie: sin saltos de tono entre los paños
 
 
 if __name__ == '__main__':

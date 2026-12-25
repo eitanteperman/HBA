@@ -52,7 +52,7 @@
 .documento h3 { position: relative; font-size: clamp(1.55rem, 2vw, 1.95rem); line-height: 1.08; margin: clamp(34px, 5.4vh, 54px) 0 11px; counter-increment: clausula; scroll-margin-top: 30px; }
 /* la numeración va en el margen, como en los folios */
 .documento h2::before { content: counter(documento); position: absolute; right: calc(100% + var(--sangria) + var(--renglon) / 2 - 23px); bottom: calc(clamp(12px, 2vh, 20px) + 4px); width: 46px; height: 46px; border: 1.3px solid currentColor; border-radius: 50%; display: grid; place-items: center; padding-top: 1px; font-family: var(--titulo); font-size: 27px; letter-spacing: 0; line-height: 1; }
-.documento h3::before { content: counter(documento) "." counter(clausula); display: inline-block; width: var(--renglon); margin: 0 var(--sangria) 0 calc((var(--renglon) + var(--sangria)) * -1); text-align: center; font-family: var(--texto); font-size: 15.5px; line-height: 1; letter-spacing: .01em; color: var(--tinta-2); }
+.documento h3::before { content: counter(documento) "." counter(clausula); content: counter(documento) "." counter(clausula) / ""; display: inline-block; width: var(--renglon); margin: 0 var(--sangria) 0 calc((var(--renglon) + var(--sangria)) * -1); text-align: center; font-family: var(--texto); font-size: 15.5px; line-height: 1; letter-spacing: .01em; color: var(--tinta-2); }
 
 .documento p, .documento li { color: #3d483b; font-size: 1.0625rem; line-height: 1.72; max-width: var(--caja); text-wrap: wrap; }
 .documento h2 + p { margin-top: clamp(20px, 3.4vh, 32px); }
@@ -73,7 +73,7 @@
 
 /* membrete: la cúpula de la esquina, en tinta, apoyada en el renglón del primer título */
 .documento:first-of-type h2::after { --p: clamp(13px, 1.2vw, 18.5px); content: ""; position: absolute; right: calc(var(--p) * .8); bottom: 0; width: calc(var(--p) * 5.7); height: calc(var(--p) * 7.42); mix-blend-mode: multiply;
-  background: url("/assets/img/plano-1100.webp") calc(var(--p) * -16.15) calc(var(--p) * -3.2) / calc(var(--p) * 38) auto no-repeat; background-image: image-set(url("/assets/img/plano-1100.avif") type("image/avif"), url("/assets/img/plano-1100.webp") type("image/webp")); }
+  background: url("/assets/img/plano-1100.webp?v=2") calc(var(--p) * -16.15) calc(var(--p) * -3.2) / calc(var(--p) * 38) auto no-repeat; background-image: image-set(url("/assets/img/plano-1100.avif?v=2") type("image/avif"), url("/assets/img/plano-1100.webp?v=2") type("image/webp")); }
 
 /* ------------------------------------------------------------ pie */
 .legales__pie { background: var(--noche-honda); }

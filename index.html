@@ -26,7 +26,7 @@
   <meta property="og:title"       content="Hipotecas Buenos Aires | Préstamos hipotecarios privados">
   <meta property="og:description" content="Capital privado con garantía hipotecaria. Condiciones según cada operación. CABA y Zona Norte.">
   <meta property="og:locale"      content="es_AR">
-  <meta property="og:image"       content="https://www.hipotecasbuenosaires.com/assets/img/compartir.jpg">
+  <meta property="og:image"       content="https://www.hipotecasbuenosaires.com/assets/img/compartir.jpg?v=2">
   <meta property="og:image:type"  content="image/jpeg">
   <meta property="og:image:width"  content="1200">
   <meta property="og:image:height" content="630">
@@ -37,7 +37,7 @@
   <meta name="twitter:title"       content="Hipotecas Buenos Aires | Préstamos hipotecarios privados">
   <meta name="twitter:description" content="Capital privado con garantía hipotecaria. Condiciones según cada operación. CABA y Zona Norte.">
 
-  <meta name="twitter:image"       content="https://www.hipotecasbuenosaires.com/assets/img/compartir.jpg">
+  <meta name="twitter:image"       content="https://www.hipotecasbuenosaires.com/assets/img/compartir.jpg?v=2">
 
   <!-- Schema.org: FinancialService + LocalBusiness -->
   <script type="application/ld+json">
@@ -108,7 +108,7 @@
     (function (w, n) {
       document.documentElement.classList.add('js');
       var red = n.connection || {};
-      if (w.WebGL2RenderingContext && w.DecompressionStream && w.createImageBitmap && !w.matchMedia('(prefers-reduced-motion: reduce)').matches && !red.saveData && !/2g/.test(red.effectiveType || '')) document.documentElement.classList.add('va-3d');
+      if (w.WebGL2RenderingContext && w.DecompressionStream && w.createImageBitmap && !w.matchMedia('(prefers-reduced-motion: reduce)').matches && !(w.innerWidth < 1024 && w.innerHeight < 600 && w.matchMedia('(pointer: fine)').matches) && !red.saveData && !/2g/.test(red.effectiveType || '')) document.documentElement.classList.add('va-3d');
     })(window, navigator);
   </script>
   <link rel="stylesheet" href="/assets/css/sitio.css">
@@ -171,15 +171,15 @@
         </div>
         <div class="portada__marco" aria-hidden="true">
           <picture>
-            <source type="image/avif" srcset="/assets/img/maqueta-portada-900.avif 900w, /assets/img/maqueta-portada.avif 1600w" sizes="(max-width: 1023px) 130vw, 60vw">
-            <img src="/assets/img/maqueta-portada.webp" width="1600" height="1600" alt="" fetchpriority="high" decoding="async">
+            <source type="image/avif" srcset="/assets/img/maqueta-portada-900.avif?v=2 900w, /assets/img/maqueta-portada.avif?v=2 1600w" sizes="(max-width: 1023px) 130vw, 60vw">
+            <img src="/assets/img/maqueta-portada.webp?v=2" width="1600" height="1600" alt="" fetchpriority="high" decoding="async">
           </picture>
         </div>
       </div>
 
       <div id="consultar" class="folio">
         <h2 id="loan-form-heading" tabindex="-1">Consultá tu préstamo:</h2>
-        <p class="folio__bajada">Consultas y asesoramiento sin compromiso<br>Nos contactaremos a la brevedad</p>
+        <p class="folio__bajada">Consultas y asesoramiento sin compromiso.<br>Nos contactaremos a la brevedad.</p>
 
         <form id="form-prestamo" aria-labelledby="loan-form-heading" method="dialog" onsubmit="return false"><!-- si sitio.js no llegara a cargar, los datos no salen en la dirección -->
           <div class="campo">
@@ -195,22 +195,22 @@
           <fieldset>
             <legend>¿Contás con un bien inmueble como garantía? <em aria-hidden="true">*</em></legend>
             <div class="opciones">
-            <label class="opcion"><input type="radio" name="garantia" value="Sí, tengo un inmueble propio" required><span class="ventana" aria-hidden="true"></span><span class="opcion__texto">Sí, tengo un inmueble propio</span></label>
-            <label class="opcion"><input type="radio" name="garantia" value="Sí, tengo un inmueble de un co-solicitante"><span class="ventana" aria-hidden="true"></span><span class="opcion__texto">Sí, tengo un inmueble de un <span class="junto">co-solicitante</span></span></label>
-            <label class="opcion"><input type="radio" name="garantia" value="Quiero comprar un inmueble"><span class="ventana" aria-hidden="true"></span><span class="opcion__texto">Quiero comprar un inmueble</span></label>
-            <label class="opcion"><input type="radio" name="garantia" value="No tengo"><span class="ventana" aria-hidden="true"></span><span class="opcion__texto">No tengo</span></label>
+            <label class="opcion"><input type="radio" name="garantia" value="Sí, tengo un inmueble propio" required><span class="casilla" aria-hidden="true"></span><span class="opcion__texto">Sí, tengo un inmueble propio</span></label>
+            <label class="opcion"><input type="radio" name="garantia" value="Sí, tengo un inmueble de un co-solicitante"><span class="casilla" aria-hidden="true"></span><span class="opcion__texto">Sí, tengo un inmueble de un <span class="junto">co-solicitante</span></span></label>
+            <label class="opcion"><input type="radio" name="garantia" value="Quiero comprar un inmueble"><span class="casilla" aria-hidden="true"></span><span class="opcion__texto">Quiero comprar un inmueble</span></label>
+            <label class="opcion"><input type="radio" name="garantia" value="No tengo"><span class="casilla" aria-hidden="true"></span><span class="opcion__texto">No tengo</span></label>
             </div>
             <div class="aviso" id="aviso-garantia" role="alert" hidden>Disculpá, solo hacemos préstamos hipotecarios que tengan una propiedad como garantía únicamente. Muchas gracias.</div>
           </fieldset>
 
           <fieldset>
             <legend>Localidad <em aria-hidden="true">*</em></legend>
-            <div class="opciones opciones--zona">
-            <label class="opcion"><input type="radio" name="localidad" value="Ciudad de Buenos Aires" required><span class="ventana" aria-hidden="true"></span><span class="opcion__texto">Ciudad de Buenos&nbsp;Aires</span></label>
-            <label class="opcion"><input type="radio" name="localidad" value="Zona Norte GBA"><span class="ventana" aria-hidden="true"></span><span class="opcion__texto">Zona Norte GBA</span></label>
-            <label class="opcion"><input type="radio" name="localidad" value="Zona Sur GBA"><span class="ventana" aria-hidden="true"></span><span class="opcion__texto">Zona Sur GBA</span></label>
-            <label class="opcion"><input type="radio" name="localidad" value="Zona Oeste GBA"><span class="ventana" aria-hidden="true"></span><span class="opcion__texto">Zona Oeste GBA</span></label>
-            <label class="opcion"><input type="radio" name="localidad" value="Otro"><span class="ventana" aria-hidden="true"></span><span class="opcion__texto">Otro</span></label>
+            <div class="opciones">
+            <label class="opcion"><input type="radio" name="localidad" value="Ciudad de Buenos Aires" required><span class="casilla" aria-hidden="true"></span><span class="opcion__texto">Ciudad de Buenos&nbsp;Aires</span></label>
+            <label class="opcion"><input type="radio" name="localidad" value="Zona Norte GBA"><span class="casilla" aria-hidden="true"></span><span class="opcion__texto">Zona Norte GBA</span></label>
+            <label class="opcion"><input type="radio" name="localidad" value="Zona Sur GBA"><span class="casilla" aria-hidden="true"></span><span class="opcion__texto">Zona Sur GBA</span></label>
+            <label class="opcion"><input type="radio" name="localidad" value="Zona Oeste GBA"><span class="casilla" aria-hidden="true"></span><span class="opcion__texto">Zona Oeste GBA</span></label>
+            <label class="opcion"><input type="radio" name="localidad" value="Otro"><span class="casilla" aria-hidden="true"></span><span class="opcion__texto">Otro</span></label>
               <div class="campo opciones__otro" id="campo-otro" hidden><span class="campo__linea"><input type="text" id="f-otro" name="localidadOtro" placeholder="¿Cuál es tu localidad?" aria-label="Indicá tu localidad"></span></div>
             </div>
           </fieldset>
@@ -236,7 +236,7 @@
           <div><dt>Préstamos aprobados</dt><dd>3.000+</dd></div>
           <div><dt>Años de experiencia</dt><dd>25+</dd></div>
         </dl>
-        <ul class="rotulo">
+        <ul class="rotulo" role="list">
           <li>Hasta 45% del valor de la propiedad</li>
           <li>Mínimos requisitos</li>
           <li>Rápido y seguro</li>
@@ -252,9 +252,10 @@
         <h2>6 pasos hacia tu préstamo</h2>
         <p>Sin vueltas ni sorpresas. Así funciona cada operación de principio a fin.</p>
       </div>
-      <ol>
+      <div class="pasos__riel"><div class="pasos__fijo">
+      <ol role="list">
         <li class="paso" data-toma="esquina">
-          <div class="paso__foto" aria-hidden="true"><img src="/assets/img/paso-1.webp" width="1200" height="1200" alt="" loading="lazy" decoding="async"></div>
+          <div class="paso__foto" aria-hidden="true"><img src="/assets/img/paso-1.webp?v=2" width="1200" height="1200" alt="" loading="lazy" decoding="async"></div>
           <div class="paso__texto">
             <span class="paso__eje">1</span>
             <h3>Consulta de viabilidad</h3>
@@ -262,7 +263,7 @@
           </div>
         </li>
         <li class="paso" data-toma="lote">
-          <div class="paso__foto" aria-hidden="true"><img src="/assets/img/paso-2.webp" width="1200" height="1200" alt="" loading="lazy" decoding="async"></div>
+          <div class="paso__foto" aria-hidden="true"><img src="/assets/img/paso-2.webp?v=2" width="1200" height="1200" alt="" loading="lazy" decoding="async"></div>
           <div class="paso__texto">
             <span class="paso__eje">2</span>
             <h3>Documentación</h3>
@@ -270,7 +271,7 @@
           </div>
         </li>
         <li class="paso" data-toma="medidas">
-          <div class="paso__foto" aria-hidden="true"><img src="/assets/img/paso-3.webp" width="1200" height="1200" alt="" loading="lazy" decoding="async"></div>
+          <div class="paso__foto" aria-hidden="true"><img src="/assets/img/paso-3.webp?v=2" width="1200" height="1200" alt="" loading="lazy" decoding="async"></div>
           <div class="paso__texto">
             <span class="paso__eje">3</span>
             <h3>Tasación del inmueble</h3>
@@ -278,16 +279,16 @@
           </div>
         </li>
         <li class="paso" data-toma="nivel">
-          <div class="paso__foto" aria-hidden="true"><img src="/assets/img/paso-4.webp" width="1200" height="1200" alt="" loading="lazy" decoding="async"></div>
+          <div class="paso__foto" aria-hidden="true"><img src="/assets/img/paso-4.webp?v=2" width="1200" height="1200" alt="" loading="lazy" decoding="async"></div>
           <div class="paso__texto">
             <span class="paso__eje">4</span>
             <h3>Análisis de la solicitud</h3>
             <p>Revisamos la relación préstamo/valor y la capacidad de repago antes de formular una propuesta.</p>
-            <p class="paso__dato">Hasta 45% del valor de la propiedad</p>
+            <p class="paso__dato">Hasta <strong>45%</strong> <span>del valor de la propiedad</span></p>
           </div>
         </li>
         <li class="paso" data-toma="puerta">
-          <div class="paso__foto" aria-hidden="true"><img src="/assets/img/paso-5.webp" width="1200" height="1200" alt="" loading="lazy" decoding="async"></div>
+          <div class="paso__foto" aria-hidden="true"><img src="/assets/img/paso-5.webp?v=2" width="1200" height="1200" alt="" loading="lazy" decoding="async"></div>
           <div class="paso__texto">
             <span class="paso__eje">5</span>
             <h3>Firma del contrato</h3>
@@ -295,7 +296,7 @@
           </div>
         </li>
         <li class="paso" data-toma="noche">
-          <div class="paso__foto" aria-hidden="true"><img src="/assets/img/paso-6.webp" width="1200" height="1200" alt="" loading="lazy" decoding="async"></div>
+          <div class="paso__foto" aria-hidden="true"><img src="/assets/img/paso-6.webp?v=2" width="1200" height="1200" alt="" loading="lazy" decoding="async"></div>
           <div class="paso__texto">
             <span class="paso__eje">6</span>
             <h3>Seguimiento</h3>
@@ -303,6 +304,7 @@
           </div>
         </li>
       </ol>
+      </div></div>
     </section>
 
     <div class="papeles">
@@ -310,56 +312,90 @@
     <div class="calco" aria-hidden="true" data-toma="frente"><div class="calco__riel"><div class="calco__hoja">
       <div class="calco__dibujo">
         <picture>
-          <source type="image/avif" srcset="/assets/img/plano-1100.avif 1100w, /assets/img/plano-1880.avif 1880w" sizes="(max-width: 1023px) 100vw, 56vw">
-          <img src="/assets/img/plano-1880.webp" srcset="/assets/img/plano-1100.webp 1100w, /assets/img/plano-1880.webp 1880w" sizes="(max-width: 1023px) 100vw, 56vw" width="1880" height="1682" alt="" loading="lazy" decoding="async">
+          <source type="image/avif" srcset="/assets/img/plano-1100.avif?v=2 1100w, /assets/img/plano-1880.avif?v=2 1880w" sizes="(max-width: 1023px) 100vw, 56vw">
+          <img src="/assets/img/plano-1880.webp?v=2" srcset="/assets/img/plano-1100.webp?v=2 1100w, /assets/img/plano-1880.webp?v=2 1880w" sizes="(max-width: 1023px) 100vw, 56vw" width="1880" height="1682" alt="" loading="lazy" decoding="async">
         </picture>
-        <i class="luz luz--persiana"></i><i class="luz luz--puerta"></i><i class="luz luz--cupula"></i><i class="luz luz--buhardilla"></i><i class="luz luz--balcon"></i><i class="luz luz--vidriera"></i>
+        <i class="luz luz--a"><b>A</b></i><i class="luz luz--b"><b>B</b></i><i class="luz luz--c"><b>C</b></i><i class="luz luz--d"><b>D</b></i><i class="luz luz--e"><b>E</b></i><i class="luz luz--f"><b>F</b></i>
       </div>
     </div></div></div>
 
     <!-- ===== BENEFICIOS ===== -->
-    <section id="beneficios" class="ventajas">
+    <!-- el riel deja la sección quieta, en su lugar, mientras el papel sube y la descubre (teléfono y tableta) -->
+    <div id="beneficios" class="pliego"><div class="pliego__riel">
+    <section class="ventajas">
       <div class="ventajas__cabeza">
         <h2>Ventajas del crédito privado</h2>
-        <p>Una alternativa real al crédito bancario: más ágil, más flexible y con acompañamiento profesional de punta a punta.</p>
+        <p>Una alternativa real al crédito bancario: más ágil, más flexible y con acompañamiento profesional de punta&nbsp;a&nbsp;punta.</p>
       </div>
-      <ul class="notas">
-        <li class="nota" data-abertura="persiana"><span class="nota__detalle" aria-hidden="true"></span><div><h3>Condiciones según tu caso</h3><p>La tasa y los gastos se informan en la propuesta, según las condiciones de cada operación.</p></div></li>
-        <li class="nota" data-abertura="puerta"><span class="nota__detalle" aria-hidden="true"></span><div><h3>Mínimos requisitos</h3><p>Título limpio, capacidad de repago y tasación. Sin trámites burocráticos ni papelerío interminable.</p></div></li>
-        <li class="nota" data-abertura="cupula"><span class="nota__detalle" aria-hidden="true"></span><div><h3>Soluciones a medida</h3><p>Ofrecemos financiamiento adaptado a tu perfil único, resolviendo tus necesidades específicas.</p></div></li>
-        <li class="nota" data-abertura="buhardilla"><span class="nota__detalle" aria-hidden="true"></span><div><h3>Rápida aprobación</h3><p>Obtené tu préstamo en tiempo récord: de la consulta al desembolso, sin complicaciones y sin las demoras del sistema bancario tradicional.</p></div></li>
-        <li class="nota" data-abertura="balcon"><span class="nota__detalle" aria-hidden="true"></span><div><h3>Cualquier destino</h3><p>Deudas, compras, refacciones, capital de trabajo o cualquier necesidad puntual.</p></div></li>
-        <li class="nota" data-abertura="vidriera"><span class="nota__detalle" aria-hidden="true"></span><div><h3>Procesos transparentes</h3><p>Transparencia total en cada etapa del proceso, garantizando claridad y honestidad.</p></div></li>
+      <ul class="notas" role="list">
+        <li class="nota" data-abertura="a"><span class="nota__letra" aria-hidden="true">A</span><div><h3>Condiciones según tu caso</h3><p>La tasa y los gastos se informan en la propuesta, según las condiciones de cada operación.</p></div></li>
+        <li class="nota" data-abertura="b"><span class="nota__letra" aria-hidden="true">B</span><div><h3>Mínimos requisitos</h3><p>Título limpio, capacidad de repago y tasación. Sin trámites burocráticos ni papelerío interminable.</p></div></li>
+        <li class="nota" data-abertura="c"><span class="nota__letra" aria-hidden="true">C</span><div><h3>Soluciones a medida</h3><p>Ofrecemos financiamiento adaptado a tu perfil único, resolviendo tus necesidades específicas.</p></div></li>
+        <li class="nota" data-abertura="d"><span class="nota__letra" aria-hidden="true">D</span><div><h3>Rápida aprobación</h3><p>Obtené tu préstamo en tiempo récord: de la consulta al desembolso, sin complicaciones y sin las demoras del sistema bancario tradicional.</p></div></li>
+        <li class="nota" data-abertura="e"><span class="nota__letra" aria-hidden="true">E</span><div><h3>Cualquier destino</h3><p>Deudas, compras, refacciones, capital de trabajo o cualquier necesidad puntual.</p></div></li>
+        <li class="nota" data-abertura="f"><span class="nota__letra" aria-hidden="true">F</span><div><h3>Procesos transparentes</h3><p>Transparencia total en cada etapa del proceso, garantizando claridad y honestidad.</p></div></li>
       </ul>
       <svg class="guias" aria-hidden="true"></svg>
     </section>
+    </div></div>
 
     <!-- ===== REQUISITOS ===== -->
     <section id="requisitos" class="papel requisitos">
-      <div class="requisitos__cabeza">
+      <picture class="requisitos__foto">
+        <source type="image/avif" srcset="/assets/img/escritura-900.avif 900w, /assets/img/escritura.avif 1600w" sizes="(max-width: 1023px) 100vw, 48vw">
+        <img src="/assets/img/escritura.webp" width="1600" height="2000" alt="" loading="lazy" decoding="async">
+      </picture>
+      <div class="requisitos__texto">
         <h2>Requisitos simples y transparentes</h2>
-        <p>No pedimos lo imposible. Solo lo necesario para evaluar tu solicitud.</p>
-        <p><a class="cota" href="/prestamo-con-garantia-hipotecaria">Guía de préstamos con garantía hipotecaria para propietarios</a></p>
-        <svg class="croquis" viewBox="0 0 440 400" fill="none" stroke="currentColor" aria-hidden="true"><marker id="cq-a" viewBox="-4 -4 8 8" markerWidth="8" markerHeight="8" markerUnits="userSpaceOnUse"><circle r="2.2" fill="none" stroke="currentColor" stroke-width=".5"/><circle r=".45" fill="currentColor" stroke="none"/></marker>
-<path stroke="none" marker-start="url(#cq-a)" marker-mid="url(#cq-a)" marker-end="url(#cq-a)" d="M98.7 64.8h25h25h25h25h25h25h25h25h25M138 333.2h24.4h24.4h24.4h24.4h24.4h24.4h24.4M69.8 94v24.7v24.7v24.7v24.7v24.7v24.7v24.7M352.4 97.6v25.2v25.2v25.2v25.2v25.2v25.2v25.2v25.2"/>
-<path stroke-width=".55" d="M78.4 61.5h265.3a12 12 0 0 1 12 12v251.2a12 12 0 0 1 -12 12h-265.3a12 12 0 0 1 -12 -12v-251.2a12 12 0 0 1 12 -12M66.5 6.8V19.5a12 12 0 0 0 12 12H343.7a12 12 0 0 0 12 -12V6.8M66.5 393.8V378.5a12 12 0 0 1 12 -12H343.7a12 12 0 0 1 12 12V393.8M4.5 61.5H24.5a12 12 0 0 1 12 12V324.6a12 12 0 0 1 -12 12H4.5M412.9 61.5H397.6a12 12 0 0 0 -12 12V324.6a12 12 0 0 0 12 12H412.9M4.5 31.5H24.5a12 12 0 0 0 12 -12V6.8M4.5 366.5H24.5a12 12 0 0 1 12 12V393.8M412.9 366.5H397.6a12 12 0 0 0 -12 12V393.8M63.1 6.8h76.3l2.2-4.9l2.8 9.8l2.2-4.9h131.9l2.2-4.9l2.8 9.8l2.2-4.9h73.4M63.1 393.8h102.9l2.2-4.9l2.9 9.8l2.2-4.9h122.9l2.2-4.9l2.9 9.8l2.2-4.9h55.6M4.5 58.1v80.9l5 2.2l-9.9 2.9l4.9 2.2v122.3l5 2.2l-9.9 2.9l4.9 2.2v64M412.9 58.1v64l5 2.2l-9.9 2.9l4.9 2.2v111.1l5 2.2l-9.9 2.8l4.9 2.2v92.2"/>
-<path stroke-width=".55" stroke-dasharray="13 3 1.5 3" d="M51.5 5.8v389M370.7 5.8v389M3.5 46.5h380.2M3.5 351.5h410.5"/>
-<path stroke-width=".55" stroke-dasharray="7 2 1 2 1 2" d="M157.7 141.8h102.5l11.9 12v80.6l-11.9 11.9h-102.5l-11.9-11.9v-80.6z"/>
-<path stroke-width=".8" d="M145.5 280v49M168 201.2v127.8M201.8 201.2v127.8M224.3 192.5v136.5M246.8 192.5v136.5M280.6 222.3v106.7M303.1 272.7v56.3M119 69v64.7M141.5 69v64.7M164.1 69v109.7M197.8 69v132.2M220.4 69v123.5M242.9 69v123.5M265.4 69v97M287.9 69v97M310.4 69v52M123 280h45M74 257.5h94M74 235h94M74 201.2h150.3M74 178.7h123.8M74 156.2h90.1M74 133.7h90.1M220.4 192.5h26.4M287.9 121h60.2M287.9 143.5h60.2M242.9 166h105.2M246.8 199.8h101.3M246.8 222.3h101.3M280.6 250.2h67.5M280.6 272.7h67.5M112 24v-17.2M134.6 24v-17.2M168.4 24v-17.2M191 24v-17.2M213.4 24v-17.2M258.6 24v-17.2M281 24v-17.2M303.6 24v-17.2M119 374v19.8M141.6 374v19.8M164 374v19.8M209.2 374v19.8M231.6 374v19.8M265.4 374v19.8M288 374v19.8M310.3 374v19.8M29 114h-24.5M29 136.6h-24.5M29 170.4h-24.5M29 192.8h-24.5M29 238h-24.5M29 260.4h-24.5M29 283h-24.5M393.2 102.8h19.7M393.2 125.4h19.7M393.2 159.2h19.7M393.2 181.6h19.7M393.2 204.2h19.7M393.2 249.2h19.7M393.2 271.8h19.7M393.2 294.2h19.7"/>
-<path stroke-width="1.2" d="M74 6.8v5.7l11.4 11.5h251.3l11.4-11.5v-5.7M74 393.8v-8.3l11.4-11.5h251.3l11.4 11.5v8.3M4.5 69h13l11.5 11.4v237.2l-11.5 11.4h-13M412.9 69h-8.3l-11.4 11.4v237.2l11.4 11.4h8.3M4.5 24h13l11.5-11.5v-5.7M4.5 374h13l11.5 11.5v8.3M412.9 374h-8.3l-11.4 11.5v8.3"/>
-<path stroke-width="1.8" d="M123 329h213.7l11.4-11.4v-237.2l-11.4-11.4h-251.3l-11.4 11.4v199.6"/>
-<path stroke="none" fill="#f3c581" fill-opacity=".62" d="M74 280h49v49h-37.6l-11.4-11.4z"/>
-<path class="croquis__rayado" stroke-width=".6" d="M74 283.4l3.4-3.4M74 290.9l10.9-10.9M74 298.5l18.5-18.5M74 306l26-26M74 313.5l33.5-33.5M75.8 319.3l39.3-39.3M79.5 323.1l43.1-43.1M83.3 326.9l39.7-39.7M88.7 329l34.3-34.3M96.2 329l26.8-26.7M103.8 329l19.2-19.2M111.3 329l11.7-11.7M118.8 329l4.2-4.1"/>
-<path class="croquis__lote" pathLength="1" stroke-width="2.7" d="M74 280h49v49h-37.6l-11.4-11.4z"/>
-<path stroke-width=".8" d="M60 277.7v53.6M71.7 343h53.6M57.9 282.1l4.1-4.2M57.9 319.6l4.1-4.1M57.9 331.1l4.1-4.2M71.9 345.1l4.2-4.1M83.4 345.1l4.1-4.1M120.9 345.1l4.2-4.1"/>
-<g transform="translate(416 36)rotate(-38)scale(1.12)"><path stroke-width=".55" d="M0 24V-14M-14 0h5M9 0h5M-3 24h6M-3 21.5h6"/><circle r="14" stroke-width=".55"/><path stroke-width=".85" stroke-linejoin="round" d="M0-22L4.8 7 0 3-4.8 7z"/><path fill="currentColor" stroke="none" d="M0-22V3L-4.8 7z"/><path stroke-width="1.1" stroke-linejoin="bevel" d="M-2.8-26v-7l5.6 7v-7"/></g></svg>
+        <p class="requisitos__bajada">No pedimos lo imposible. Solo lo necesario para evaluar tu solicitud.</p>
+        <ul role="list">
+          <li><h3>Título de propiedad limpio</h3><p>Sin embargos, inhibiciones ni deudas registrales sobre el inmueble.</p></li>
+          <li><h3>Capacidad de repago demostrable</h3><p>Ingresos regulares, actividad comercial, alquileres u otras fuentes verificables.</p></li>
+          <li><h3>Tasación del inmueble</h3><p>Realizada por tasador matriculado para determinar el valor real de mercado.</p></li>
+          <li><h3>Propiedad en CABA o Gran Buenos Aires</h3><p>Consultar por otras zonas.</p></li>
+        </ul>
+        <p><a class="cota" href="/prestamo-con-garantia-hipotecaria"><span class="junto">Guía de préstamos con garantía</span> <span class="junto">hipotecaria para propietarios</span></a></p>
       </div>
-      <ul class="requisitos__lista">
-        <li><h3>Título de propiedad limpio</h3><p>Sin embargos, inhibiciones ni deudas registrales sobre el inmueble.</p></li>
-        <li><h3>Capacidad de repago demostrable</h3><p>Ingresos regulares, actividad comercial, alquileres u otras fuentes verificables.</p></li>
-        <li><h3>Tasación del inmueble</h3><p>Realizada por tasador matriculado para determinar el valor real de mercado.</p></li>
-        <li><h3>Propiedad en CABA o Gran Buenos Aires</h3><p>Consultar por otras zonas.</p></li>
-      </ul>
+    </section>
+
+    <!-- ===== PREGUNTAS ===== -->
+    <section id="faq" class="papel preguntas">
+      <div class="preguntas__texto">
+      <div class="preguntas__cabeza">
+        <h2>Todo lo que necesitás saber</h2>
+        <p>Preguntas frecuentes</p>
+      </div>
+      <div class="preguntas__lista">
+          <div class="pregunta">
+            <h3><button type="button" aria-expanded="false" aria-controls="respuesta-1" id="pregunta-1"><svg class="puerta" viewBox="0 0 44 44" aria-hidden="true"><path class="puerta__muro" d="M0 34h9v8H0zM35 34h9v8h-9z"/><path class="puerta__arco" d="M35 38A26 26 0 0 0 9 12"/><path class="puerta__hoja" d="M9 35.6h26v4.8H9z"/></svg><span>¿El dinero puede usarse para cualquier destino?</span></button></h3>
+            <div class="respuesta" id="respuesta-1" role="region" aria-labelledby="pregunta-1" hidden><div><p>Sí, el destino es libre: cancelación de deudas, compra de otra propiedad, capital de trabajo, refacción o cualquier otra necesidad. La única condición es que exista una propiedad apta como garantía y capacidad de repago.</p></div></div>
+          </div>
+          <div class="pregunta">
+            <h3><button type="button" aria-expanded="false" aria-controls="respuesta-2" id="pregunta-2"><svg class="puerta" viewBox="0 0 44 44" aria-hidden="true"><path class="puerta__muro" d="M0 34h9v8H0zM35 34h9v8h-9z"/><path class="puerta__arco" d="M35 38A26 26 0 0 0 9 12"/><path class="puerta__hoja" d="M9 35.6h26v4.8H9z"/></svg><span>¿Qué diferencia tiene con un banco?</span></button></h3>
+            <div class="respuesta" id="respuesta-2" role="region" aria-labelledby="pregunta-2" hidden><div><p>Los bancos requieren meses de trámite, informes crediticios exhaustivos y muchas veces no aprueban a quienes tienen ingresos variables o informales. Nosotros analizamos cada caso de forma individual, con menor burocracia y tiempos mucho más cortos.</p></div></div>
+          </div>
+          <div class="pregunta">
+            <h3><button type="button" aria-expanded="false" aria-controls="respuesta-3" id="pregunta-3"><svg class="puerta" viewBox="0 0 44 44" aria-hidden="true"><path class="puerta__muro" d="M0 34h9v8H0zM35 34h9v8h-9z"/><path class="puerta__arco" d="M35 38A26 26 0 0 0 9 12"/><path class="puerta__hoja" d="M9 35.6h26v4.8H9z"/></svg><span>¿Qué zonas geográficas cubren?</span></button></h3>
+            <div class="respuesta" id="respuesta-3" role="region" aria-labelledby="pregunta-3" hidden><div><p>Operamos principalmente en Capital Federal (CABA) y Zona Norte del Gran Buenos Aires (Tigre, San Isidro, Vicente López, San Martín y alrededores). Para consultas en otras zonas podés contactarnos y evaluamos caso a caso.</p></div></div>
+          </div>
+          <div class="pregunta">
+            <h3><button type="button" aria-expanded="false" aria-controls="respuesta-4" id="pregunta-4"><svg class="puerta" viewBox="0 0 44 44" aria-hidden="true"><path class="puerta__muro" d="M0 34h9v8H0zM35 34h9v8h-9z"/><path class="puerta__arco" d="M35 38A26 26 0 0 0 9 12"/><path class="puerta__hoja" d="M9 35.6h26v4.8H9z"/></svg><span>¿Cuánto puedo pedir en relación al valor de la propiedad?</span></button></h3>
+            <div class="respuesta" id="respuesta-4" role="region" aria-labelledby="pregunta-4" hidden><div><p>Financiamos hasta el 45% de la tasación de la propiedad.</p></div></div>
+          </div>
+          <div class="pregunta">
+            <h3><button type="button" aria-expanded="false" aria-controls="respuesta-5" id="pregunta-5"><svg class="puerta" viewBox="0 0 44 44" aria-hidden="true"><path class="puerta__muro" d="M0 34h9v8H0zM35 34h9v8h-9z"/><path class="puerta__arco" d="M35 38A26 26 0 0 0 9 12"/><path class="puerta__hoja" d="M9 35.6h26v4.8H9z"/></svg><span>¿Se puede usar la propiedad de un familiar como garantía?</span></button></h3>
+            <div class="respuesta" id="respuesta-5" role="region" aria-labelledby="pregunta-5" hidden><div><p>Sí, es posible. El titular de la propiedad deberá firmar la escritura de hipoteca junto con el tomador del préstamo. Evaluamos cada caso para asegurar que la operación sea válida y segura para todas las partes.</p></div></div>
+          </div>
+      </div>
+      </div>
+      <!-- el portal del edificio, parado sobre la línea de tierra: cuando se abre una pregunta, prende la luz (decorativo) -->
+      <div class="portal" aria-hidden="true">
+        <picture>
+          <source type="image/avif" srcset="/assets/img/portal-900.avif 900w, /assets/img/portal.avif 1770w" sizes="(max-width: 1023px) 80vw, 50vw">
+          <img src="/assets/img/portal.webp" width="1770" height="1455" alt="" loading="lazy" decoding="async">
+        </picture>
+        <svg viewBox="0 0 1770 1455"><path d="M892 927a177 171 0 0 1 354 0zM625 819h68l-19 76h-38zM1443 819h71l-19 76h-39z"/></svg>
+      </div>
     </section>
 
     <!-- ===== TESTIMONIOS ===== -->
@@ -368,49 +404,19 @@
       <div class="testimonios__hojas">
         <figure>
           <p class="estrellas"><span class="solo-lector">5 estrellas</span><svg viewBox="0 0 76 14" aria-hidden="true"><g transform="translate(0.0 0)"><path d="M7 .9l1.75 4.1 4.45.4-3.38 2.93 1.02 4.35L7 10.36l-3.84 2.32 1.02-4.35L.8 5.4l4.45-.4z"/></g><g transform="translate(15.5 0)"><path d="M7 .9l1.75 4.1 4.45.4-3.38 2.93 1.02 4.35L7 10.36l-3.84 2.32 1.02-4.35L.8 5.4l4.45-.4z"/></g><g transform="translate(31.0 0)"><path d="M7 .9l1.75 4.1 4.45.4-3.38 2.93 1.02 4.35L7 10.36l-3.84 2.32 1.02-4.35L.8 5.4l4.45-.4z"/></g><g transform="translate(46.5 0)"><path d="M7 .9l1.75 4.1 4.45.4-3.38 2.93 1.02 4.35L7 10.36l-3.84 2.32 1.02-4.35L.8 5.4l4.45-.4z"/></g><g transform="translate(62.0 0)"><path d="M7 .9l1.75 4.1 4.45.4-3.38 2.93 1.02 4.35L7 10.36l-3.84 2.32 1.02-4.35L.8 5.4l4.45-.4z"/></g></svg></p>
-          <blockquote><p>“Necesitaba liquidez rápido para cancelar una deuda y el banco me pedía requisitos imposibles. En Hipotecas Buenos Aires lo resolvimos en tres semanas con mi departamento de Palermo como garantía.”</p></blockquote>
+          <blockquote><p><span class="abre">“</span>Necesitaba liquidez rápido para cancelar una deuda y el banco me pedía requisitos imposibles. En Hipotecas Buenos Aires lo resolvimos en tres semanas con mi departamento de Palermo como&nbsp;garantía.<span class="cierra">”</span></p></blockquote>
           <figcaption><strong>Marcela A.</strong><span>Palermo, CABA</span></figcaption>
         </figure>
         <figure>
           <p class="estrellas"><span class="solo-lector">5 estrellas</span><svg viewBox="0 0 76 14" aria-hidden="true"><g transform="translate(0.0 0)"><path d="M7 .9l1.75 4.1 4.45.4-3.38 2.93 1.02 4.35L7 10.36l-3.84 2.32 1.02-4.35L.8 5.4l4.45-.4z"/></g><g transform="translate(15.5 0)"><path d="M7 .9l1.75 4.1 4.45.4-3.38 2.93 1.02 4.35L7 10.36l-3.84 2.32 1.02-4.35L.8 5.4l4.45-.4z"/></g><g transform="translate(31.0 0)"><path d="M7 .9l1.75 4.1 4.45.4-3.38 2.93 1.02 4.35L7 10.36l-3.84 2.32 1.02-4.35L.8 5.4l4.45-.4z"/></g><g transform="translate(46.5 0)"><path d="M7 .9l1.75 4.1 4.45.4-3.38 2.93 1.02 4.35L7 10.36l-3.84 2.32 1.02-4.35L.8 5.4l4.45-.4z"/></g><g transform="translate(62.0 0)"><path d="M7 .9l1.75 4.1 4.45.4-3.38 2.93 1.02 4.35L7 10.36l-3.84 2.32 1.02-4.35L.8 5.4l4.45-.4z"/></g></svg></p>
-          <blockquote><p>“Necesitaba capital de trabajo para mi ferretería en San Isidro y los bancos tardaban meses. Acá me dieron una respuesta en días y el proceso fue claro de principio a fin.”</p></blockquote>
+          <blockquote><p><span class="abre">“</span>Necesitaba capital de trabajo para mi ferretería en San Isidro y los bancos tardaban meses. Acá me dieron una respuesta en días y el proceso fue claro de principio&nbsp;a&nbsp;fin.<span class="cierra">”</span></p></blockquote>
           <figcaption><strong>Roberto S.</strong><span>San Isidro, Zona Norte</span></figcaption>
         </figure>
         <figure>
           <p class="estrellas"><span class="solo-lector">5 estrellas</span><svg viewBox="0 0 76 14" aria-hidden="true"><g transform="translate(0.0 0)"><path d="M7 .9l1.75 4.1 4.45.4-3.38 2.93 1.02 4.35L7 10.36l-3.84 2.32 1.02-4.35L.8 5.4l4.45-.4z"/></g><g transform="translate(15.5 0)"><path d="M7 .9l1.75 4.1 4.45.4-3.38 2.93 1.02 4.35L7 10.36l-3.84 2.32 1.02-4.35L.8 5.4l4.45-.4z"/></g><g transform="translate(31.0 0)"><path d="M7 .9l1.75 4.1 4.45.4-3.38 2.93 1.02 4.35L7 10.36l-3.84 2.32 1.02-4.35L.8 5.4l4.45-.4z"/></g><g transform="translate(46.5 0)"><path d="M7 .9l1.75 4.1 4.45.4-3.38 2.93 1.02 4.35L7 10.36l-3.84 2.32 1.02-4.35L.8 5.4l4.45-.4z"/></g><g transform="translate(62.0 0)"><path d="M7 .9l1.75 4.1 4.45.4-3.38 2.93 1.02 4.35L7 10.36l-3.84 2.32 1.02-4.35L.8 5.4l4.45-.4z"/></g></svg></p>
-          <blockquote><p>“Quería ampliar mi departamento en Belgrano pero no calificaba en los bancos por tener ingresos variables. Acá analizaron mi situación real y encontramos una solución a medida.”</p></blockquote>
+          <blockquote><p><span class="abre">“</span>Quería ampliar mi departamento en Belgrano pero no calificaba en los bancos por tener ingresos variables. Acá analizaron mi situación real y encontramos una solución a&nbsp;medida.<span class="cierra">”</span></p></blockquote>
           <figcaption><strong>Daniela M.</strong><span>Belgrano, CABA</span></figcaption>
         </figure>
-      </div>
-    </section>
-
-    <!-- ===== PREGUNTAS ===== -->
-    <section id="faq" class="papel preguntas">
-      <div class="preguntas__cabeza">
-        <h2>Todo lo que necesitás saber</h2>
-        <p>Preguntas frecuentes</p>
-      </div>
-      <div class="preguntas__lista">
-          <div class="pregunta">
-            <h3><button type="button" aria-expanded="false" aria-controls="respuesta-1" id="pregunta-1"><svg class="puerta" viewBox="0 0 44 44" aria-hidden="true"><path class="puerta__muro" d="M0 36h9v6H0zM35 36h9v6h-9z"/><path class="puerta__arco" d="M35 38A26 26 0 0 0 9 12"/><path class="puerta__hoja" d="M9 36.5h26v3H9z"/></svg><span>¿El dinero puede usarse para cualquier destino?</span></button></h3>
-            <div class="respuesta" id="respuesta-1" role="region" aria-labelledby="pregunta-1" hidden><div><p>Sí, el destino es libre: cancelación de deudas, compra de otra propiedad, capital de trabajo, refacción o cualquier otra necesidad. La única condición es que exista una propiedad apta como garantía y capacidad de repago.</p></div></div>
-          </div>
-          <div class="pregunta">
-            <h3><button type="button" aria-expanded="false" aria-controls="respuesta-2" id="pregunta-2"><svg class="puerta" viewBox="0 0 44 44" aria-hidden="true"><path class="puerta__muro" d="M0 36h9v6H0zM35 36h9v6h-9z"/><path class="puerta__arco" d="M35 38A26 26 0 0 0 9 12"/><path class="puerta__hoja" d="M9 36.5h26v3H9z"/></svg><span>¿Qué diferencia tiene con un banco?</span></button></h3>
-            <div class="respuesta" id="respuesta-2" role="region" aria-labelledby="pregunta-2" hidden><div><p>Los bancos requieren meses de trámite, informes crediticios exhaustivos y muchas veces no aprueban a quienes tienen ingresos variables o informales. Nosotros analizamos cada caso de forma individual, con menor burocracia y tiempos mucho más cortos.</p></div></div>
-          </div>
-          <div class="pregunta">
-            <h3><button type="button" aria-expanded="false" aria-controls="respuesta-3" id="pregunta-3"><svg class="puerta" viewBox="0 0 44 44" aria-hidden="true"><path class="puerta__muro" d="M0 36h9v6H0zM35 36h9v6h-9z"/><path class="puerta__arco" d="M35 38A26 26 0 0 0 9 12"/><path class="puerta__hoja" d="M9 36.5h26v3H9z"/></svg><span>¿Qué zonas geográficas cubren?</span></button></h3>
-            <div class="respuesta" id="respuesta-3" role="region" aria-labelledby="pregunta-3" hidden><div><p>Operamos principalmente en Capital Federal (CABA) y Zona Norte del Gran Buenos Aires (Tigre, San Isidro, Vicente López, San Martín y alrededores). Para consultas en otras zonas podés contactarnos y evaluamos caso a caso.</p></div></div>
-          </div>
-          <div class="pregunta">
-            <h3><button type="button" aria-expanded="false" aria-controls="respuesta-4" id="pregunta-4"><svg class="puerta" viewBox="0 0 44 44" aria-hidden="true"><path class="puerta__muro" d="M0 36h9v6H0zM35 36h9v6h-9z"/><path class="puerta__arco" d="M35 38A26 26 0 0 0 9 12"/><path class="puerta__hoja" d="M9 36.5h26v3H9z"/></svg><span>¿Cuánto puedo pedir en relación al valor de la propiedad?</span></button></h3>
-            <div class="respuesta" id="respuesta-4" role="region" aria-labelledby="pregunta-4" hidden><div><p>Financiamos hasta el 45% de la tasación de la propiedad.</p></div></div>
-          </div>
-          <div class="pregunta">
-            <h3><button type="button" aria-expanded="false" aria-controls="respuesta-5" id="pregunta-5"><svg class="puerta" viewBox="0 0 44 44" aria-hidden="true"><path class="puerta__muro" d="M0 36h9v6H0zM35 36h9v6h-9z"/><path class="puerta__arco" d="M35 38A26 26 0 0 0 9 12"/><path class="puerta__hoja" d="M9 36.5h26v3H9z"/></svg><span>¿Se puede usar la propiedad de un familiar como garantía?</span></button></h3>
-            <div class="respuesta" id="respuesta-5" role="region" aria-labelledby="pregunta-5" hidden><div><p>Sí, es posible. El titular de la propiedad deberá firmar la escritura de hipoteca junto con el tomador del préstamo. Evaluamos cada caso para asegurar que la operación sea válida y segura para todas las partes.</p></div></div>
-          </div>
       </div>
     </section>
     </div>
@@ -437,6 +443,6 @@
   </footer>
 
   <!-- En el teléfono, el formulario siempre a un toque -->
-  <div class="a-un-toque"><button type="button" class="boton boton--claro" data-wa><svg aria-hidden="true"><use href="#ico-wa"/></svg>Consultar por WhatsApp</button></div>
+  <div class="a-un-toque" role="region" aria-label="Consulta rápida"><button type="button" class="boton boton--claro" data-wa><svg aria-hidden="true"><use href="#ico-wa"/></svg>Consultar por WhatsApp</button></div>
 </body>
 </html>

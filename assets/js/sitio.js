@@ -95,6 +95,7 @@ function menuMovil() {
     uno('.barra').classList.toggle('con-menu', abrir);
   };
   boton.addEventListener('click', () => menu(panel.hidden));
+  uno('.barra').addEventListener('focusout', (e) => { if (!panel.hidden && e.relatedTarget && !e.relatedTarget.closest('.barra')) menu(false); });
   panel.addEventListener('click', (e) => { if (e.target.closest('a')) menu(false); });
   document.addEventListener('click', (e) => { if (!panel.hidden && !e.target.closest('.barra')) menu(false); });
   document.addEventListener('keydown', (e) => { if (e.key === 'Escape' && !panel.hidden) { menu(false); boton.focus(); } });
@@ -145,10 +146,6 @@ function barra() {
   addEventListener('scroll', alBajar, { passive: true });
   alBajar();
 
-  // los dibujos se trazan cuando se los empieza a ver
-  const croquis = uno('.requisitos__cabeza');
-  if (croquis) { const io3 = new IntersectionObserver((es) => { if (es.some((e) => e.isIntersecting)) { croquis.classList.add('prendida'); io3.disconnect(); } }, { rootMargin: '0px 0px -35% 0px' }); io3.observe(uno('.croquis') || croquis); }
-
   const atajo = uno('.a-un-toque'), form = uno('#consultar');
   if (atajo) mirar(atajo, 95, 4.5);
   // se esconde mientras se ve el formulario o el botón del cierre: nunca dos veces el mismo
@@ -157,7 +154,7 @@ function barra() {
     es[es.length - 1].isIntersecting ? visibles.add(el) : visibles.delete(el);
     atajo.classList.toggle('escondido', visibles.size > 0);
   }, { rootMargin, threshold }).observe(el);
-  if (atajo) { esconder(form, '0px 0px -30% 0px'); esconder(uno('.cierre [data-wa]'), '-64px 0px -84px 0px', 1); }
+  if (atajo) { esconder(form, '-150px 0px -30% 0px'); esconder(uno('.cierre [data-wa]'), '-64px 0px -12px 0px', 1); }
 }
 
 /* ── El alzado: cada ventaja señala su abertura en el dibujo ── */
@@ -192,11 +189,16 @@ function alzado() {
   trazar();
   if ('ResizeObserver' in window) new ResizeObserver(trazar).observe(seccion);
   if (document.fonts && document.fonts.ready) document.fonts.ready.then(trazar);
-  // cuando la lámina terminó de apoyarse, las guías se trazan de a una
-  const prender = () => notas.forEach((n, i) => setTimeout(() => { n.guia.classList.add('prendida'); n.luz.classList.add('prendida'); }, 140 * i));
-  if (!('IntersectionObserver' in window)) return prender();
-  const io = new IntersectionObserver((es) => { if (es.some((e) => e.isIntersecting)) { prender(); io.disconnect(); } }, { rootMargin: '0px 0px -84% 0px' });
-  io.observe(seccion);
+  // las letras esperan al dibujo; y cuando la lámina terminó de apoyarse, las guías se trazan de a una
+  const img = uno('img', dibujo);
+  let cerca = false;
+  const prender = () => {
+    dibujo.classList.toggle('lista', img.complete);
+    if (img.complete && cerca) notas.forEach((n, i) => setTimeout(() => { n.guia.classList.add('prendida'); n.luz.classList.add('prendida'); }, 140 * i));
+  };
+  img.addEventListener('load', prender);
+  prender();
+  new IntersectionObserver((es, io) => { if (es.some((e) => e.isIntersecting)) { cerca = true; prender(); io.disconnect(); } }, { rootMargin: '0px 0px -84% 0px' }).observe(seccion);
 }
 
 addEventListener('load', () => setTimeout(() => document.documentElement.classList.add('suave'), 300));
