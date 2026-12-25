@@ -1,0 +1,199 @@
+/* Comportamiento común del sitio: formulario, menú, preguntas y barra. */
+'use strict';
+
+const WA_NUMBER = '5491178229764';
+
+function buildWAUrl(text) {
+  return 'https://wa.me/' + WA_NUMBER + '?text=' + encodeURIComponent(text);
+}
+
+/* ── Google Ads: la consulta se registra en el momento de continuar por WhatsApp ── */
+const ADS_ID = 'AW-18464154836';
+const ADS_LEAD_LABEL = 'u4BhCOLqs4gdENTJsuRE';
+function trackLead(source, channel) {
+  if (typeof gtag !== 'function') return;
+  gtag('event', 'generate_lead', { lead_source: source, method: channel });
+  if (ADS_LEAD_LABEL) gtag('event', 'conversion', { send_to: ADS_ID + '/' + ADS_LEAD_LABEL });
+}
+
+const uno = (s, r = document) => r.querySelector(s);
+const todos = (s, r = document) => [...r.querySelectorAll(s)];
+
+/* ── Formulario ── */
+function goToLoanForm() {
+  uno('#consultar').scrollIntoView({ block: 'start' });
+  uno('#loan-form-heading').focus({ preventScroll: true });
+}
+
+function formulario() {
+  const form = uno('#form-prestamo');
+  if (!form) return;
+  const f = form.elements;
+  const otro = uno('#campo-otro');
+  const aviso = uno('#aviso-garantia');
+  const botones = todos('[data-wa]');
+
+  const sinGarantia = () => f.garantia.value === 'No tengo';
+
+  function estado() {
+    const sin = sinGarantia();
+    aviso.hidden = !sin;
+    for (const b of botones) {
+      b.disabled = sin;
+      if (b.dataset.wa !== 'enviar') sin ? (b.title = 'Solo préstamos con propiedad como garantía') : b.removeAttribute('title');
+    }
+    const esOtro = f.localidad.value === 'Otro';
+    otro.hidden = !esOtro;
+    f.localidadOtro.required = esOtro;
+    // la maqueta prende una ventana por cada dato que ya está
+    const listas = [f.monto.value, f.garantia.value && !sin, f.localidad.value, f.nombre.value.trim(), f.telefono.value.trim()].map(Boolean);
+    document.dispatchEvent(new CustomEvent('hba:respuestas', { detail: listas }));
+  }
+
+  function zona() {
+    return f.localidad.value === 'Otro' ? 'Otro: ' + (f.localidadOtro.value.trim() || '-') : f.localidad.value || '-';
+  }
+
+  function mensaje() {
+    return [
+      'Hola, consulto desde la web de Hipotecas Buenos Aires:',
+      '• Monto: ' + (f.monto.value || '-'),
+      '• Garantía: ' + (f.garantia.value || '-'),
+      '• Zona: ' + zona(),
+      '• Nombre: ' + (f.nombre.value || '-'),
+      '• Teléfono: ' + (f.telefono.value || '-'),
+    ].join('\n');
+  }
+
+  form.addEventListener('change', (e) => {
+    estado();
+    if (e.target.name === 'localidad' && e.target.value === 'Otro') f.localidadOtro.focus();
+  });
+  form.addEventListener('input', estado);
+  form.addEventListener('submit', (e) => {
+    e.preventDefault();
+    if (sinGarantia() || !form.reportValidity()) return;
+    trackLead('hero', 'whatsapp');
+    window.open(buildWAUrl(mensaje()), '_blank', 'noopener');
+  });
+  for (const b of botones) if (b.dataset.wa !== 'enviar') b.addEventListener('click', () => { menu(false); goToLoanForm(); });
+  estado();
+  window.addEventListener('pageshow', estado);
+}
+
+/* ── Menú del teléfono ── */
+let menu = () => {};
+function menuMovil() {
+  const boton = uno('.hamburguesa');
+  const panel = uno('#menu-movil');
+  if (!boton || !panel) return;
+  menu = (abrir) => {
+    boton.setAttribute('aria-expanded', abrir);
+    boton.setAttribute('aria-label', abrir ? 'Cerrar menú' : 'Abrir menú');
+    panel.hidden = !abrir;
+    uno('.barra').classList.toggle('con-menu', abrir);
+  };
+  boton.addEventListener('click', () => menu(panel.hidden));
+  panel.addEventListener('click', (e) => { if (e.target.closest('a')) menu(false); });
+  document.addEventListener('click', (e) => { if (!panel.hidden && !e.target.closest('.barra')) menu(false); });
+  document.addEventListener('keydown', (e) => { if (e.key === 'Escape' && !panel.hidden) { menu(false); boton.focus(); } });
+}
+
+/* ── Preguntas: se abre una por vez ── */
+function preguntas() {
+  const lista = todos('.pregunta button');
+  const quieto = matchMedia('(prefers-reduced-motion: reduce)');
+  function mover(b, abrir) {
+    const panel = document.getElementById(b.getAttribute('aria-controls'));
+    if ((b.getAttribute('aria-expanded') === 'true') === abrir) return;
+    b.setAttribute('aria-expanded', abrir);
+    b.closest('.pregunta').classList.toggle('abierta', abrir);
+    if (quieto.matches || !panel.animate) { panel.hidden = !abrir; return; }
+    const desde = panel.hidden ? 0 : panel.offsetHeight;
+    panel.hidden = false;
+    panel.getAnimations().forEach((a) => a.cancel());
+    const hasta = abrir ? panel.scrollHeight : 0;
+    panel.animate({ height: [desde + 'px', hasta + 'px'] }, { duration: abrir ? 420 : 280, easing: 'cubic-bezier(.2,.7,.2,1)' }).onfinish = () => { panel.hidden = b.getAttribute('aria-expanded') !== 'true'; };
+  }
+  for (const b of lista) b.addEventListener('click', () => {
+    const abrir = b.getAttribute('aria-expanded') !== 'true';
+    for (const o of lista) mover(o, o === b && abrir);
+  });
+}
+
+/* ── La barra toma el color de lo que tiene debajo; el botón del teléfono se esconde sobre el formulario ── */
+function barra() {
+  const b = uno('.barra');
+  if (!b || !('IntersectionObserver' in window)) return;
+  // qué hay debajo de una línea de la pantalla: papel o noche
+  const mirar = (el, arriba, abajo) => {
+    const debajo = new Set();
+    const io = new IntersectionObserver((es) => {
+      for (const e of es) e.isIntersecting ? debajo.add(e.target) : debajo.delete(e.target);
+      el.classList.toggle('es-papel', debajo.size > 0);
+    }, { rootMargin: `-${arriba}% 0px -${abajo}% 0px` });
+    todos('.papel, .calco, .ventajas').forEach((p) => io.observe(p));
+  };
+  mirar(b, 4, 95.5);
+  let fija = null;
+  let bajo = null;
+  const alBajar = () => {
+    const f = scrollY > 24; if (f !== fija) b.classList.toggle('es-fija', (fija = f));
+    const o = scrollY > innerHeight * 0.7; if (o !== bajo) document.documentElement.classList.toggle('bajo', (bajo = o));
+  };
+  addEventListener('scroll', alBajar, { passive: true });
+  alBajar();
+
+  // los dibujos se trazan cuando se los empieza a ver
+  const croquis = uno('.requisitos__cabeza');
+  if (croquis) { const io3 = new IntersectionObserver((es) => { if (es.some((e) => e.isIntersecting)) { croquis.classList.add('prendida'); io3.disconnect(); } }, { rootMargin: '0px 0px -35% 0px' }); io3.observe(uno('.croquis') || croquis); }
+
+  const atajo = uno('.a-un-toque'), form = uno('#consultar');
+  if (atajo) mirar(atajo, 95, 4.5);
+  if (atajo && form) new IntersectionObserver((es) => atajo.classList.toggle('escondido', es[es.length - 1].isIntersecting), { rootMargin: '0px 0px -30% 0px' }).observe(form);
+}
+
+/* ── El alzado: cada ventaja señala su abertura en el dibujo ── */
+function alzado() {
+  const seccion = uno('.ventajas'), dibujo = uno('.calco__dibujo'), svg = uno('.guias');
+  if (!seccion || !dibujo) return;
+  const notas = todos('.nota', seccion).map((nota) => ({ nota, luz: uno('.luz--' + nota.dataset.abertura, dibujo), guia: null }));
+  const NS = 'http://www.w3.org/2000/svg';
+  for (const n of notas) {
+    n.guia = document.createElementNS(NS, 'g');
+    n.guia.append(document.createElementNS(NS, 'path'), document.createElementNS(NS, 'circle'));
+    n.guia.firstChild.setAttribute('pathLength', '1'); n.guia.lastChild.setAttribute('r', '3.6');
+    svg.append(n.guia);
+    const marcar = (si) => { n.luz.classList.toggle('marcada', si); n.guia.classList.toggle('marcada', si); };
+    n.nota.addEventListener('pointerenter', () => marcar(true));
+    n.nota.addEventListener('pointerleave', () => marcar(false));
+  }
+  function trazar() {
+    if (!svg.getClientRects().length) return;
+    const medio = seccion.clientWidth / 2;
+    for (const n of notas) {
+      const t = uno('h3', n.nota), izq = n.nota.offsetLeft + n.nota.offsetParent.offsetLeft * (n.nota.offsetParent !== seccion) < medio;
+      const rango = document.createRange(); rango.selectNodeContents(t);
+      const s = seccion.getBoundingClientRect(), r = rango.getBoundingClientRect(), linea = rango.getClientRects()[0] || r;
+      const x0 = izq ? linea.right - s.left + 12 : r.left - s.left - 12, y0 = linea.top + linea.height * 0.56 - s.top;
+      const xl = dibujo.offsetLeft + n.luz.offsetLeft + (izq ? 0 : n.luz.offsetWidth), yl = dibujo.offsetTop + n.luz.offsetTop + n.luz.offsetHeight * 0.5;
+      const quiebre = izq ? Math.max(x0 + 16, xl - Math.abs(yl - y0) * 0.9 - 6) : Math.min(x0 - 16, xl + Math.abs(yl - y0) * 0.9 + 6);
+      n.guia.firstChild.setAttribute('d', `M${x0.toFixed(1)} ${y0.toFixed(1)}H${quiebre.toFixed(1)}L${xl.toFixed(1)} ${yl.toFixed(1)}`);
+      n.guia.lastChild.setAttribute('cx', xl.toFixed(1)); n.guia.lastChild.setAttribute('cy', yl.toFixed(1));
+    }
+  }
+  trazar();
+  if ('ResizeObserver' in window) new ResizeObserver(trazar).observe(seccion);
+  if (document.fonts && document.fonts.ready) document.fonts.ready.then(trazar);
+  // cuando la lámina terminó de apoyarse, las guías se trazan de a una
+  const prender = () => notas.forEach((n, i) => setTimeout(() => { n.guia.classList.add('prendida'); n.luz.classList.add('prendida'); }, 140 * i));
+  if (!('IntersectionObserver' in window)) return prender();
+  const io = new IntersectionObserver((es) => { if (es.some((e) => e.isIntersecting)) { prender(); io.disconnect(); } }, { rootMargin: '0px 0px -84% 0px' });
+  io.observe(seccion);
+}
+
+menuMovil();
+formulario();
+preguntas();
+barra();
+alzado();
