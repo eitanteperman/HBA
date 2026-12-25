@@ -236,8 +236,8 @@ function asistir() {
 
   // con el dedo: un gesto, un paso. (Sin scroll-snap: en Safari devuelve la página a la parada anterior al terminar el viaje)
   const enParada = (y) => topes.some((t) => t !== notas && Math.abs(t - y) < 4);
-  let toque = null;
-  addEventListener('touchstart', (e) => { dedo = true; if (viaje && !seccion.contains(e.target)) soltarse(); }, { passive: true });
+  let toque = null, envion = false;                      // envion: el desplazamiento empezó con el dedo apoyado (el de un enlace, no)
+  addEventListener('touchstart', (e) => { dedo = true; envion = false; if (viaje && !seccion.contains(e.target)) soltarse(); }, { passive: true });
   for (const f of ['touchend', 'touchcancel']) addEventListener(f, (e) => { dedo = e.touches.length > 0; toque = null; quieta(); }, { passive: true });
   seccion.addEventListener('touchstart', (e) => { const [t] = e.touches; toque = vivo && e.touches.length === 1 && (viaje || enParada(scrollY)) ? { x: t.clientX, y: t.clientY, dir: 0, a: 0 } : null; }, { passive: true });
   seccion.addEventListener('touchmove', (e) => {
@@ -275,23 +275,25 @@ function asistir() {
 
   // si el desplazamiento quedó a mitad de camino, se completa solo hacia donde iba
   let espera = 0, ref = scrollY, cuando = 0, veloz = 0, sentido = 1;
+  const completar = (y) => {
+    if (viaje || dedo || !vivo || suelto || scrollY !== y) return;                         // si todavía se mueve (un enlace, una máquina lenta), se espera
+    const k = topes.findIndex((t) => t > y);
+    if (!k) { if (sentido > 0 && topes[0] - y > 1 && topes[0] - y < H * 0.3) viajar(topes[0]); return; }
+    if (k < 0) return;
+    const a = topes[k - 1], b = topes[k], poco = Math.min(40, (b - a) * 0.12);            // con moverse un poquito alcanza para pasar
+    if (y - a > 1.5 && b - y > 1.5) viajar(sentido > 0 ? (y - a > poco ? b : a) : b - y > poco ? a : b);
+  };
   const quieta = () => {
     clearTimeout(espera);
-    espera = setTimeout(() => {
-      if (viaje || dedo || !vivo || suelto) return;
-      const y = scrollY, k = topes.findIndex((t) => t > y);
-      if (!k) { if (sentido > 0 && topes[0] - y > 1 && topes[0] - y < H * 0.3) viajar(topes[0]); return; }
-      if (k < 0) return;
-      const a = topes[k - 1], b = topes[k], poco = Math.min(40, (b - a) * 0.12);          // con moverse un poquito alcanza para pasar
-      if (y - a > 1.5 && b - y > 1.5) viajar(sentido > 0 ? (y - a > poco ? b : a) : b - y > poco ? a : b);
-    }, tactil ? 260 : 130);
+    espera = setTimeout(() => { const y = scrollY; requestAnimationFrame(() => requestAnimationFrame(() => completar(y))); }, tactil ? 240 : 110);
   };
   addEventListener('scroll', (e) => {
     const y = scrollY, dt = e.timeStamp - cuando, antes = ref;
     if (y !== ref) { sentido = y > ref ? 1 : -1; veloz = dt > 0 && dt < 100 ? (veloz + (y - ref) / dt) / 2 : 0; ref = y; cuando = e.timeStamp; }
+    if (dedo) envion = true;
     if (viaje) return;
     // un envión del dedo que viene del formulario no se saltea los pasos: frena en el comienzo
-    if (tactil && !dedo && !suelto && vivo && veloz > 0.7 && antes < topes[0] && y > topes[0] - H * 0.7) { viajar(y < topes[0] - 60 ? topes[0] : paradas[0], veloz); raiz.classList.add('frenando'); return; }
+    if (envion && tactil && !dedo && !suelto && vivo && veloz > 0.7 && antes < topes[0] && y > topes[0] - H * 0.7) { viajar(y < topes[0] - 60 ? topes[0] : paradas[0], veloz); raiz.classList.add('frenando'); return; }
     quieta();
   }, { passive: true });
 }
@@ -498,6 +500,10 @@ if (escena && raiz.classList.contains('va-3d')) {
     console.info('Maqueta fija:', e && (e.message || e.type));
     const leido = document.elementsFromPoint(innerWidth / 3, innerHeight * 0.6).find((x) => x.closest('main, footer') && x.textContent.trim() && !x.closest('.escena')), y = leido && leido.getBoundingClientRect().top;
     vivo = false; soltarse(); nav.remove();
+    // arriba de todo nada se mueve, pero Chrome cuenta como salto lo que cambia más abajo: por un cuadro, eso no se dibuja
+    const lejos = scrollY < 2 ? document.querySelectorAll('.pasos, .pliego') : [];
+    for (const x of lejos) x.style.visibility = 'hidden';
+    requestAnimationFrame(() => requestAnimationFrame(() => { for (const x of lejos) x.style.visibility = ''; }));
     raiz.classList.remove('va-3d', 'con-3d');
     for (const x of [escena, borde, titulo, datos, ...pasos]) x.removeAttribute('style');
     if (leido && scrollY > 0) scrollBy({ top: leido.getBoundingClientRect().top - y, behavior: 'instant' });
