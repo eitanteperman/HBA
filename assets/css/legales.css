@@ -1,0 +1,135 @@
+/* Legales: una escritura en papel de protocolo.
+   Se carga después de sitio.css y sólo agrega lo propio de esta página. */
+
+.legales { background: var(--papel-2);
+  --renglon: clamp(78px, 7.2vw, 112px);      /* del borde de la hoja al doble renglón */
+  --sangria: clamp(22px, 2.9vw, 48px);       /* del doble renglón al texto */
+  --caja: 39rem;                             /* medida del renglón: unas 73 letras */
+  --aire: clamp(34px, 7vh, 74px);            /* del borde de arriba al primer título */
+  --tapa: clamp(300px, 46vh, 460px);
+  --monta: calc(var(--tapa) - var(--barra) - clamp(18px, 4.4vh, 48px)); /* cuánto se apoya la hoja sobre la carátula */
+  --pie: clamp(80px, 13vh, 150px); }
+
+/* con títulos grandes pasando por debajo, la barra va opaca */
+.barra.es-papel { background: var(--papel); }
+
+/* ------------------------------------------------------------ carátula */
+.legales__tapa { min-height: var(--tapa); padding: calc(var(--barra) + clamp(20px, 5.4vh, 60px)) var(--margen) 0; background: var(--noche); color: var(--crema); }
+.legales h1 { font-size: clamp(3.4rem, 6.6vw, 8.2rem); line-height: .94; margin-left: -.03em; padding-bottom: .1em; }
+.legales__tapa p { margin-top: clamp(12px, 2.2vh, 22px); font-size: 1.0625rem; line-height: 1.45; color: var(--crema-2); max-width: 17em; }
+.legales__tapa .cota { color: var(--crema); }
+
+.legales__mesa { position: relative; display: grid; grid-template-columns: minmax(220px, 27vw) minmax(0, 54.5rem); column-gap: clamp(32px, 5vw, 104px); padding: 0 var(--margen) var(--pie); }
+/* le avisa a la barra dónde empieza el papel */
+.papel.legales__testigo { position: absolute; top: var(--monta); bottom: calc(var(--pie) * -1); left: 0; width: 1px; padding: 0; background: none; pointer-events: none; }
+
+/* ------------------------------------------------------------ índice: una regla de niveles */
+.indice { grid-area: 1 / 1; align-self: start; position: sticky; top: calc(var(--barra) + clamp(18px, 5vh, 56px)); margin-top: clamp(26px, 5vh, 52px); font-size: .97rem; line-height: 1.3; }
+.indice ol { list-style: none; }
+.indice > ol { position: relative; padding-left: 34px; }
+.indice > ol::before { content: ""; position: absolute; left: 8px; top: 13px; bottom: 11px; width: 1px; background: var(--raya); }
+.indice a { position: relative; display: block; width: fit-content; padding: 5px 0; color: var(--tinta-2); text-decoration: none; transition: color .25s; }
+.indice a::before { content: ""; position: absolute; left: -26px; top: 50%; width: 8px; height: 1px; background: rgb(29 36 29 / .42); transition: width .35s var(--sale), background-color .25s; }
+.indice > ol > li > a { font-family: var(--titulo); font-size: 1.5rem; line-height: 1.12; color: var(--tinta); }
+.indice > ol > li > a::before { width: 16px; }
+.indice > ol > li + li { margin-top: clamp(8px, 1.8vh, 18px); }
+.indice a[aria-current] { color: var(--tinta); } .indice a[aria-current]::before { width: 21px; background: var(--tinta); }
+@media (hover: hover) { .indice a:hover { color: var(--tinta); } .indice a:hover::before { width: 21px; background: var(--tinta); } }
+.indice__nivel { position: absolute; left: 0; top: -8.5px; width: 17px; height: 17px; z-index: 1; opacity: 0; transform: translateY(var(--y, 0)); transition: transform .5s var(--sale), opacity .4s; }
+.indice__nivel circle { fill: var(--papel-2); stroke: var(--tinta); stroke-width: 1.3; } .indice__nivel path { fill: var(--tinta); }
+.con-nivel .indice__nivel { opacity: 1; }
+
+/* ------------------------------------------------------------ la hoja */
+.protocolo { grid-area: 1 / 2; position: relative; margin-top: calc(var(--monta) * -1); padding: var(--aire) clamp(26px, 5.4vw, 88px) clamp(60px, 11vh, 120px) calc(var(--renglon) + var(--sangria));
+  background: linear-gradient(225deg, transparent 25.5px, var(--hoja) 26px); box-shadow: 0 24px 50px -10px rgb(0 0 0 / .28), 0 1px 3px rgb(0 0 0 / .18); counter-reset: documento; }
+.protocolo::before { content: ""; position: absolute; top: 0; bottom: 0; left: var(--renglon); width: 5px; border: solid rgb(119 136 115 / .62); border-width: 0 1px; }
+.protocolo::after { content: ""; position: absolute; top: 0; right: 0; width: 37px; height: 37px; background: linear-gradient(45deg, #dcd8cc 48%, #c9c5b7 50%, transparent 51%); }
+
+.documento { position: relative; counter-increment: documento; counter-reset: clausula; scroll-margin-top: 26px; }
+#privacidad { scroll-margin-top: 60vh; } /* el primero se ve desde el principio de la página */
+.documento + .documento { margin-top: clamp(84px, 14vh, 150px); }
+.documento h2 { position: relative; max-width: var(--caja); font-size: clamp(2.4rem, 4.1vw, 3.7rem); line-height: 1; padding-bottom: clamp(12px, 2vh, 20px); border-bottom: 1px solid var(--tinta); }
+.documento h3 { position: relative; font-size: clamp(1.55rem, 2vw, 1.95rem); line-height: 1.08; margin: clamp(34px, 5.4vh, 54px) 0 11px; counter-increment: clausula; scroll-margin-top: 30px; }
+/* la numeración va en el margen, como en los folios */
+.documento h2::before { content: counter(documento); position: absolute; right: calc(100% + var(--sangria) + var(--renglon) / 2 - 23px); bottom: calc(clamp(12px, 2vh, 20px) + 4px); width: 46px; height: 46px; border: 1.3px solid currentColor; border-radius: 50%; display: grid; place-items: center; padding-top: 1px; font-family: var(--titulo); font-size: 27px; letter-spacing: 0; line-height: 1; }
+.documento h3::before { content: counter(documento) "." counter(clausula); display: inline-block; width: var(--renglon); margin: 0 var(--sangria) 0 calc((var(--renglon) + var(--sangria)) * -1); text-align: center; font-family: var(--texto); font-size: 15.5px; line-height: 1; letter-spacing: .01em; color: var(--tinta-2); }
+
+.documento p, .documento li { color: #3d483b; font-size: 1.0625rem; line-height: 1.72; max-width: var(--caja); text-wrap: wrap; }
+.documento h2 + p { margin-top: clamp(20px, 3.4vh, 32px); }
+.documento p + p, .documento ul + p, .documento p + ul { margin-top: 12px; }
+.documento ul { list-style: none; }
+.documento li { position: relative; padding-left: 26px; }
+.documento li + li { margin-top: 6px; }
+.documento li::before { content: ""; position: absolute; left: 0; top: .86em; width: 14px; height: 1px; background: var(--tinta); }
+.documento strong { font-weight: 600; color: var(--tinta); }
+.documento a, .legales__pie a { color: inherit; text-decoration-thickness: 1px; text-underline-offset: 4px; overflow-wrap: anywhere; }
+.documento a[href*="wa.me"], .documento .junto { white-space: nowrap; }
+@media (min-width: 24em) { .documento a wbr { display: none; } } /* más angosto, el email corta después de la arroba */
+.documento a { color: #33402f; } @media (hover: hover) { .documento a:hover { color: var(--ladrillo); } }
+/* en una escritura el renglón se cierra con una raya, para que nadie agregue nada */
+.documento p, .documento li { overflow: hidden; }
+@supports (overflow: clip) { .documento p, .documento li { overflow: visible; overflow-x: clip; } }
+.documento p::after, .documento li::after { content: ""; display: inline-block; width: 100%; height: 1px; margin: 0 calc(-100% - .55em) 0 .55em; vertical-align: .3em; background: linear-gradient(90deg, rgb(119 136 115 / 0), rgb(119 136 115 / .55) 30px); }
+
+/* membrete: la cúpula de la esquina, en tinta, apoyada en el renglón del primer título */
+.documento:first-of-type h2::after { --p: clamp(13px, 1.2vw, 18.5px); content: ""; position: absolute; right: calc(var(--p) * .8); bottom: 0; width: calc(var(--p) * 5.7); height: calc(var(--p) * 7.42); mix-blend-mode: multiply;
+  background: url("/assets/img/plano-1100.webp") calc(var(--p) * -16.15) calc(var(--p) * -3.2) / calc(var(--p) * 38) auto no-repeat; background-image: image-set(url("/assets/img/plano-1100.avif") type("image/avif"), url("/assets/img/plano-1100.webp") type("image/webp")); }
+
+/* ------------------------------------------------------------ pie */
+.legales__pie { background: var(--noche-honda); }
+.legales__pie .cierre__pie { border-top: 0; padding: 40px 0 44px; }
+
+
+/* ============================================================ teléfono y tableta */
+@media (max-width: 1023px) {
+  .legales { --renglon: clamp(20px, 5vw, 44px); --sangria: clamp(22px, 5.4vw, 56px); --aire: 58px; --monta: 44px; --pie: clamp(56px, 10vh, 96px); }
+  .legales__tapa { min-height: 0; padding-top: calc(var(--barra) + clamp(18px, 4vh, 44px)); padding-bottom: 6px; }
+  .legales h1 { font-size: clamp(3.6rem, 17vw, 7rem); padding-bottom: .14em; }
+  .legales__tapa p { max-width: none; margin-top: 10px; font-size: 1rem; }
+  .legales__mesa { display: block; padding: 0 0 var(--pie); }
+  .papel.legales__testigo { top: 0; }
+
+  /* la carátula lleva el índice de los tres documentos */
+  .indice { position: relative; top: auto; margin: 0; padding: 26px var(--margen) 84px; background: var(--noche); color: var(--crema); }
+  .indice__nivel, .indice > ol::before, .indice ol ol { display: none; }
+  .indice > ol { padding: 0; counter-reset: indice; }
+  .indice > ol > li + li { margin: 0; }
+  .indice > ol > li > a { width: auto; display: flex; align-items: baseline; gap: 16px; padding: 14px 0; font-size: clamp(1.6rem, 6.6vw, 2.3rem); color: inherit; border-top: 1px solid var(--raya-noche); counter-increment: indice; }
+  .indice > ol > li:last-child > a { border-bottom: 1px solid var(--raya-noche); }
+  .indice > ol > li > a[aria-current], .indice > ol > li > a:hover { color: inherit; }
+  .indice > ol > li > a::before, .indice > ol > li > a[aria-current]::before, .indice > ol > li > a:hover::before { content: counter(indice); position: static; width: 1ch; height: auto; background: none; font-family: var(--texto); font-size: 1rem; letter-spacing: 0; color: var(--crema-2); }
+
+  .protocolo { margin: calc(var(--monta) * -1) clamp(6px, 4vw - 8px, 56px) 0; padding: var(--aire) clamp(20px, 5.4vw, 64px) 64px calc(var(--renglon) + var(--sangria)); }
+  .documento { scroll-margin-top: 20px; }
+  #privacidad { scroll-margin-top: calc(var(--aire) - 4px); } /* que asome el borde de la hoja */
+  .documento + .documento { margin-top: 92px; }
+  .documento h2 { font-size: clamp(1.75rem, 8.7vw, 3.4rem); padding-bottom: 13px; }
+  .documento h2 { max-width: none; } .documento h2::before, .documento:first-of-type h2::after { display: none; }
+  .documento h3 { --n: 2.05em; font-size: clamp(1.35rem, 6vw, 2.1rem); margin-top: 38px; padding-left: calc(var(--n) * .7); }
+  .documento h3::before { width: auto; margin: 0; position: absolute; left: 0; top: .52em; font-size: .64em; }
+  .documento p, .documento li { line-height: 1.66; }
+  .legales__pie .cierre__pie { padding: 40px var(--margen) calc(var(--atajo) + 30px); }
+}
+@media (min-width: 700px) and (max-width: 1023px) {
+  .documento p, .documento li { font-size: 1.125rem; }
+  .documento:first-of-type h2::after { display: block; --p: 14.5px; }
+}
+
+/* ============================================================ impresión: queda un documento limpio */
+@media print {
+  @page { margin: 18mm 18mm 20mm; }
+  html, body, .legales { background: #fff; }
+  .indice, .saltar, .legales__tapa .cota, .cierre__pie nav, .protocolo::after, .legales__testigo, .documento:first-of-type h2::after { display: none !important; }
+  .legales__tapa { min-height: 0; padding: 0; background: none; color: #000; } .legales__tapa p { color: #333; max-width: none; }
+  .legales h1 { font-size: 40pt; }
+  .legales__mesa { display: block; padding: 0; }
+  .protocolo { --renglon: 13mm; --sangria: 7mm; margin: 8mm 0 0; padding: 0 0 0 20mm; background: none; box-shadow: none; }
+  .documento + .documento { margin-top: 15mm; }
+  .documento h2 { font-size: 25pt; max-width: none; break-after: avoid; } .documento h3 { font-size: 15pt; margin-top: 7mm; padding-left: 0; break-after: avoid; }
+  .documento h2::before, .documento h3::before { display: inline-block; position: static; width: var(--renglon); height: auto; margin: 0 var(--sangria) 0 calc((var(--renglon) + var(--sangria)) * -1); padding: 0; border: 0; text-align: center; }
+  .documento h2::before { font-size: 20pt; } .documento h3::before { font-size: 10pt; }
+  .documento p, .documento li { font-size: 10.5pt; line-height: 1.55; color: #000; max-width: none; orphans: 3; widows: 3; }
+  .documento li::before { height: 0; border-top: .6pt solid #000; } .documento p::after, .documento li::after { height: 0; background: none; border-top: .4pt solid #8d968a; } /* los fondos no se imprimen; los bordes, sí */
+  .documento a[href*="policies"]::after { content: " (" attr(href) ")"; font-size: 8.5pt; }
+  .cierre.legales__pie { background: none; color: #333; padding: 0; } .legales__pie .cierre__pie { display: block; padding: 8mm 0 0 20mm; background: none; color: #333; break-inside: avoid; } .legales__pie .cierre__pie a { color: #333; }
+}
