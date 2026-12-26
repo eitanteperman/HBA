@@ -136,7 +136,7 @@ const borde = uno('.escena-borde'), velo = uno('.escena__velo');
 const datos = uno('.portada__datos'), riel = uno('.pasos__riel'), fijo = uno('.pasos__fijo'), titulo = uno('.pasos__titulo'), pasos = [...document.querySelectorAll('.paso')], ULTIMO = pasos.length - 1;
 const sonda = document.createElement('div');
 let W = 0, H = 0, puntos = [], tapado = [], v = null, alCambiar = () => {};
-let paradas = [], secciones = [], T = 1, hoja = 0, lamina = 0, notas = 0, final = 0;   // dónde descansa cada paso, cuánto hay entre uno y otro, y dónde empiezan la hoja, la lámina, las ventajas y el cierre
+let paradas = [], secciones = [], T = 1, hoja = 0, lamina = 0, notas = 0, final = 0, lectura = 0, leidos = 0;   // dónde descansa cada paso, cuánto hay entre uno y otro, y dónde empiezan la hoja, la lámina, las ventajas y el cierre; lectura y leidos, los datos de la portada
 
 function medir() {
   const chico = angosto.matches, y = scrollY;
@@ -148,6 +148,8 @@ function medir() {
   const poner = (id, desde, hasta, cam, corte = 0) => puntos.push({ id, desde, hasta: Math.max(desde, hasta), cam, corte });
   const f = caja(uno('.portada__marco img')), k = f.w / FOTO.lado, r0 = caja(riel);
   hoja = caja(uno('#consultar')).y; lamina = caja(uno('.calco')).y; notas = caja(uno('#beneficios')).y; final = caja(uno('.cierre')).y;
+  // los datos de la portada: dónde se leen enteros en el teléfono, y desde dónde la mitad ya pasó por debajo de la barra
+  { const d = caja(datos); lectura = chico ? d.y - barra : 0; leidos = d.y + d.h / 2 - barra; }
   T = (r0.h - fijo.offsetHeight) / (ULTIMO + 1); paradas = pasos.map((_, i) => r0.y + i * T);
   const inicio = caja(uno('.pasos')).y - barra + 6;
   topes = angosto.matches || acostado.matches ? [inicio, ...paradas, notas] : [...paradas, notas];
@@ -200,7 +202,6 @@ function acomodar(y) {
     const d = (y - paradas[i]) / T, q = i ? d : Math.max(0, d), o = i === ULTIMO && d > 0 ? sale : 1 - suave(tope((Math.abs(q) - 0.12) / 0.3));
     estilo('paso' + i, o <= 0 ? '0' : `${o.toFixed(3)} ${(-q * alto).toFixed(1)}`, (x) => { const [op, dy] = x.split(' '); e.style.opacity = op; e.style.transform = dy && +dy ? `translateY(${dy}px)` : 'none'; });
   });
-  estilo('datos', chico || acostado.matches ? 1 : +(1 - suave(tope((y / H - 0.1) / 0.16))).toFixed(3), (x) => { datos.style.opacity = x; });   // se va antes de pasar por delante del edificio
   estilo('n', n, (x) => {
     pasos.forEach((e, i) => { e.classList.toggle('activo', i === x); i === x ? escalones[i].setAttribute('aria-current', 'step') : escalones[i].removeAttribute('aria-current'); });
     if (x) for (const i of document.querySelectorAll(x < 3 ? '.calco img' : '.papeles img')) i.loading = 'eager';      // el alzado en tinta ya tiene que estar cuando la maqueta le deja el lugar
@@ -300,7 +301,7 @@ function asistir() {
     if (!dedo && scrollY === y) lugar = y;
     if (viaje || dedo || !vivo || suelto || scrollY !== y) return;                         // si todavía se mueve (un enlace, una máquina lenta), se espera
     const k = topes.findIndex((t) => t > y);
-    if (!k) { if (sentido > 0 && topes[0] - y > 1 && topes[0] - y < H * 0.3) viajar(topes[0]); return; }
+    if (!k) { if (sentido > 0 && topes[0] - y > 1 && y > Math.max(topes[0] - H * 0.3, leidos)) viajar(topes[0]); return; }      // mientras se puedan leer los datos, no se los lleva
     if (k < 0) return arrimar(y);
     const a = topes[k - 1], b = topes[k], poco = Math.min(40, (b - a) * 0.12);            // con moverse un poquito alcanza para pasar
     if (y - a > 1.5 && b - y > 1.5) viajar(sentido > 0 ? (y - a > poco ? b : a) : b - y > poco ? a : b);
@@ -314,8 +315,8 @@ function asistir() {
     if (y !== ref) { sentido = y > ref ? 1 : -1; veloz = dt > 0 && dt < 100 ? (veloz + (y - ref) / dt) / 2 : 0; ref = y; cuando = e.timeStamp; }
     if (dedo) envion = true;
     if (viaje) return;
-    // un envión del dedo que viene del formulario no se saltea los pasos: frena en el comienzo
-    if (envion && tactil && !dedo && !suelto && vivo && veloz > 0.7 && antes < topes[0] && y > topes[0] - H * 0.7) { viajar(y < topes[0] - 60 ? topes[0] : paradas[0], veloz); raiz.classList.add('frenando'); return; }
+    // un envión del dedo que viene del formulario no se saltea los datos ni los pasos: frena en el comienzo
+    if (envion && tactil && !dedo && !suelto && vivo && veloz > 0.7 && antes < topes[0] && y > (lectura ? lectura - H * 0.2 : Math.max(topes[0] - H * 0.7, leidos))) { viajar([lectura, topes[0]].find((t) => y < t - 60) || paradas[0], veloz); raiz.classList.add('frenando'); return; }
     quieta();
   }, { passive: true });
 }
@@ -571,7 +572,7 @@ if (escena && raiz.classList.contains('va-3d')) {
     for (const x of lejos) x.style.visibility = 'hidden';
     requestAnimationFrame(() => requestAnimationFrame(() => { for (const x of lejos) x.style.visibility = ''; }));
     raiz.classList.remove('va-3d', 'con-3d');
-    for (const x of [escena, borde, titulo, datos, ...pasos]) x.removeAttribute('style');
+    for (const x of [escena, borde, titulo, ...pasos]) x.removeAttribute('style');
     if (leido && scrollY > 0) scrollBy({ top: leido.getBoundingClientRect().top - y, behavior: 'instant' });
   };
   const arrancar = () => empezar().catch(rendirse);
