@@ -1,6 +1,15 @@
 <!doctype html>
 <html lang="es-AR">
 <head>
+  <!-- Google tag (gtag.js) -->
+  <script async src="https://www.googletagmanager.com/gtag/js?id=AW-18464154836"></script>
+  <script>
+    window.dataLayer = window.dataLayer || [];
+    function gtag(){dataLayer.push(arguments);}
+    gtag('js', new Date());
+
+    gtag('config', 'AW-18464154836');
+  </script>
   <meta charset="utf-8">
   <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
   <title>Préstamos con garantía hipotecaria en CABA y Zona Norte | HBA</title>
@@ -254,6 +263,23 @@
     });
     [].forEach.call(document.querySelectorAll('.entrada .boton, .salida .boton'), function (b) { io.observe(b); });
   })();
+  </script>
+  <script>
+    /* Conserva únicamente los identificadores y parámetros publicitarios al ir a la portada. */
+    (function () {
+      var origen = new URL(window.location.href);
+      var claves = ['gclid', 'gbraid', 'wbraid', 'dclid', 'gclsrc', 'utm_source', 'utm_medium', 'utm_campaign', 'utm_id', 'utm_term', 'utm_content'];
+      var valores = claves.filter(function (clave) { return origen.searchParams.has(clave) && origen.searchParams.get(clave) !== ''; });
+      if (!valores.length) return;
+      document.querySelectorAll('a[href]').forEach(function (enlace) {
+        var destino = new URL(enlace.href, origen);
+        if (destino.origin !== origen.origin || destino.pathname !== '/') return;
+        valores.forEach(function (clave) {
+          if (!destino.searchParams.has(clave)) destino.searchParams.set(clave, origen.searchParams.get(clave));
+        });
+        enlace.href = destino.href;
+      });
+    })();
   </script>
 </body>
 </html>
