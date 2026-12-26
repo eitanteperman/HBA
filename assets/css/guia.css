@@ -47,21 +47,24 @@
 /* 45 px por metro es la medida de base; el resto es mover y escalar. Sin JavaScript se ve el edificio entero */
 .lamina__dibujo { position: absolute; left: 0; top: 0; width: 1710px; height: 1530px; transform-origin: 0 0; transform: translate(calc(50cqw - 855px * .3), calc(50cqh - 765px * .3)) scale(.3); will-change: transform; mix-blend-mode: multiply; }
 .lamina img { width: 100%; height: 100%; max-width: none; }
-/* en la vista del 45 % los vecinos se borran (por encima de la línea de tierra): queda sola la propiedad */
+/* en la vista del 35 % los vecinos se borran (por encima de la línea de tierra): queda sola la propiedad */
 .lamina__dibujo::after, .vineta__marco::before { content: ""; position: absolute; inset: 47.6% 0 3.72%; background: linear-gradient(90deg, var(--borra) 14.1%, transparent 14.7%, transparent 85.3%, var(--borra) 85.9%); }
 .lamina__dibujo::after { --borra: #fff; opacity: var(--n, 0); }
-/* el 45 % de la altura: una aguada tibia que sube desde la vereda */
-.lamina__agua, .vineta__agua { position: absolute; left: 14.87%; width: 70.26%; top: 66.82%; height: 29.65%; background: linear-gradient(#f4c57e, #f6d7a4); mix-blend-mode: multiply; transform-origin: 50% 100%; transform: scaleY(var(--n, 0)); }
+/* el 35 % de la altura: una aguada tibia que sube desde la vereda */
+.lamina__agua, .vineta__agua { position: absolute; left: 14.87%; width: 70.26%; top: 73.41%; height: 23.06%; background: linear-gradient(#f4c57e, #f6d7a4); mix-blend-mode: multiply; transform-origin: 50% 100%; transform: scaleY(var(--n, 0)); }
 .lamina__agua { transition: opacity .4s; opacity: .8; }
 .lamina__cotas { position: absolute; inset: 0; opacity: var(--cotas, 0); }
 .lamina__cotas > * { position: absolute; left: 0; top: 0; }
 .cota-t, .vineta__t { font-family: var(--rotulo); line-height: 1; white-space: nowrap; color: var(--tinta); font-size: 17px; }
-.cota-t--por, .vineta__t--por { color: var(--ladrillo); font-size: clamp(18px, 1.84vw, 37px); text-shadow: 0 0 3px var(--papel), 0 0 3px var(--papel), 0 0 5px var(--papel), 0 0 7px var(--papel); }
+.cota-t[data-c="t-mitad"] { font-size: 15px; }
+.cota-t--por, .vineta__t--por { color: var(--ladrillo); font-size: clamp(16px, 1.5vw, 32px); text-shadow: 0 0 3px var(--papel), 0 0 3px var(--papel), 0 0 5px var(--papel), 0 0 7px var(--papel); }
 /* cota vertical: línea con sus marcas a 45° en los extremos */
 .cota-v { width: 1px; background: var(--tinta); transform-origin: 0 0; }
 .cota-v::before, .cota-v::after { content: ""; position: absolute; left: -6px; width: 13px; height: 1.5px; background: var(--tinta); transform: rotate(-45deg); }
 .cota-v::before { top: -1px; } .cota-v::after { bottom: -1px; }
 .cota-n { height: 1.6px; background: var(--ladrillo); }
+/* más fina, la marca del 45 %: solo si es para comprar otra propiedad */
+.cota-n--otra, .vineta__marco .vineta__linea--otra { height: 1px; background: repeating-linear-gradient(90deg, var(--tinta) 0 9px, transparent 9px 14px); }
 
 .vineta { display: none; }
 
@@ -78,6 +81,7 @@
   .entrada__foto::after { background: linear-gradient(rgb(18 24 20 / .86), rgb(18 24 20 / .66) 9%, transparent 25%), linear-gradient(0deg, rgb(18 24 20 / .8), transparent 22%), linear-gradient(90deg, rgb(20 28 23 / .97) 6%, rgb(20 28 23 / .86) 34%, rgb(20 28 23 / .6) 47%, transparent 66%); }
   .lectura { grid-template-columns: 138px minmax(0, 430px) minmax(0, 1fr); column-gap: 34px; }
   .planilla li { grid-template-columns: 9.4rem minmax(0, 1fr); column-gap: 20px; }
+  .cota-t[data-c]:not(.cota-t--por) { font-size: 12px; }  /* «USD 35.000» tiene que entrar en su cota */
 }
 
 /* ============================================================ teléfono y tableta */
@@ -110,11 +114,12 @@
   .vineta__marco { position: absolute; width: calc(38 * var(--m)); height: calc(34 * var(--m)); left: calc(50% - (var(--u) + 19) * var(--m)); top: calc(50% - (32.8 - var(--z)) * var(--m)); }
   .vineta__marco > * { position: absolute; }
   .vineta--nivel .vineta__agua { --n: 1; opacity: .8; }
-  .vineta__linea { left: 11.2%; right: calc(11.2% - 6px); top: 66.82%; height: 1.6px; background: var(--ladrillo); }
-  .vineta .cota-v { top: 30.59%; bottom: 3.53%; left: calc(88.8% + 42px); } .vineta .cota-v--nivel { top: 66.82%; left: calc(88.8% + 6px); }
-  .vineta__t { font-size: 15px; } .vineta__t--por { font-size: 23px; right: calc(11.2% - 37px); bottom: calc(33.18% + 5px); }
+  .vineta__linea { left: 11.2%; right: calc(11.2% - 6px); top: 73.41%; height: 1.6px; background: var(--ladrillo); }
+  .vineta__marco .vineta__linea--otra { top: 66.82%; right: calc(11.2% - 34px); }
+  .vineta .cota-v { top: 30.59%; bottom: 3.53%; left: calc(88.8% + 42px); } .vineta .cota-v--nivel { top: 73.41%; left: calc(88.8% + 6px); }
+  .vineta__t { font-size: 15px; } .vineta__t--mitad { font-size: 13px; } .vineta__t--por { font-size: 18px; right: calc(11.2% - 37px); bottom: calc(26.59% + 5px); } .vineta__t--otra { right: calc(11.2% - 34px); bottom: calc(33.18% + 4px); }
   .vineta__t--total, .vineta__t--mitad { writing-mode: vertical-rl; rotate: 180deg; }
-  .vineta__t--total { left: calc(88.8% + 48px); top: 63.53%; translate: 0 -50%; } .vineta__t--mitad { left: calc(88.8% + 12px); top: 81.65%; translate: 0 -50%; }
+  .vineta__t--total { left: calc(88.8% + 48px); top: 63.53%; translate: 0 -50%; } .vineta__t--mitad { left: calc(88.8% + 12px); top: 84.94%; translate: 0 -50%; }
 
   .salida { display: block; padding: 0 0 44px; }
   .salida__foto { position: relative; right: auto; top: auto; translate: none; display: block; width: 100%; max-width: 760px; margin-inline: auto; margin-bottom: -3vw; }

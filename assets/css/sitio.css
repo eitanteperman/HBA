@@ -122,6 +122,11 @@ legend, .rotulo li, .cierre__bajada, .folio__bajada { text-wrap: balance; }
 .escena-borde { display: none; }
 .cotas span { position: absolute; left: 0; top: 0; transform-origin: 0 0; font-size: 16px; font-weight: 500; line-height: 1; letter-spacing: .02em; color: var(--crema); white-space: nowrap; opacity: 0; }
 .cotas .es-muro { font-family: var(--titulo); font-weight: 400; font-size: 100px; letter-spacing: 0; color: var(--luz); }
+.cotas .es-lado { padding-right: 9px; white-space: pre-line; width: max-content; text-align: right; line-height: 1.2; }
+.cotas .es-muro.es-chico { color: var(--crema); }
+/* el rótulo entero va al lado de la regla cuando entra; si no, queda solo la cifra en la medianera */
+.cotas .es-lado { display: none; }
+@media (min-width: 1280px) and (min-height: 700px) { .cotas .es-chico { display: none; } .cotas .es-lado { display: block; } }
 
 /* ------------------------------------------------------------ portada */
 .portada { position: relative; z-index: 3; overflow: hidden; overflow: clip visible; min-height: 100vh; min-height: 100svh; padding: calc(var(--barra) + 10px) var(--margen) clamp(14px, 2.6vh, 30px); display: grid; grid-template-columns: minmax(290px, 27.5vw) minmax(0, 1fr) clamp(392px, 29.5vw, 476px); grid-template-rows: minmax(0, 1fr) auto; color: var(--crema); }
@@ -204,10 +209,11 @@ legend, .rotulo li, .cierre__bajada, .folio__bajada { text-wrap: balance; }
 .paso__eje { position: absolute; left: 0; top: -2px; }
 .paso h3 { font-size: clamp(2.1rem, min(3.2vw, 5.8vh), 3.4rem); }
 .paso p { margin-top: 14px; font-size: clamp(1.08rem, 1.28vw, 1.3rem); line-height: 1.48; color: #dfe3d6; }
-/* «Hasta 45% del valor de la propiedad»: la cifra, del tamaño de lo que significa */
+/* «Hasta 35% del valor de la propiedad»: la cifra, del tamaño de lo que significa */
 .paso .paso__dato { display: flex; align-items: flex-end; gap: .55em; margin-top: 16px; line-height: 1.22; color: var(--crema); }
 .paso__dato strong { font-family: var(--titulo); font-weight: 400; font-size: clamp(3.4rem, 4.8vw, 5.2rem); line-height: .74; color: var(--luz); }
 .paso__dato span { max-width: 8em; }
+.paso .paso__otra { margin-top: 10px; color: var(--crema); }
 
 /* sin 3D: una lista con la foto de cada momento */
 html:not(.va-3d) .pasos__titulo { padding: clamp(60px, 12vh, 130px) 0 clamp(10px, 3vh, 40px); }
@@ -446,7 +452,7 @@ html:not(.va-3d) .cierre[data-toma]::before { content: ""; position: absolute; z
 
 /* ============================================================ teléfono y tableta */
 @media (max-width: 1023px) {
-  :root { --barra: 60px; --margen: clamp(20px, 5.4vw, 56px); --texto-paso: max(284px, 740px - 126vw); --banda: min(max(58vh, 100vh - 306px), 100vh - var(--texto-paso)); --atajo: calc(76px + env(safe-area-inset-bottom)); }
+  :root { --barra: 60px; --margen: clamp(20px, 5.4vw, 56px); --texto-paso: max(302px, 758px - 126vw); --banda: min(max(58vh, 100vh - 306px), 100vh - var(--texto-paso)); --atajo: calc(76px + env(safe-area-inset-bottom)); }
   html { scroll-padding-bottom: calc(var(--atajo) + 8px); }
   @supports (height: 1svh) { :root { --banda: min(max(58svh, 100svh - 306px), 100svh - var(--texto-paso)); } }
   .menu, .barra__acciones { display: none; }
@@ -501,7 +507,7 @@ html:not(.va-3d) .cierre[data-toma]::before { content: ""; position: absolute; z
   .paso__eje { width: 40px; height: 40px; font-size: 21px; top: -3px; }
   .paso h3 { font-size: clamp(1.7rem, 7.4vw, 2.9rem); }
   .paso p { margin-top: 9px; font-size: clamp(1.03rem, 2.3vw, 1.3rem); line-height: 1.43; }
-  .paso .paso__dato { margin-top: 12px; } .paso__dato strong { font-size: clamp(2.9rem, 13vw, 4.6rem); }
+  .paso .paso__dato { margin-top: 9px; } .paso .paso__otra { margin-top: 5px; } .paso__dato strong { font-size: clamp(2.9rem, 13vw, 4.6rem); }
   html:not(.va-3d) .pasos__titulo { padding: 72px 0 26px; }
   html:not(.va-3d) .cierre[data-toma]::before { position: static; display: block; width: 100%; max-width: 620px; height: auto; margin: 0 auto -20px; }
   html:not(.va-3d) .paso { display: block; min-height: 0; margin-bottom: 64px; }
