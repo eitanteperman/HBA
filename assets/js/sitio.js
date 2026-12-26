@@ -326,14 +326,14 @@ function barra() {
   const lugares = (propios('.menu-movil a:not(.boton)').length ? propios('.menu-movil a:not(.boton)') : propios('.indice > ol > li > a'))
     .map((a) => ({ id: a.hash.slice(1), nombre: a.textContent.trim(), destino: document.getElementById(a.hash.slice(1)), y: 0 })).filter((l) => l.destino);
   const menus = propios('.barra nav a');
-  let aca, fondo = 0;
+  let aca, fondo = 0, vh = innerHeight;
   const medir = () => {
-    fondo = raiz.scrollHeight - innerHeight;
+    vh = innerHeight; fondo = raiz.scrollHeight - vh;
     for (const l of lugares) l.y = l.destino.getBoundingClientRect().top + scrollY;
     alBajar();
   };
   const ubicar = (y) => {
-    let l; const linea = y + innerHeight * 0.4;
+    let l; const linea = y + vh * 0.4;
     for (const x of lugares) if (x.y <= linea) l = x;
     if (l === aca) return;
     aca = l;
@@ -348,12 +348,12 @@ function barra() {
   function alBajar() {
     const y = Math.max(0, Math.min(scrollY, fondo)), d = y - antes; antes = y;      // el rebote del final no cuenta
     const f = y > 24; if (f !== fija) b.classList.toggle('es-fija', (fija = f));
-    const o = y > innerHeight * 0.7; if (o !== bajo) raiz.classList.toggle('bajo', (bajo = o));
+    const o = y > vh * 0.7; if (o !== bajo) raiz.classList.toggle('bajo', (bajo = o));
     ubicar(y);
     if (!d) return;
     if (raiz.classList.contains('en-pasos')) return void (tramo = 0);                // de un paso a otro la página no se mueve a la vista: la barra tampoco
     tramo = d * tramo > 0 ? tramo + d : d;
-    if (y < 90 || Math.abs(d) > innerHeight * 0.8) { tramo = 0; b.classList.remove('escondida'); }       // arriba de todo, o si se llegó de un salto: a la vista
+    if (y < 90 || Math.abs(d) > vh * 0.8) { tramo = 0; b.classList.remove('escondida'); }       // arriba de todo, o si se llegó de un salto: a la vista
     else if (tramo > 24) b.classList.add('escondida');
     else if (tramo < (raiz.classList.contains('viajando') ? -64 : -20)) b.classList.remove('escondida'); // los acomodos chicos no la llaman
   }

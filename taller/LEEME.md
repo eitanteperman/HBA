@@ -70,6 +70,8 @@ node viva.js http://localhost:8000/ /tmp/viva                                   
 for f in dinero dinero-ancha guia-noche guia-esquina guia-esquina-telefono; do python viva.py armar $f /tmp/viva; done
 ```
 
+Al final, `python hojas.py`: anota en cada `.json` en qué rectángulos hay hojas, para recorrer solo esos (menos de la mitad de la franja). Si cambian esos datos, subir `DATOS` en `foto-viva.js`.
+
 Si cambia la cámara, la luz o el edificio de una foto, hay que rehacer sus capas (primero la foto, después las capas) y subir `VERSION` en `foto-viva.js`. Si solo cambian los billetes, no.
 Con `?banco` el reloj queda detenido y `VIVAS.forEach((v) => v.poner(12))` muestra el segundo 12; con `?banco=vivo` corre.
 
