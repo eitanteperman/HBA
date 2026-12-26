@@ -84,6 +84,15 @@
   .cota-t[data-c]:not(.cota-t--por) { font-size: 12px; }  /* «USD 35.000» tiene que entrar en su cota */
 }
 
+/* pantallas grandes: lo que estaba en píxeles crece con la letra, y la cabecera y el cierre siguen ocupando la pantalla */
+@media (min-width: 1680px) and (min-height: 860px) {
+  .entrada { min-height: 90vh; } .entrada .boton, .salida .boton { min-height: 3.2rem; }
+  .lectura { grid-template-columns: clamp(13rem, 13.8vw, 17rem) minmax(0, 39vw) minmax(0, 1fr); column-gap: 4vw; }
+  .planilla li { grid-template-columns: minmax(0, 12.5rem) minmax(0, 1fr); padding: 1.35rem 0; }
+  .ejes li { padding: .4rem 0 2.6rem 4.4rem; } .ejes li::before { width: 2.7rem; height: 2.7rem; font-size: 1.45rem; } .ejes li:not(:last-child)::after { left: 1.31rem; top: 2.8rem; }
+  .cota-t { font-size: .95rem; } .cota-t[data-c="t-mitad"] { font-size: .85rem; }
+}
+
 /* ============================================================ teléfono y tableta */
 @media (max-width: 1023px) {
   .entrada { min-height: 100vh; min-height: 100svh; padding: 0 var(--margen); justify-content: flex-end; }
