@@ -37,6 +37,8 @@ Por eso la luz se calcula sin la gente (`SIN_GENTE=1`): su sombra la agrega el v
 El viento también es del visor: rachas que cruzan la cuadra y mueven árboles, toldos y cortinas. Los toldos (`TOLDOS`) y la madera de cada árbol se reconocen por su lugar en `assets/js/maqueta-datos.js`: si cambian de sitio acá, hay que cambiarlo ahí.
 El humo de las dos chimeneas lo dibuja el visor, sin modelo. Las ventanas que se prenden y se apagan solas salen del mismo reloj, en `animar()`.
 Mientras la maqueta esté a la vista nunca queda quieta: si el equipo no llega, o si nadie toca la página en unos minutos, baja de 30 a 20 y a 12 cuadros por segundo (`MARCHAS`). Solo se detiene con la pestaña oculta o fuera de la vista; con «reducir movimiento» se ven las fotos.
+La nitidez la decide lo que el equipo puede (`calidad()` y `afinar()`, en `historia.js`): con la cámara quieta, un píxel de dibujo por píxel de la pantalla hasta un tope de memoria; mientras se mueve, lo que la placa haga en 10 ms, que se cronometra al empezar.
+El teléfono arranca con la luz de 1024 y, si la conexión anduvo bien, pide la de 2048 cuando la maqueta ya está a la vista (`mejorar()`).
 Con `?banco=vivo` se la ve moverse aunque no haya placa de video, y con `?banco`, `HBA.vivir(41)` dibuja el segundo 41.
 
 En los dibujos en tinta pasa lo mismo: `plano.py` con `QUIETO=1` y `portal.py` dejan afuera la gente, los árboles y las persianas,

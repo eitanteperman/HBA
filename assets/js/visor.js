@@ -384,6 +384,16 @@ export function agx(c) {
 
 const lin = (h) => [1, 3, 5].map((i) => { const x = parseInt(h.slice(i, i + 2), 16) / 255; return x <= 0.04045 ? x / 12.92 : ((x + 0.055) / 1.055) ** 2.4; });
 
+/* Abrir una imagen grande frena la página: lo hace un ayudante y, si el navegador no sabe, se abre acá. Va entera: Firefox sube mal a la placa las que vienen recortadas */
+const abrirAparte = (archivo) => new Promise((ok, mal) => {
+  const como = { premultiplyAlpha: 'none', colorSpaceConversion: 'none' }, aca = () => createImageBitmap(archivo, como).then(ok, mal);
+  try {
+    const u = URL.createObjectURL(new Blob([`onmessage = (e) => createImageBitmap(e.data, ${JSON.stringify(como)}).then((i) => postMessage(i, [i]), () => postMessage(0));`], { type: 'text/javascript' }));
+    const w = new Worker(u), fin = (e) => { w.terminate(); URL.revokeObjectURL(u); e.data ? ok(e.data) : aca(); };
+    w.onmessage = w.onerror = fin; w.postMessage(archivo);
+  } catch { aca(); }
+});
+
 export async function crearVisor(canvas, { archivos, movil = false, conservar = false, sinPlaca = false }) {
   const gl = canvas.getContext('webgl2', { alpha: false, antialias: false, depth: false, stencil: false, powerPreference: 'default', preserveDrawingBuffer: conservar, failIfMajorPerformanceCaveat: !sinPlaca });   // dibujar con el procesador trabaría la página: mejor las fotos
   if (!gl) throw new Error('sin WebGL2');
@@ -445,6 +455,22 @@ export async function crearVisor(canvas, { archivos, movil = false, conservar = 
     if (aniso) gl.texParameterf(gl.TEXTURE_2D, aniso.TEXTURE_MAX_ANISOTROPY_EXT, movil ? 2 : 4);
     im.close();
     await respiro();
+  }
+
+  /* la misma luz con más detalle: se arma aparte, de a poco y cuando hay lugar (turno). Devuelve cómo ponerla, los tres mapas en el mismo cuadro */
+  async function relevo(archivos, turno) {
+    const t = {}, lado = 2048;
+    for (const k of 'SAW') {
+      const im = await abrirAparte(await archivos[k]); await turno();
+      t[k] = gl.createTexture();
+      gl.activeTexture(gl.TEXTURE0); gl.bindTexture(gl.TEXTURE_2D, t[k]); gl.pixelStorei(gl.UNPACK_ALIGNMENT, 1);
+      gl.texStorage2D(gl.TEXTURE_2D, 2, gl.R8, lado, lado);
+      gl.texSubImage2D(gl.TEXTURE_2D, 0, 0, 0, lado, lado, gl.RED, gl.UNSIGNED_BYTE, im); im.close();
+      gl.generateMipmap(gl.TEXTURE_2D);
+      for (const [c, x] of [[gl.TEXTURE_MIN_FILTER, gl.LINEAR_MIPMAP_LINEAR], [gl.TEXTURE_MAG_FILTER, gl.LINEAR], [gl.TEXTURE_WRAP_S, gl.CLAMP_TO_EDGE], [gl.TEXTURE_WRAP_T, gl.CLAMP_TO_EDGE]]) gl.texParameteri(gl.TEXTURE_2D, c, x);
+      if (aniso) gl.texParameterf(gl.TEXTURE_2D, aniso.TEXTURE_MAX_ANISOTROPY_EXT, 4);
+    }
+    return () => { for (const k in t) { gl.deleteTexture(tex[k]); tex[k] = t[k]; } };
   }
 
   const buf = (obj, d) => { const b = gl.createBuffer(); gl.bindBuffer(obj, b); gl.bufferData(obj, d, gl.STATIC_DRAW); return b; };
@@ -619,5 +645,5 @@ export async function crearVisor(canvas, { archivos, movil = false, conservar = 
     gl.drawArrays(gl.TRIANGLES, 0, 3);
   }
 
-  return { gl, info: D.info, on, vida, dibujar, proyectar, lineas, camara, lin };
+  return { gl, info: D.info, on, vida, dibujar, proyectar, lineas, relevo, camara, lin };
 }

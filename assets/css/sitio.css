@@ -470,6 +470,8 @@ html:not(.va-3d) .cierre[data-toma]::before { content: ""; position: absolute; z
   .menu-movil .boton { min-height: 52px; font-size: 1.05rem; }
 
   .escena__foto { left: -10%; right: -10%; top: 0; bottom: auto; height: calc(var(--banda) + 4vh); }
+  /* la misma foto de la portada del teléfono: ya está bajada */
+  .va-3d:not(.con-3d).bajo .escena__foto { background-image: image-set(url("/assets/img/maqueta-portada-telefono-1000.avif") 2x type("image/avif"), url("/assets/img/maqueta-portada-telefono.avif") 3x type("image/avif"), url("/assets/img/maqueta-portada.webp?v=3") 2x type("image/webp")); }
   .cotas span:not(.es-muro) { font-size: 13px; }
 
   .portada { display: block; padding: 0; min-height: 0; }

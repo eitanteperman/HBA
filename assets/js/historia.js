@@ -29,18 +29,19 @@ const FIRMA = { ...TARDE, cS: [0.72, 0.33, 0.15], cA: [0.082, 0.122, 0.165], niv
 const NOCHE = { ...TARDE, cS: [0, 0, 0], cA: [0.043, 0.07, 0.104], cW: [4.7, 1.62, 0.38], fondo: [0.0088, 0.0135, 0.0118], brillo: 0.75, nivel: 40 };
 
 /* ------------------------------------------------ tomas: cámara + luz + qué líneas se dibujan
-   lineas: lote, frentes, alturas, nivel, catastro · velo: sombra detrás del texto · par: cuánto acompaña al mouse */
+   lineas: lote, frentes, alturas, nivel, catastro · velo: sombra detrás del texto · par: cuánto acompaña al mouse
+   chica: la caja que se encuadra en el teléfono · sangra: en el teléfono, cuánto se salen a los lados y abajo las puntas de la mesa, para que el edificio se vea más grande */
 const TOMAS = {
   portada: { az: 222, el: 14, d: 105, caja: TODO, luz: TARDE, foco: 0.016, par: 1 },
-  'inicio-pasos': { az: 229, el: 17, d: 100, caja: TODO, luz: TARDE, foco: 0.016, par: 1 },
-  esquina: { az: 233, el: 15, d: 90, caja: TODO, luz: TARDE, foco: 0.02, par: 1 },
-  lote: { az: 226, el: 38, d: 110, caja: [...TODO, [L, L, 22], [0, L, 22], [L, 0, 22]], luz: CLARA, lineas: [1, 0, 0, 0, 1], foco: 0, velo: 0.8, par: 0.6 },
-  medidas: { az: 219, el: 12, d: 110, caja: [...TODO, [...REGLA, 30]], luz: CLARA, lineas: [0, 1, 1, 0, 0], foco: 0, par: 0.5 },
-  nivel: { az: 226, el: 8, d: 120, caja: [...TODO, [REGLA[0], REGLA[1] + 2, 24]], chica: [[REGLA[0], REGLA[1] + 2.6, 0], [-3, -3, -1.5], [L, 0, 0], [4.36, 4.36, ALTO]], luz: CORTE, lineas: [0, 0, 0, 1, 0], foco: 0, par: 0.5 },
+  'inicio-pasos': { az: 229, el: 17, d: 100, caja: TODO, sangra: [0.07, 0.09], luz: TARDE, foco: 0.016, par: 1 },
+  esquina: { az: 233, el: 15, d: 90, caja: TODO, sangra: [0.09, 0.12], luz: TARDE, foco: 0.02, par: 1 },
+  lote: { az: 226, el: 38, d: 110, caja: [...TODO, [L, L, 22], [0, L, 22], [L, 0, 22]], sangra: [0.05, 0.1], luz: CLARA, lineas: [1, 0, 0, 0, 1], foco: 0, velo: 0.8, par: 0.6 },
+  medidas: { az: 219, el: 12, d: 110, caja: [...TODO, [...REGLA, 30]], chica: [[REGLA[0], REGLA[1] + 2.6, 0], [...REGLA, 30], [-7.75, -7.75, -1.55], [20.6, -7.75, -1.55], [4.36, 4.36, ALTO]], sangra: [0, 0.08], luz: CLARA, lineas: [0, 1, 1, 0, 0], foco: 0, par: 0.5 },
+  nivel: { az: 226, el: 8, d: 120, caja: [...TODO, [REGLA[0], REGLA[1] + 2, 24]], chica: [[REGLA[0], REGLA[1] + 2.6, 0], [-3, -3, -1.5], [L, 0, 0], [4.36, 4.36, ALTO]], sangra: [0, 0.08], luz: CORTE, lineas: [0, 0, 0, 1, 0], foco: 0, par: 0.5 },
   puerta: { az: 218, el: 4, d: 62, caja: PUERTA, luz: FIRMA, foco: 0.05, velo: 1, par: 0.5 },
-  noche: { az: 217, el: 11, d: 96, caja: TODO, luz: NOCHE, foco: 0.014, par: 0.8 },
+  noche: { az: 217, el: 11, d: 96, caja: TODO, sangra: [0.09, 0.12], luz: NOCHE, foco: 0.014, par: 0.8 },
   frente: { az: 225, el: 0, d: 420, luz: NOCHE, foco: 0, par: 0 },
-  cierre: { az: 213, el: 9, d: 92, caja: TODO, luz: NOCHE, foco: 0.016, par: 1 },
+  cierre: { az: 213, el: 9, d: 92, caja: TODO, sangra: [0.07, 0], luz: NOCHE, foco: 0.016, par: 1 },
 };
 const SIN = [0, 0, 0, 0, 0];
 
@@ -121,8 +122,10 @@ function encuadrar(t, zona) {
     const X = (dh * (dx * r[0] + dy * r[1])) / w, Y = -((dh * (p[2] - ojo[2])) / w + (ojo[2] - BLANCO[2]));
     x0 = Math.min(x0, X); x1 = Math.max(x1, X); y0 = Math.min(y0, Y); y1 = Math.max(y1, Y);
   }
-  const px = Math.min(zona.w / (x1 - x0), zona.h / (y1 - y0));
-  return camara(t, px, zona.x + zona.w / 2 - (px * (x0 + x1)) / 2, zona.y + zona.h / 2 - (px * (y0 + y1)) / 2);
+  // en el teléfono las puntas de la mesa pueden salirse: a los lados, de la pantalla; la de adelante, por debajo, donde la maqueta se funde con el fondo. La cúpula, nunca
+  const [lados, abajo] = (angosto.matches && t.sangra) || [0, 0], poco = t.chica ? 1 : 1 + 3 * tope((210 - zona.h) / 110);      // poco: en una pantalla baja se recorta más de la calle
+  const px = Math.min((zona.w * (1 + 2 * lados)) / (x1 - x0), (zona.h * (1 + abajo * poco)) / (y1 - y0));
+  return camara(t, px, zona.x + zona.w / 2 - (px * (x0 + x1)) / 2, zona.y + Math.max(zona.h, px * (y1 - y0)) / 2 - (px * (y0 + y1)) / 2);
 }
 const camara = (t, px, cx, cy) => ({ az: t.az, el: t.el, d: t.d, x: BLANCO[0], y: BLANCO[1], z: BLANCO[2], px, cx, cy });
 
@@ -327,18 +330,21 @@ const CAMPOS = ['sol', 'cie', 'cS', 'cA', 'cW', 'fondo', 'exp', 'brillo', 'vin',
 
 async function empezar() {
   const canvas = escena.querySelector('canvas'), rotulos = escena.querySelector('.cotas');
-  const red = navigator.connection || {}, modesto = (navigator.deviceMemory || 8) <= 3 || red.effectiveType === '3g';
-  const base = escena.dataset.base || '/assets/maqueta/', lado = modesto || tactil ? 1024 : 2048, opciones = { movil: tactil || angosto.matches, sinPlaca: banco };
+  /* lo que decide es lo que el equipo puede, no si se toca o se cliquea: la memoria que declara, lo que tarda la placa en un cuadro (costo) y la conexión */
+  const red = navigator.connection || {}, memoria = navigator.deviceMemory || 8, modesto = memoria <= 3, lenta = red.effectiveType === '3g';
+  const base = escena.dataset.base || '/assets/maqueta/', opciones = { movil: tactil || angosto.matches, sinPlaca: banco };
+  let lado = modesto || lenta || tactil ? 1024 : 2048;       // el teléfono arranca con la luz liviana y pide la otra cuando ya se ve (mejorar)
   const bajar = (u) => fetch(base + u + VERSION).then((r) => { if (!r.ok) throw new Error(u); return r; });
   // todo se pide junto, y recién cuando se sabe que hay placa de video
-  const archivos = () => { const a = { bin: bajar('maqueta.bin').then((r) => r.arrayBuffer()) }; for (const c of 'SAW') a[c] = bajar(`luz-${c}-${lado}.webp`).then((r) => r.blob()); for (const k in a) a[k].catch(() => {}); return a; };
-  let crearVisor, est = null, meta = null, noche = 0, ult = 0, pedido = 0, escala = 1, cuadros = 0, suma = 0, antes = 0, asentada = false, reposo = 0, calma = false;
+  const luz = (l) => { const a = {}; for (const c of 'SAW') (a[c] = bajar(`luz-${c}-${l}.webp`).then((r) => r.blob())).catch(() => {}); return a; };
+  const archivos = () => { const bin = bajar('maqueta.bin').then((r) => r.arrayBuffer()); bin.catch(() => {}); return { bin, ...luz(lado) }; };
+  let crearVisor, est = null, meta = null, noche = 0, ult = 0, pedido = 0, escala = 1, cuadros = 0, suma = 0, antes = 0, asentada = false, reposo = 0, calma = false, pasadas = 0;
 
   /* El teléfono puede quitarle la placa de video a la página cuando pasa a otra aplicación, por ejemplo al abrir WhatsApp.
      Mientras no vuelve queda la foto fija; cuando vuelve, la maqueta se arma de nuevo donde estaba. */
-  let perdido = false, vueltas = 0;
+  let perdido = false, vueltas = 0, visto = 0, apretado = 1, relevo = null;   // relevo: la luz fina, lista para ponerla · apretado: si la placa se quedó sin lugar con la página a la vista, se vuelve con menos
   const soltar = () => { v = null; if (pedido) cancelAnimationFrame(pedido); pedido = 0; clearTimeout(reposo); raiz.classList.remove('con-3d'); };
-  canvas.addEventListener('webglcontextlost', (e) => { if (vueltas < 2) e.preventDefault(); perdido = true; soltar(); });
+  canvas.addEventListener('webglcontextlost', (e) => { if (vueltas < 2) e.preventDefault(); if (!document.hidden && performance.now() - visto > 4000) { apretado = 0.55; lado = 1024; } perdido = true; relevo = null; soltar(); });
   canvas.addEventListener('webglcontextrestored', async () => {
     if (!raiz.classList.contains('va-3d')) return;
     vueltas++; perdido = false;
@@ -415,16 +421,30 @@ async function empezar() {
   }
 
   const puntero = { x: 0, y: 0, ax: 0, ay: 0 };
-  // píxeles reales por píxel de la página: al moverse, al quedarse quieta y en el lienzo, con un tope de memoria
+  /* Píxeles reales por píxel de la página. lienzo: el de la página · fin: con la cámara quieta, uno a uno con el lienzo (si la pantalla es común, con algo de más) · piso: lo menos que se usa al desplazar · digna: lo menos con la cámara quieta.
+     El tope es de memoria de video, que en el teléfono es lo que cierra la pestaña: unos 37 bytes por píxel de dibujo (color y profundidad con 4 muestras, más el resultado) y 12 por píxel del lienzo */
   const calidad = () => {
-    const d = Math.min(devicePixelRatio || 1, 2), cabe = (e, millones) => Math.min(e, Math.sqrt((millones * 1e6) / (W * H)));
-    const m = tactil ? 2.2 : 4.6;
-    return { lienzo: cabe(d, tactil ? 4.2 : 8.4), mov: cabe(opciones.movil ? Math.min(d, 1.75) : tope(d, 1.25, 1.6), m), fin: cabe(Math.max(1.6, d * 1.12), m) };
+    const d = Math.min(devicePixelRatio || 1, 3), millones = apretado * (modesto ? 1.6 : !tactil ? 5.3 : memoria < 8 ? 2.6 : 3.2), cabe = (e) => Math.min(e, Math.sqrt((millones * 1e6) / (W * H)));
+    const fino = d > 1.9, lienzo = cabe(d), fin = fino ? lienzo : cabe(Math.max(1.6, d * 1.12));
+    return { lienzo, fin, piso: Math.min(fin, fino ? 1.5 : 1), digna: Math.min(fin, d > 2.2 ? 2 : fino ? 1.6 : 1.25) };
   };
-  let Q = calidad(); escala = Q.mov;
+  /* mientras la cámara se mueve se dibuja con lo que la placa llegue a hacer en 10 ms. Si alcanza para todo el detalle no cambia nunca, y se ahorra otro juego de superficies */
+  let Q = calidad(), costo = 16, muestra = 1e3, frenada = false;
+  const afinar = () => { const k = Math.sqrt(10 / costo); escala = k > 0.84 ? Q.fin : tope(Q.fin * k, Math.max(Q.piso, Math.min(Q.fin, 1.25)), Q.fin); };
+  /* cuánto tarda la placa con lo último que se le pidió: la señal que va detrás del dibujo avisa cuando terminó */
+  const cronometrar = () => new Promise((listo) => {
+    const gl = v && v.gl; if (!gl) return listo(0);
+    const s = gl.fenceSync(gl.SYNC_GPU_COMMANDS_COMPLETE, 0), t0 = performance.now();
+    const ver = () => {
+      const t = performance.now() - t0, r = gl.isContextLost() || !s ? gl.WAIT_FAILED : gl.clientWaitSync(s, gl.SYNC_FLUSH_COMMANDS_BIT, 0);
+      if (r === gl.TIMEOUT_EXPIRED && t < 500) return void setTimeout(ver, 1);
+      if (s) gl.deleteSync(s); listo(r === gl.WAIT_FAILED ? 0 : t);
+    };
+    setTimeout(ver, 1);
+  });
 
   function tamano() {
-    Q = calidad();
+    Q = calidad(); if (frenada) escala = tope(escala, Q.piso, Q.fin); else afinar();
     const w = Math.round(W * Q.lienzo), h = Math.round(H * Q.lienzo);
     if (canvas.width !== w || canvas.height !== h) { canvas.width = w; canvas.height = h; }
   }
@@ -438,7 +458,10 @@ async function empezar() {
     EST.focoV[1] = est.foco; EST.trazo.set(est.lineas);
     const lineas = Math.max(...est.lineas) > 0.004 ? 1 : 0;
     try { v.dibujar({ ...est, ...EST, cam: EST.camV, foco: EST.focoV, lineas, recorte: 1 - est.corte / H }, W, H, esc, quieta); }
-    catch { soltar(); return false; }
+    catch {
+      if (apretado < 1) { soltar(); return false; }
+      apretado = 0.55; tamano(); return dibujar(Math.min(esc, Q.fin), quieta);       // no entró en la memoria de video: con la mitad de los píxeles, antes que quedarse con la foto
+    }
     for (const l of letreros) {
       const o = tope((est.lineas[l.g] - l.t) / 0.2);
       if (o || l.o) { l.s.style.opacity = o.toFixed(3); l.s.style.transform = apoyar(l); }
@@ -459,9 +482,14 @@ async function empezar() {
   const MARCHAS = [31, 31, 50, 83];                     // milisegundos por cuadro: con todo el detalle, con menos, a 20 y a 12 por segundo
   const azar = (a, b) => { const x = Math.sin(a * 127.1 + b * 311.7) * 43758.5453; return x - Math.floor(x); };
   let reloj = 0, viva = !banco || new URLSearchParams(location.search).get('banco') === 'vivo', medidos = 0, tardo = 0, tocada = 0, bien = 0, paciencia = 12, pulso = 0;
-  const primera = modesto || tactil ? 1 : 0; let marcha = primera;
-  const vive = () => viva && !document.hidden, ritmo = (ahora) => Math.max(MARCHAS[marcha], ahora - tocada > 360000 ? 83 : ahora - tocada > 120000 ? 50 : 0);
-  const nitidez = () => (marcha > 1 ? Math.max(1, escala * 0.8) : escala);
+  let marcha = 0, otros = false, revela = false, paro = 0, sobra = true;    // con la cámara quieta, otros: cambian las ventanas, las líneas o la luz · revela: es la luz, y hay que dibujar todo de nuevo · paro: desde cuándo está quieta
+  const vive = () => viva && !document.hidden, ritmo = (ahora) => {
+    // a la gente que camina le alcanzan 30 cuadros (no llega a un píxel de la página por cuadro). A las luces que cambian, y de cerca, frente a la puerta, les van mejor 60, si la placa va sobrada
+    if (!marcha && sobra && (otros ? costo < 12 : costo < 9 && est.cam.px > 30 && ahora - tocada < 30000)) return 13;
+    return Math.max(MARCHAS[marcha], ahora - tocada > 360000 ? 83 : ahora - tocada > 120000 ? 50 : 0);
+  };
+  // con la cámara quieta, todo el detalle; si el equipo no llega se resignan cuadros por segundo, nunca la nitidez por debajo de «digna»
+  const nitidez = (quieto, ahora) => (!quieto || (ahora - paro < 130 && escala < Q.fin) ? escala : !marcha && (!revela || costo < 26) ? Q.fin : Math.max(escala, Q.digna));
   // las rachas cruzan la cuadra de izquierda a derecha, a unos 6 metros por segundo: cuánto sopla en cada lugar, de 0 a 1
   const racha = (x, y) => { const t = reloj - (x - y) * 0.11; return (0.5 + 0.5 * Math.sin(t * 0.83 + 1.3 * Math.sin(t * 0.29))) ** 1.4; };
   // cada persiana decide cada tanto a qué altura quedarse, y va despacio
@@ -509,25 +537,25 @@ async function empezar() {
 
   function cuadro(ahora) {
     pedido = 0;
-    const cada = ritmo(ahora);
+    const cada = calma ? ritmo(ahora) : 0, ms = ult ? ahora - ult : 0;
     if (cada !== pulso) { pulso = cada; medidos = tardo = 0; }
-    if (calma && ult && ahora - ult < cada - 6) { pedido = requestAnimationFrame(cuadro); return; }
-    if (calma && ult && ahora - ult < 1000) {
+    // quieta, a su ritmo; en movimiento, en cada cuadro de la pantalla, salvo que sea de 120 por segundo y la placa no vaya sobrada
+    if (ms && ms < (calma ? cada - 4 : costo > 6 ? 11 : 0)) { pedido = requestAnimationFrame(cuadro); return; }
+    if (calma && cada && ms && ms < 1000) {
       // si no llega, baja la marcha; si después anda holgada un buen rato, prueba con la anterior, cada vez con más paciencia
-      tardo += ahora - ult;
-      if (++medidos >= 40) {
-        if (tardo / medidos > cada * 1.48) { if (marcha < 3) { marcha++; paciencia *= 2; } bien = 0; }
-        else if (marcha > primera && ++bien >= paciencia) { marcha--; bien = 0; }
+      tardo += ms;
+      if (++medidos >= 40 || (medidos >= 12 && tardo / medidos > Math.max(31, cada) * 2)) {
+        if (tardo / medidos > cada * 1.48) { if (cada < 31) sobra = false; else if (marcha < 3) { marcha++; paciencia *= 2; } bien = 0; }
+        else if (marcha && ++bien >= paciencia) { marcha--; bien = 0; }
         medidos = tardo = 0;
       }
     }
-    const dt = ult ? Math.min(0.06, (ahora - ult) / 1000) : 0.016;
-    const ms = ult ? ahora - ult : 0;
+    const dt = ult ? Math.min(0.06, ms / 1000) : 0.016;
     if (!calma && ms && ms < 1000 && !asentada && ++cuadros && (suma += ms) && cuadros >= 20) {
       // si va lenta dibuja con menos detalle; si así tampoco mejora, el freno es otro (ahorro de batería) y vuelve a la nitidez de antes
       const m = suma / cuadros;
-      if (antes && m > antes * 0.9) { escala = Math.min(Q.mov, escala / 0.8); asentada = true; }
-      else if (m > 24 && escala > 1) { antes = m; escala = Math.max(1, escala * 0.8); }
+      if (antes && m > antes * 0.9) { escala = Math.min(Q.fin, escala / 0.8); asentada = true; }
+      else if (m > 24 && escala > Q.piso) { antes = m; escala = Math.max(Q.piso, escala * 0.8); frenada = true; }
       else antes = 0;
       cuadros = suma = 0;
     }
@@ -535,41 +563,65 @@ async function empezar() {
     if (vive()) reloj += Math.min(0.12, ms / 1000 || 0.016);
     const k = 1 - Math.exp(-dt * 7.5), kl = 1 - Math.exp(-dt * 5), ks = 1 - Math.exp(-dt * 3);
     for (const c in meta.cam) est.cam[c] = ir(est.cam[c], meta.cam[c], k);
-    est.foco = ir(est.foco, meta.foco, k); est.par = ir(est.par, meta.par, k); est.lineas = ir(est.lineas, meta.lineas, 1 - Math.exp(-dt * 2.2));
-    est.corte = meta.corte;
-    for (const c of CAMPOS) if (c !== 'nivel') est[c] = ir(est[c], meta[c], kl);
-    { const d = meta.nivel - est.nivel, a = Math.abs(d); if (a) { const p = Math.max(a * (1 - Math.exp(-dt * 1.6)), dt * 1.1); est.nivel = p >= a ? meta.nivel : est.nivel + Math.sign(d) * p; mov = Math.max(mov, a); } }
-    if (meta.toma === 'noche' && noche < 1) { noche = Math.min(1, noche + dt / CUOTAS); ventanas('noche', noche); mov = 1; }
+    est.foco = ir(est.foco, meta.foco, k); est.par = ir(est.par, meta.par, k); est.corte = meta.corte;
     puntero.ax = ir(puntero.ax, puntero.x, ks); puntero.ay = ir(puntero.ay, puntero.y, ks);
+    const pan = mov, quieto = pan < 0.008;                // lo que falta no llega a un píxel: se apoya, así lo quieto queda quieto de verdad
+    if (quieto) { Object.assign(est.cam, meta.cam); est.foco = meta.foco; est.par = meta.par; puntero.ax = puntero.x; puntero.ay = puntero.y; paro ||= ahora; } else paro = 0;
+    if (relevo && pan > 0.5) relevar();
+    mov = 0;
+    for (const c of CAMPOS) if (c !== 'nivel') est[c] = ir(est[c], meta[c], kl);
+    if (mov && mov < 0.004) { for (const c of CAMPOS) if (c !== 'nivel') est[c] = ir(est[c], meta[c], 1); mov = 0; }
+    // si abajo y arriba del corte hay la misma luz, dónde está el corte no se ve: no hace falta esperar a que llegue
+    if (![est, meta].some((e) => e.linea + Math.abs(e.sol[0] - e.sol[1]) + Math.abs(e.cie[0] - e.cie[1]) > 0.002)) est.nivel = meta.nivel;
+    { const d = meta.nivel - est.nivel, a = Math.abs(d); if (a) { const p = Math.max(a * (1 - Math.exp(-dt * 1.6)), dt * 1.1); est.nivel = p >= a ? meta.nivel : est.nivel + Math.sign(d) * p; mov = Math.max(mov, a); } }
+    revela = mov > 0.004;
+    est.lineas = ir(est.lineas, meta.lineas, 1 - Math.exp(-dt * 2.2));
+    if (meta.toma === 'noche' && noche < 1) { noche = Math.min(1, noche + dt / CUOTAS); ventanas('noche', noche); mov = 1; }
     for (let i = 0; i < 64; i++) { const d = destino[i] - prendidas[i]; if (d) { mov = Math.max(mov, Math.abs(d)); prendidas[i] = Math.abs(d) < 0.004 ? destino[i] : prendidas[i] + d * (1 - Math.exp(-dt * 6)); } }
-    if (!dibujar(calma && !marcha ? Q.fin : nitidez(), calma && !marcha)) return;
-    if (mov > 0.004) { calma = false; pedido = requestAnimationFrame(cuadro); }
-    else if (vive()) { calma = true; pedido = requestAnimationFrame(cuadro); }
+    otros = mov > 0.004;
+    const e = nitidez(quieto, ahora);
+    if (!dibujar(e, quieto && !marcha)) return;
+    // en movimiento la placa trabaja a pleno: cada tanto se la cronometra y, si daba para más, la próxima vez va con más detalle
+    if (!quieto && escala < Q.fin && !frenada && ++pasadas % 12 === 0) cronometrar().then((t) => { if (t) muestra = Math.min(muestra, t * (Q.fin / e) ** 2); });
+    if (quieto && !calma && muestra * 1.25 < costo && !frenada) { costo = muestra; muestra = 1e3; afinar(); }
+    calma = quieto;
+    if (!quieto || otros || vive()) pedido = requestAnimationFrame(cuadro);
     else { ult = 0; calma = false; clearTimeout(reposo); reposo = setTimeout(() => { if (!pedido && !document.hidden) dibujar(Q.fin); }, 60); }
   }
   const saltar = () => { est = copia(meta); prendidas.set(destino); };
+  /* Con la maqueta ya a la vista, si la conexión anduvo bien (lo primero, en menos de 3,5 segundos) y la placa no va ahogada, se pide la misma luz con el doble de detalle, 660 KB más.
+     Se prepara cuando nadie toca la página y se cambia mientras la cámara se mueve o cuando la maqueta no se ve: así no se nota */
+  const relevar = () => { relevo(); relevo = null; lado = 2048; };
+  const hueco = () => new Promise((r) => { const ver = () => (dedo || viaje || document.hidden || (pedido && !calma) ? setTimeout(ver, 150) : window.requestIdleCallback ? requestIdleCallback(r, { timeout: 400 }) : setTimeout(r, 30)); ver(); });
+  async function mejorar(igual) {
+    const f = performance.getEntriesByType('resource').filter((e) => e.name.includes(base)), tardo = Math.max(...f.map((e) => e.responseEnd)) - Math.min(...f.map((e) => e.startTime));
+    if (lado > 1024 || modesto || lenta || red.saveData || apretado < 1 || tardo > 3500 || !v || (costo > 40 && !igual)) return;
+    const este = v, listo = await este.relevo(luz(2048), hueco);
+    if (v === este) { relevo = listo; if (!viva) relevar(); }
+  }
   function pedir(y = scrollY) {
     if (!v) return;
     meta = objetivo(y); tocada = performance.now();
-    if (!est || oculta(y)) { saltar(); if (pedido) cancelAnimationFrame(pedido); pedido = ult = 0; calma = false; return; }
+    if (!est || oculta(y)) { if (relevo) relevar(); saltar(); if (pedido) cancelAnimationFrame(pedido); pedido = ult = 0; calma = false; return; }
     if (!pedido && !document.hidden) { ult = 0; clearTimeout(reposo); pedido = requestAnimationFrame(cuadro); }
   }
 
   medir(); acomodar(scrollY); tamano(); meta = objetivo(scrollY); saltar();
   // el primer cuadro se dibuja dos veces: algunos teléfonos descartan el que nace junto con el lienzo
-  await new Promise((r) => requestAnimationFrame(() => { dibujar(escala, false); requestAnimationFrame(() => { dibujar(Q.fin); r(); }); }));
+  const otro = (corre) => new Promise((r) => requestAnimationFrame(() => { est.cam.cx = meta.cam.cx + corre; dibujar(Q.fin); r(cronometrar()); }));   // corrido una nada, para que los dos se dibujen enteros
+  await otro(0.05); costo = (await otro(0)) || costo; afinar();
   if (!v || perdido) throw new Error('sin placa de video');
   raiz.classList.add('con-3d');
-  tocada = performance.now(); if (viva) pedir();
+  tocada = performance.now(); if (viva) { pedir(); setTimeout(() => hueco().then(mejorar).catch(() => {}), 3000); }
   alCambiar = (nuevo, y) => { if (nuevo) tamano(); pedir(y); };
 
-  document.addEventListener('visibilitychange', () => { if (!document.hidden) pedir(); });
+  document.addEventListener('visibilitychange', () => { visto = performance.now(); if (!document.hidden) pedir(); });
   document.addEventListener('hba:respuestas', (e) => { respuestas = e.detail; pedir(); });
   if (matchMedia('(hover: hover) and (pointer: fine)').matches) addEventListener('pointermove', (e) => { puntero.x = (e.clientX / innerWidth) * 2 - 1; puntero.y = (e.clientY / innerHeight) * 2 - 1; pedir(); }, { passive: true });
   alLlegar.forEach((_, i) => setTimeout(() => { llegadas = i + 1; pedir(); }, 1400 + i * 1500));
 
   if (banco) window.HBA = {
-    get v() { return v; }, vivir(t) { reloj = t; if (est) dibujar(Q.fin); }, get reloj() { return reloj; }, get viva() { return viva; }, get escala() { return escala; }, get marcha() { return marcha; }, TOMAS, encuadrar, get est() { return est; }, get puntos() { return puntos; }, get paradas() { return paradas; }, get secciones() { return secciones; }, irAlPaso, set suelto(x) { suelto = x; },
+    get v() { return v; }, vivir(t) { reloj = t; if (est) dibujar(Q.fin); }, get reloj() { return reloj; }, get viva() { return viva; }, get escala() { return escala; }, get marcha() { return marcha; }, get costo() { return costo; }, get Q() { return Q; }, get lado() { return lado; }, get calma() { return calma; }, mejorar, TOMAS, encuadrar, get est() { return est; }, get puntos() { return puntos; }, get paradas() { return paradas; }, get secciones() { return secciones; }, irAlPaso, set suelto(x) { suelto = x; },
     ir(y) { scrollTo({ top: y, behavior: 'instant' }); meta = objetivo(y); if (meta.toma === 'noche') ventanas('noche', (noche = 1)); saltar(); acomodar(y); dibujar(Q.fin); },
     foto(id, w, h, cam, esc = 2, avance = 1) { W = w; H = h; canvas.width = w; canvas.height = h; const T = TOMAS[id]; ventanas(id, avance); prendidas.set(destino); est = { ...copia(T.luz), cam: cam.w ? encuadrar({ ...T, ...cam }, cam) : camara({ ...T, ...cam }, cam.px, cam.cx, cam.cy), foco: T.foco, par: 0, corte: 0, lineas: T.lineas || SIN }; dibujar(esc); return canvas.toDataURL('image/png'); },
   };
