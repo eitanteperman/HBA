@@ -460,7 +460,7 @@ def main():
     que = sys.argv[6] if len(sys.argv) > 6 else 'LV'
     os.makedirs(out, exist_ok=True)
     zonas = [[float(x) for x in z.split(',')] for z in sys.argv[7].split(';')] if 'R' in que else []
-    g = E.construir()
+    g = E.construir(gente=not os.environ.get('SIN_GENTE'))
     agregar_mesa(g)
     t = time.time()
     L = recortar(g, aplanar_L(g, N))

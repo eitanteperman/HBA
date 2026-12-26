@@ -22,7 +22,7 @@ def pasadas(carpeta, ppm):
     import bpy
     import edificio as E
     import escena as S
-    g = E.construir()
+    g = E.construir(linderos=False)                      # solo el edificio: las casas de al lado, vacías, no se entienden en un dibujo
     s = S.limpiar()
     ms = S.materiales()
     ms['vidrio'] = S.material('vidrio', (1, 1, 1))

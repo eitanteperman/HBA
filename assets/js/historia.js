@@ -9,7 +9,7 @@ const escena = uno('.escena');
 const angosto = matchMedia('(max-width: 1023px) and (min-height: 501px)');  // la maqueta arriba, en una banda
 const acostado = matchMedia('(max-width: 1023px) and (max-height: 500px)');
 const tactil = matchMedia('(pointer: coarse)').matches;
-const VERSION = '?v=2';                                                    // subirla al volver a exportar la maqueta: el navegador guarda estos archivos un año
+const VERSION = '?v=3';                                                    // subirla al volver a exportar la maqueta: el navegador guarda estos archivos un año
 const banco = new URLSearchParams(location.search).has('banco');            // para las fotos del taller: dibuja aunque no haya placa de video
 
 /* ------------------------------------------------ medidas del edificio (las mismas de taller/edificio.py) */
@@ -131,7 +131,7 @@ const borde = uno('.escena-borde'), velo = uno('.escena__velo');
 const datos = uno('.portada__datos'), riel = uno('.pasos__riel'), fijo = uno('.pasos__fijo'), titulo = uno('.pasos__titulo'), pasos = [...document.querySelectorAll('.paso')], ULTIMO = pasos.length - 1;
 const sonda = document.createElement('div');
 let W = 0, H = 0, puntos = [], tapado = [], v = null, alCambiar = () => {};
-let paradas = [], T = 1, hoja = 0, lamina = 0, notas = 0, final = 0;   // dónde descansa cada paso, cuánto hay entre uno y otro, y dónde empiezan la hoja, la lámina, las ventajas y el cierre
+let paradas = [], secciones = [], T = 1, hoja = 0, lamina = 0, notas = 0, final = 0;   // dónde descansa cada paso, cuánto hay entre uno y otro, y dónde empiezan la hoja, la lámina, las ventajas y el cierre
 
 function medir() {
   const chico = angosto.matches, y = scrollY;
@@ -146,6 +146,9 @@ function medir() {
   T = (r0.h - fijo.offsetHeight) / (ULTIMO + 1); paradas = pasos.map((_, i) => r0.y + i * T);
   const inicio = caja(uno('.pasos')).y - barra + 6;
   topes = angosto.matches || acostado.matches ? [inicio, ...paradas, notas] : [...paradas, notas];
+  // las secciones de después: dónde queda cada una justo en la pantalla, igual que si se llegara por su enlace
+  const aire = parseFloat(getComputedStyle(raiz).scrollPaddingTop) || 0, fondo = raiz.scrollHeight - innerHeight;
+  secciones = [notas, ...[...document.querySelectorAll('.papeles > section')].map((e) => Math.min(fondo, caja(e).y - aire - (parseFloat(getComputedStyle(e).scrollMarginTop) || 0))), Math.min(fondo, final)];
   poner('portada', 0, chico ? hoja : 0, camara(TOMAS.portada, FOTO.px * k, f.x + FOTO.cx * k, f.y + FOTO.cy * k));
   const corte = chico ? H - banda : 0;
   if (chico) poner('inicio-pasos', hoja + 1, paradas[0] - vh * 0.24, encuadrar(TOMAS['inicio-pasos'], lado), corte);
@@ -205,7 +208,7 @@ function acomodar(y) {
    La página sigue siendo la que se desplaza (barra, dedo, teclado y lector andan como siempre); acá sólo se completa el tramo. */
 const nav = document.createElement('nav'), escalones = [];
 let topes = [];                                          // dónde se detiene: el título (hasta 1023 px), los seis pasos y las ventajas
-let viaje = 0, rumbo = 0, meta = 0, dedo = false, suelto = false;
+let viaje = 0, rumbo = 0, meta = 0, dedo = false, suelto = false, lugar = scrollY;
 const soltarse = () => { cancelAnimationFrame(viaje); viaje = 0; raiz.classList.remove('viajando', 'frenando'); };
 /* velocidad, en px por ms: si la página ya venía andando, no arranca de cero, sólo frena */
 function viajar(destino, velocidad = 0) {
@@ -215,7 +218,7 @@ function viajar(destino, velocidad = 0) {
   const cuadro = (t) => {
     t0 ||= t; const k = Math.min(1, (t - t0) / ms);
     scrollTo({ top: y0 + d * (velocidad ? 1 - (1 - k) ** 3 : 0.5 - 0.5 * Math.cos(Math.PI * k)), behavior: 'instant' });
-    if (k < 1) viaje = requestAnimationFrame(cuadro); else soltarse();
+    if (k < 1) viaje = requestAnimationFrame(cuadro); else { soltarse(); lugar = scrollY; }
   };
   viaje = requestAnimationFrame(cuadro);
 }
@@ -275,11 +278,25 @@ function asistir() {
 
   // si el desplazamiento quedó a mitad de camino, se completa solo hacia donde iba
   let espera = 0, ref = scrollY, cuando = 0, veloz = 0, sentido = 1;
+  /* entre las demás secciones la ayuda es más suave: si al soltar quedó cerca del comienzo de una, la página se acomoda.
+     Sólo hacia donde se venía, así nunca devuelve a nadie al lugar del que se quiere ir */
+  let gesto = false, origen = scrollY;                      // lugar: la última posición quieta (cuando avisa la rueda, la página ya se movió)
+  const partir = () => { if (!gesto) { gesto = true; origen = lugar; } };
+  addEventListener('wheel', (e) => { if (viaje && !enPasos(scrollY) && !enPasos(meta)) soltarse(); if (!e.ctrlKey && e.deltaY) partir(); }, { passive: true });
+  addEventListener('touchmove', partir, { passive: true });
+  addEventListener('keydown', (e) => { if (/^(Arrow(Up|Down)|Page(Up|Down)| )$/.test(e.key)) partir(); });
+  addEventListener('pointerdown', () => { gesto = false; });
+  const arrimar = (y) => {
+    const cerca = H * (tactil ? 0.2 : 0.27), s = secciones.find((s) => Math.abs(s - y) < cerca && Math.abs(origen - s) > Math.abs(y - s) + 2);
+    if (gesto && s !== undefined && Math.abs(s - y) > 1.5) viajar(s);
+    gesto = false;
+  };
   const completar = (y) => {
+    if (!dedo && scrollY === y) lugar = y;
     if (viaje || dedo || !vivo || suelto || scrollY !== y) return;                         // si todavía se mueve (un enlace, una máquina lenta), se espera
     const k = topes.findIndex((t) => t > y);
     if (!k) { if (sentido > 0 && topes[0] - y > 1 && topes[0] - y < H * 0.3) viajar(topes[0]); return; }
-    if (k < 0) return;
+    if (k < 0) return arrimar(y);
     const a = topes[k - 1], b = topes[k], poco = Math.min(40, (b - a) * 0.12);            // con moverse un poquito alcanza para pasar
     if (y - a > 1.5 && b - y > 1.5) viajar(sentido > 0 ? (y - a > poco ? b : a) : b - y > poco ? a : b);
   };
@@ -309,7 +326,7 @@ async function empezar() {
   const bajar = (u) => fetch(base + u + VERSION).then((r) => { if (!r.ok) throw new Error(u); return r; });
   // todo se pide junto, y recién cuando se sabe que hay placa de video
   const archivos = () => { const a = { bin: bajar('maqueta.bin').then((r) => r.arrayBuffer()) }; for (const c of 'SAW') a[c] = bajar(`luz-${c}-${lado}.webp`).then((r) => r.blob()); for (const k in a) a[k].catch(() => {}); return a; };
-  let crearVisor, est = null, meta = null, noche = 0, ult = 0, pedido = 0, escala = 1, cuadros = 0, suma = 0, antes = 0, asentada = false, reposo = 0;
+  let crearVisor, est = null, meta = null, noche = 0, ult = 0, pedido = 0, escala = 1, cuadros = 0, suma = 0, antes = 0, asentada = false, reposo = 0, calma = false;
 
   /* El teléfono puede quitarle la placa de video a la página cuando pasa a otra aplicación, por ejemplo al abrir WhatsApp.
      Mientras no vuelve queda la foto fija; cuando vuelve, la maqueta se arma de nuevo donde estaba. */
@@ -406,7 +423,7 @@ async function empezar() {
   const EST = { mesa: [26, 52], tinta: [0.95, 0.91, 0.82], desenfoque: 9, grano: 0.02, trazo: new Float32Array(8), focoV: [0, 0], camV: {} };
   function dibujar(esc, quieta = true) {
     if (!v) return false;
-    v.on.set(prendidas);
+    v.on.set(prendidas); animar();
     Object.assign(EST.camV, est.cam);
     EST.camV.az += puntero.ax * 2.4 * est.par; EST.camV.el = Math.max(0, est.cam.el - puntero.ay * 1.1 * est.par);
     EST.focoV[1] = est.foco; EST.trazo.set(est.lineas);
@@ -427,11 +444,51 @@ async function empezar() {
     for (let i = 0; i < b.length; i++) { const d = b[i] - a[i]; mov = Math.max(mov, Math.abs(d) * 4); a[i] = Math.abs(d) < 1e-4 ? b[i] : a[i] + d * f; }
     return a;
   };
+  /* ---- vida: la gente camina, las persianas suben y bajan, los postigos se mueven y corre un poco de viento.
+     Es el único movimiento que no pide nadie: va a 30 cuadros, se detiene si la maqueta no se ve y también a los dos minutos sin tocar la página */
+  const RITMO = 31, azar = (a, b) => { const x = Math.sin(a * 127.1 + b * 311.7) * 43758.5453; return x - Math.floor(x); };
+  let reloj = 0, viva = !banco || new URLSearchParams(location.search).get('banco') === 'vivo', fina = !modesto && !tactil, medidos = 0, tardo = 0, tocada = 0;
+  const vive = (ahora) => viva && !document.hidden && ahora - tocada < 120000;
+  // cada persiana decide cada tanto a qué altura quedarse, y va despacio
+  const ciclo = (i, cada) => { const t = reloj / cada + azar(i, 1), k = Math.floor(t), d = (n) => (n < 1 ? 0 : tope(azar(i, n + 2) * 1.5 - 0.25)); return mezclar(d(k), d(k + 1), suave(tope(((t - k) * cada) / 3.2))); };
+  function andar({ ruta: [ad, at], paso }) {
+    const vel = paso ? 0.85 : 0.8, tramo = (ad + at) / vel, giro = 1.6;
+    if (!tramo) return [0, 0];
+    let t = (reloj + at / vel) % (2 * (tramo + giro));
+    const vuelve = t > tramo + giro; if (vuelve) t -= tramo + giro;
+    const s = Math.min(t, tramo) * vel, g = Math.PI * (suave(tope((t - tramo) / giro)) + vuelve);
+    return [vuelve ? ad - s : s - at, g];
+  }
+  function animar() {
+    const { a, b, gente, viento } = v.vida, brisa = suave(tope(reloj / 4));
+    viento[0] = reloj; viento[1] = brisa;
+    let n = 0, hojas = 0;
+    v.info.grupos.forEach((q, i) => {
+      if (!q) return;
+      const k = i * 4;
+      b[k + 3] = 1;
+      if (q.t === 'persiana') a[k + 2] = q.alto * 0.8 * ciclo(i, 11 + 7 * azar(i, 0));
+      else if (q.t === 'hoja') { const par = 100 + (hojas++ >> 1); b[k] = q.x; b[k + 1] = q.y; a[k + 3] = q.a * (0.85 * ciclo(par, 13 + 8 * azar(par, 0)) + brisa * (0.05 + 0.05 * Math.sin(reloj * 0.9 + i * 1.7))); }
+      else {
+        const [s, g] = andar(q), x = s * q.mira * Math.cos(q.a), y = s * q.mira * Math.sin(q.a), f = (s / 0.62) * Math.PI;
+        a[k] = x; a[k + 1] = y; a[k + 2] = 0.03 * Math.abs(Math.sin(f)); a[k + 3] = g;
+        b[k] = q.x; b[k + 1] = q.y; b[k + 2] = q.a; if (q.paso) b[k + 3] = 0.25 + 0.75 * Math.abs(Math.cos(f));
+        gente.set([q.x + x, q.y + y, q.alto], n++ * 3);
+      }
+    });
+  }
+
   function cuadro(ahora) {
     pedido = 0;
+    if (calma && ult && ahora - ult < RITMO - 6) { pedido = requestAnimationFrame(cuadro); return; }
+    if (calma && ult && ahora - ult < 1000) {
+      // si no llega a los 30 cuadros, primero dibuja con menos detalle; si ni así, la maqueta queda quieta
+      tardo += ahora - ult;
+      if (++medidos >= 40) { if (tardo / medidos > 46) { if (fina) fina = false; else viva = false; } medidos = tardo = 0; }
+    }
     const dt = ult ? Math.min(0.06, (ahora - ult) / 1000) : 0.016;
     const ms = ult ? ahora - ult : 0;
-    if (ms && ms < 1000 && !asentada && ++cuadros && (suma += ms) && cuadros >= 20) {
+    if (!calma && ms && ms < 1000 && !asentada && ++cuadros && (suma += ms) && cuadros >= 20) {
       // si va lenta dibuja con menos detalle; si así tampoco mejora, el freno es otro (ahorro de batería) y vuelve a la nitidez de antes
       const m = suma / cuadros;
       if (antes && m > antes * 0.9) { escala = Math.min(Q.mov, escala / 0.8); asentada = true; }
@@ -440,6 +497,7 @@ async function empezar() {
       cuadros = suma = 0;
     }
     ult = ahora; mov = 0;
+    if (vive(ahora)) reloj += dt;
     const k = 1 - Math.exp(-dt * 7.5), kl = 1 - Math.exp(-dt * 5), ks = 1 - Math.exp(-dt * 3);
     for (const c in meta.cam) est.cam[c] = ir(est.cam[c], meta.cam[c], k);
     est.foco = ir(est.foco, meta.foco, k); est.par = ir(est.par, meta.par, k); est.lineas = ir(est.lineas, meta.lineas, 1 - Math.exp(-dt * 2.2));
@@ -449,15 +507,16 @@ async function empezar() {
     if (meta.toma === 'noche' && noche < 1) { noche = Math.min(1, noche + dt / CUOTAS); ventanas('noche', noche); mov = 1; }
     puntero.ax = ir(puntero.ax, puntero.x, ks); puntero.ay = ir(puntero.ay, puntero.y, ks);
     for (let i = 0; i < 64; i++) { const d = destino[i] - prendidas[i]; if (d) { mov = Math.max(mov, Math.abs(d)); prendidas[i] = Math.abs(d) < 0.004 ? destino[i] : prendidas[i] + d * (1 - Math.exp(-dt * 6)); } }
-    if (!dibujar(escala, false)) return;
-    if (mov > 0.004) pedido = requestAnimationFrame(cuadro);
-    else { ult = 0; clearTimeout(reposo); reposo = setTimeout(() => { if (!pedido && !document.hidden) dibujar(Q.fin); }, 60); }
+    if (!dibujar(calma && fina ? Q.fin : escala, calma && fina)) return;
+    if (mov > 0.004) { calma = false; pedido = requestAnimationFrame(cuadro); }
+    else if (vive(ahora)) { calma = true; pedido = requestAnimationFrame(cuadro); }
+    else { ult = 0; calma = false; clearTimeout(reposo); reposo = setTimeout(() => { if (!pedido && !document.hidden) dibujar(Q.fin); }, 60); }
   }
   const saltar = () => { est = copia(meta); prendidas.set(destino); };
   function pedir(y = scrollY) {
     if (!v) return;
-    meta = objetivo(y);
-    if (!est || oculta(y)) { saltar(); if (pedido) cancelAnimationFrame(pedido); pedido = ult = 0; return; }
+    meta = objetivo(y); tocada = performance.now();
+    if (!est || oculta(y)) { saltar(); if (pedido) cancelAnimationFrame(pedido); pedido = ult = 0; calma = false; return; }
     if (!pedido && !document.hidden) { ult = 0; clearTimeout(reposo); pedido = requestAnimationFrame(cuadro); }
   }
 
@@ -466,6 +525,7 @@ async function empezar() {
   await new Promise((r) => requestAnimationFrame(() => { dibujar(escala, false); requestAnimationFrame(() => { dibujar(Q.fin); r(); }); }));
   if (!v || perdido) throw new Error('sin placa de video');
   raiz.classList.add('con-3d');
+  tocada = performance.now(); if (viva) pedir();
   alCambiar = (nuevo, y) => { if (nuevo) tamano(); pedir(y); };
 
   document.addEventListener('visibilitychange', () => { if (!document.hidden) pedir(); });
@@ -474,7 +534,7 @@ async function empezar() {
   alLlegar.forEach((_, i) => setTimeout(() => { llegadas = i + 1; pedir(); }, 1400 + i * 1500));
 
   if (banco) window.HBA = {
-    get v() { return v; }, get escala() { return escala; }, TOMAS, encuadrar, get est() { return est; }, get puntos() { return puntos; }, get paradas() { return paradas; }, irAlPaso, set suelto(x) { suelto = x; },
+    get v() { return v; }, vivir(t) { reloj = t; if (est) dibujar(Q.fin); }, get reloj() { return reloj; }, get viva() { return viva; }, get escala() { return escala; }, TOMAS, encuadrar, get est() { return est; }, get puntos() { return puntos; }, get paradas() { return paradas; }, get secciones() { return secciones; }, irAlPaso, set suelto(x) { suelto = x; },
     ir(y) { scrollTo({ top: y, behavior: 'instant' }); meta = objetivo(y); if (meta.toma === 'noche') ventanas('noche', (noche = 1)); saltar(); acomodar(y); dibujar(Q.fin); },
     foto(id, w, h, cam, esc = 2, avance = 1) { W = w; H = h; canvas.width = w; canvas.height = h; const T = TOMAS[id]; ventanas(id, avance); prendidas.set(destino); est = { ...copia(T.luz), cam: cam.w ? encuadrar({ ...T, ...cam }, cam) : camara({ ...T, ...cam }, cam.px, cam.cx, cam.cy), foco: T.foco, par: 0, corte: 0, lineas: T.lineas || SIN }; dibujar(esc); return canvas.toDataURL('image/png'); },
   };

@@ -82,12 +82,12 @@ self.onmessage = async (ev) => {
     const V = new ArrayBuffer(nV * 16);
     {
       const i16 = new Int16Array(V), u8 = new Uint8Array(V), i8 = new Int8Array(V);
-      const [x, y, z] = p.Vp, [s, a, w] = p.Vl, m = p.Vm[0], b = p.Vb[0], t = p.Vt[0];
+      const [x, y, z] = p.Vp, [s, a, w] = p.Vl, m = p.Vm[0], b = p.Vb[0], t = p.Vt[0], g = p.Vg[0];
       for (let i = 0; i < nV; i++) {
         const h = i * 8, k = i * 16;
         i16[h] = x[i]; i16[h + 1] = y[i]; i16[h + 2] = z[i];
         u8[k + 8] = s[i]; u8[k + 9] = a[i]; u8[k + 10] = w[i]; i8[k + 11] = t[i];
-        u8[k + 12] = m[i]; u8[k + 13] = b[i];
+        u8[k + 12] = m[i]; u8[k + 13] = b[i]; u8[k + 14] = g[i];
       }
     }
 
@@ -96,14 +96,14 @@ self.onmessage = async (ev) => {
     const L = new ArrayBuffer(nL * 20);
     {
       const i16 = new Int16Array(L), u16 = new Uint16Array(L), u8 = new Uint8Array(L), i8 = new Int8Array(L);
-      const [x, y, z] = p.Lp, [u, v] = p.Lu, [q, r] = p.Lq, m = p.Lm[0], b = p.Lb[0], t = p.Lt[0];
+      const [x, y, z] = p.Lp, [u, v] = p.Lu, [q, r] = p.Lq, m = p.Lm[0], b = p.Lb[0], t = p.Lt[0], g = p.Lg[0];
       for (let i = 0; i < nL; i++) {
         const h = i * 10, k = i * 20;
         i16[h] = x[i]; i16[h + 1] = y[i]; i16[h + 2] = z[i];
         u8[k + 6] = m[i]; u8[k + 7] = b[i];
         u16[h + 4] = u[i]; u16[h + 5] = v[i];
         i16[h + 6] = q[i]; i16[h + 7] = r[i];
-        i8[k + 16] = t[i];
+        i8[k + 16] = t[i]; u8[k + 17] = g[i];
       }
     }
 
@@ -156,7 +156,7 @@ self.onmessage = async (ev) => {
 
     const Vi = p.Vi[0], Li = p.Li[0], Gi = p.Gi[0];
     self.postMessage(
-      { info: { esc: cab.esc, k: cab.k, vanos: cab.vanos, puerta: cab.puerta, farol: cab.farol, altura: cab.altura, colores: cab.colores }, V, Vi, L, Li, H, Hi, G, Gi },
+      { info: { sol: cab.sol, grupos: cab.grupos, esc: cab.esc, k: cab.k, vanos: cab.vanos, puerta: cab.puerta, farol: cab.farol, altura: cab.altura, colores: cab.colores }, V, Vi, L, Li, H, Hi, G, Gi },
       [V, Vi.buffer, L, Li.buffer, H, Hi.buffer, G, Gi.buffer]
     );
   } catch (e) {
