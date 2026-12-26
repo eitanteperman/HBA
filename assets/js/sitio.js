@@ -82,32 +82,40 @@ function formulario() {
   window.addEventListener('pageshow', estado);
 }
 
-/* ── Calculadora: cuánto tiene que valer la propiedad para el monto elegido. No registra nada ni cambia el mensaje ── */
-const PORCENTAJE = 0.45;
+/* ── Calculadora: cuánto se puede pedir según el valor de la propiedad y el destino. No registra nada ni cambia el mensaje ── */
 function calculadora() {
-  const barra = uno('#c-monto');
+  const barra = uno('#c-propiedad');
   if (!barra) return;
-  // de a mil hasta 50.000, de a cinco mil hasta 100.000 y de a diez mil hasta 200.000
-  const montos = [];
-  for (let m = 6000; m <= 200000; m += m < 50000 ? 1000 : m < 100000 ? 5000 : 10000) montos.push(m);
+  // de a cinco mil hasta 200.000 y de a diez mil hasta 600.000
+  const valores = [];
+  for (let v = 20000; v <= 600000; v += v < 200000 ? 5000 : 10000) valores.push(v);
   const usd = (n) => 'USD ' + String(n).replace(/\B(?=(\d{3})+$)/g, '.');
-  const seccion = uno('.calculadora'), pedido = uno('#c-pedido'), valor = uno('#c-valor'), monto = uno('#f-monto');
-  barra.max = montos.length - 1;
-  function mostrar() {
-    const m = montos[barra.value], minimo = Math.ceil(m / PORCENTAJE / 100) * 100;
-    pedido.textContent = usd(m); valor.textContent = usd(minimo);
-    barra.setAttribute('aria-valuetext', `${usd(m)}. Valor mínimo de la propiedad: ${usd(minimo)}`);
+  const seccion = uno('.calculadora'), destino = uno('.destino'), pedido = uno('#c-pedido'), valor = uno('#c-valor'), rotulo = uno('.obra__45'), monto = uno('#f-monto');
+  const tope = () => +uno('input:checked', destino).value;
+  // siempre para abajo, a cientos: nunca se promete de más
+  const hasta = () => Math.floor(valores[barra.value] * tope() / 10000) * 100;
+  barra.max = valores.length - 1;
+  barra.disabled = destino.disabled = false;
+  function mostrar(e) {
+    const v = valores[barra.value], t = tope(), m = hasta();
+    // al arrastrar, el lector de pantalla ya lee el monto en la barra; al cambiar el destino, lo lee del billete
+    pedido.setAttribute('aria-live', e && e.type === 'change' ? 'polite' : 'off');
+    valor.textContent = usd(v); pedido.textContent = usd(m); rotulo.textContent = t + '%';
+    barra.setAttribute('aria-valuetext', `${usd(v)}. Podés pedir hasta ${usd(m)}`);
     seccion.style.setProperty('--p', barra.value / barra.max);
-    seccion.style.setProperty('--e', (0.72 + 0.28 * Math.sqrt((m - 6000) / 194000)).toFixed(4));
+    seccion.style.setProperty('--tope', t / 100);
+    seccion.style.setProperty('--e', (0.66 + 0.34 * Math.sqrt((v - 20000) / 580000)).toFixed(4));
   }
   barra.addEventListener('input', mostrar);
-  // al consultar, el formulario ya queda en el rango elegido
+  destino.addEventListener('change', mostrar);
+  // al consultar, el formulario ya queda en el rango del monto
   uno('[data-wa="calculadora"]').addEventListener('click', () => {
-    const m = montos[barra.value];
+    const m = hasta();
     monto.selectedIndex = m <= 15000 ? 1 : m <= 50000 ? 2 : 3;
     monto.dispatchEvent(new Event('change', { bubbles: true }));
   });
   mostrar();
+  window.addEventListener('pageshow', mostrar);
 }
 
 /* ── Menú del teléfono ── */
