@@ -19,9 +19,42 @@ function trackLead(source, channel) {
 const uno = (s, r = document) => r.querySelector(s);
 const todos = (s, r = document) => [...r.querySelectorAll(s)];
 
+/* ── Moverse por la página ──
+   De cerca se llega deslizando; de lejos, directo: miles de píxeles deslizando son una eternidad, y más en el teléfono.
+   Antes de saltar se anota el lugar, así Atrás devuelve ahí (solo, el navegador vuelve al comienzo de la sección) */
+const enTelefono = matchMedia('(max-width: 1023px)');
+const quedaLejos = (el) => Math.abs(el.getBoundingClientRect().top) > innerHeight * (enTelefono.matches ? 1.2 : 3);
+const anotar = () => history.replaceState({ y: Math.round(scrollY) }, '');
+let suaviza = 0;
+function directo() {
+  const raiz = document.documentElement;
+  if (!suaviza && !raiz.classList.contains('suave')) return;
+  raiz.classList.remove('suave'); clearTimeout(suaviza);
+  suaviza = setTimeout(() => { suaviza = 0; raiz.classList.add('suave'); }, 250);
+}
+function enlaces() {
+  // en Safari los estados :active del dedo existen sólo si alguien escucha el toque
+  document.addEventListener('touchstart', () => {}, { passive: true });
+  document.addEventListener('click', (e) => {
+    const a = e.target.closest('a[href*="#"]');
+    if (!a || e.defaultPrevented || e.button || e.ctrlKey || e.metaKey || e.shiftKey || a.origin + a.pathname !== location.origin + location.pathname) return;
+    const destino = document.getElementById(a.hash.slice(1));
+    if (!destino) return;
+    if (a.hash !== location.hash) anotar();
+    if (quedaLejos(destino)) directo();
+  });
+  addEventListener('popstate', (e) => {
+    directo();
+    const y = e.state && e.state.y; if (y === undefined || y === null) return;
+    const volver = () => { if (Math.abs(scrollY - y) > 1) scrollTo({ top: y, behavior: 'instant' }); };
+    volver(); requestAnimationFrame(volver);
+  });
+}
+
 /* ── Formulario ── */
 function goToLoanForm() {
-  const hoja = uno('#consultar'), lejos = Math.abs(hoja.getBoundingClientRect().top) > innerHeight * 3;
+  const hoja = uno('#consultar'), lejos = quedaLejos(hoja);
+  if (lejos) { anotar(); history.pushState(null, ''); }
   hoja.scrollIntoView({ block: 'start', behavior: lejos ? 'instant' : 'auto' });
   uno('#loan-form-heading').focus({ preventScroll: true });
 }
@@ -121,20 +154,30 @@ function calculadora() {
 /* ── Menú del teléfono ── */
 let menu = () => {};
 function menuMovil() {
-  const boton = uno('.hamburguesa');
-  const panel = uno('#menu-movil');
+  const boton = uno('.hamburguesa'), panel = uno('#menu-movil'), cabeza = uno('.barra');
   if (!boton || !panel) return;
+  const resto = todos('main, footer, .saltar, .a-un-toque');
+  let vigia = null;                                          // el botón (o el gesto) Atrás de Android cierra el menú, no la página
   menu = (abrir) => {
+    if (abrir !== panel.hidden) return;
+    panel.hidden = !abrir;
     boton.setAttribute('aria-expanded', abrir);
     boton.setAttribute('aria-label', abrir ? 'Cerrar menú' : 'Abrir menú');
-    panel.hidden = !abrir;
-    uno('.barra').classList.toggle('con-menu', abrir);
+    cabeza.classList.toggle('con-menu', abrir);
+    document.documentElement.classList.toggle('menu-abierto', abrir);
+    for (const e of resto) e.inert = abrir;
+    if (vigia) { vigia.destroy(); vigia = null; }
+    if (abrir) { panel.scrollTop = 0; if (window.CloseWatcher) { vigia = new CloseWatcher(); vigia.onclose = () => menu(false); } }
   };
   boton.addEventListener('click', () => menu(panel.hidden));
-  uno('.barra').addEventListener('focusout', (e) => { if (!panel.hidden && e.relatedTarget && !e.relatedTarget.closest('.barra')) menu(false); });
-  panel.addEventListener('click', (e) => { if (e.target.closest('a')) menu(false); });
-  document.addEventListener('click', (e) => { if (!panel.hidden && !e.target.closest('.barra')) menu(false); });
+  for (const algo of ['popstate', 'pagehide']) addEventListener(algo, () => menu(false));
+  if (enTelefono.addEventListener) enTelefono.addEventListener('change', () => menu(false));
   document.addEventListener('keydown', (e) => { if (e.key === 'Escape' && !panel.hidden) { menu(false); boton.focus(); } });
+  cabeza.addEventListener('focusout', (e) => { if (e.relatedTarget && !e.relatedTarget.closest('.barra')) menu(false); });
+  // al elegir se cierra; al tocar fuera de los renglones, también
+  document.addEventListener('click', (e) => { if (!panel.hidden && !e.target.closest('.barra button')) menu(false); });
+  // la página de atrás no se mueve
+  cabeza.addEventListener('touchmove', (e) => { if (!panel.hidden && e.cancelable && (!panel.contains(e.target) || panel.scrollHeight <= panel.clientHeight + 1)) e.preventDefault(); }, { passive: false });
 }
 
 /* ── Preguntas: se abre una por vez ── */
@@ -161,7 +204,7 @@ function preguntas() {
 
 /* ── La barra toma el color de lo que tiene debajo; el botón del teléfono se esconde sobre el formulario ── */
 function barra() {
-  const b = uno('.barra');
+  const b = uno('.barra'), raiz = document.documentElement;
   if (!b || !('IntersectionObserver' in window)) return;
   // qué hay debajo de una línea de la pantalla: papel o noche
   const mirar = (el, arriba, abajo) => {
@@ -173,14 +216,53 @@ function barra() {
     todos('.papel, .calco, .ventajas').forEach((p) => io.observe(p));
   };
   mirar(b, 4, 95.5);
-  let fija = null;
-  let bajo = null;
-  const alBajar = () => {
-    const f = scrollY > 24; if (f !== fija) b.classList.toggle('es-fija', (fija = f));
-    const o = scrollY > innerHeight * 0.7; if (o !== bajo) document.documentElement.classList.toggle('bajo', (bajo = o));
+
+  /* dónde estoy: la sección que se está leyendo queda marcada en los menús y, en el teléfono, escrita debajo del nombre.
+     Los nombres salen de los propios enlaces: los del menú o, en la guía y los legales, los del índice */
+  const cartel = document.createElement('span');
+  cartel.className = 'marca__donde'; cartel.setAttribute('aria-hidden', 'true'); uno('.marca').append(cartel);
+  const propios = (s) => todos(s).filter((a) => a.getAttribute('href')[0] === '#');
+  const lugares = (propios('.menu-movil a:not(.boton)').length ? propios('.menu-movil a:not(.boton)') : propios('.indice > ol > li > a'))
+    .map((a) => ({ id: a.hash.slice(1), nombre: a.textContent.trim(), destino: document.getElementById(a.hash.slice(1)), y: 0 })).filter((l) => l.destino);
+  const menus = propios('.barra nav a');
+  let aca, fondo = 0;
+  const medir = () => {
+    fondo = raiz.scrollHeight - innerHeight;
+    for (const l of lugares) l.y = l.destino.getBoundingClientRect().top + scrollY;
+    alBajar();
   };
+  const ubicar = (y) => {
+    let l; const linea = y + innerHeight * 0.4;
+    for (const x of lugares) if (x.y <= linea) l = x;
+    if (l === aca) return;
+    aca = l;
+    for (const a of menus) a.hash === '#' + (l && l.id) ? a.setAttribute('aria-current', 'true') : a.removeAttribute('aria-current');
+    const decir = l && l.id !== 'inicio';
+    if (decir) cartel.textContent = l.nombre;
+    b.classList.toggle('con-lugar', !!decir);
+  };
+
+  // en el teléfono la barra se corre al bajar y vuelve al subir
+  let fija = null, bajo = null, antes = 0, tramo = 0;
+  function alBajar() {
+    const y = Math.max(0, Math.min(scrollY, fondo)), d = y - antes; antes = y;      // el rebote del final no cuenta
+    const f = y > 24; if (f !== fija) b.classList.toggle('es-fija', (fija = f));
+    const o = y > innerHeight * 0.7; if (o !== bajo) raiz.classList.toggle('bajo', (bajo = o));
+    ubicar(y);
+    if (!d) return;
+    tramo = d * tramo > 0 ? tramo + d : d;
+    if (y < 90 || Math.abs(d) > innerHeight * 0.8) { tramo = 0; b.classList.remove('escondida'); }       // arriba de todo, o si se llegó de un salto: a la vista
+    else if (tramo > 24) b.classList.add('escondida');
+    else if (tramo < (raiz.classList.contains('viajando') ? -64 : -20)) b.classList.remove('escondida'); // los acomodos chicos no la llaman
+  }
   addEventListener('scroll', alBajar, { passive: true });
-  alBajar();
+  addEventListener('resize', medir);
+  addEventListener('load', medir);
+  if ('ResizeObserver' in window) new ResizeObserver(medir).observe(document.body);   // avisa también la primera vez, con la página ya acomodada
+  uno('.marca').addEventListener('focus', () => b.classList.remove('escondida'));
+
+  // con el teclado abierto el botón fijo no estorba
+  if (window.visualViewport) visualViewport.addEventListener('resize', () => { if (atajo) atajo.classList.toggle('con-teclado', visualViewport.height * visualViewport.scale < innerHeight - 140); });
 
   const atajo = uno('.a-un-toque'), form = uno('#consultar');
   if (atajo) mirar(atajo, 95, 4.5);
@@ -238,6 +320,7 @@ function alzado() {
 }
 
 addEventListener('load', () => setTimeout(() => document.documentElement.classList.add('suave'), 300));
+enlaces();
 menuMovil();
 formulario();
 calculadora();
