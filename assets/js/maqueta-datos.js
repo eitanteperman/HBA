@@ -1,6 +1,7 @@
 /*
  * Lee maqueta.bin fuera del hilo principal: descomprime, deshace las diferencias
- * y arma los buffers tal como los espera la placa de video.
+ * y arma los buffers tal como los espera la placa de video, ya repartidos en trozos: lo quieto por un lado y lo que se mueve
+ * por otro, lo de cada ventana junto, y con la caja de cada trozo para no dibujar lo que quedó fuera de cuadro.
  * El formato lo escribe taller/exportar.py
  *
  * También abre las imágenes de los mapas de luz (S, A y W).
@@ -78,6 +79,32 @@ function toldo(m, x, y, z) {
   return TOLDOS.some(([deY, a, b]) => { const largo = (deY ? y : x) * 0.002, sale = (deY ? x : y) * -0.002; return sale > 0.03 && sale < 1.2 && largo > a - 0.08 && largo < b + 0.08; });
 }
 
+/* reparte los triángulos en trozos, sin desordenarlos adentro de cada uno. clave(vértice, z media): 0 a 63 lo quieto, de 64 en adelante lo que se mueve.
+   Devuelve los índices y, por trozo, nueve números: clave, primer índice, cuántos, y su caja en metros */
+const CLAVES = 96;
+function repartir(I, pos, paso, clave) {
+  const n = I.length / 3, k = new Uint8Array(n), donde = new Uint32Array(CLAVES + 1), cajas = new Float32Array(CLAVES * 6);
+  for (let c = 0; c < CLAVES; c++) for (let j = 0; j < 3; j++) { cajas[c * 6 + j] = 1e9; cajas[c * 6 + 3 + j] = -1e9; }
+  for (let t = 0; t < n; t++) {
+    const a = I[t * 3], c = (k[t] = clave(a, (pos[a * paso + 2] + pos[I[t * 3 + 1] * paso + 2] + pos[I[t * 3 + 2] * paso + 2]) / 1500));
+    donde[c + 1]++;
+    for (let e = 0; e < 3; e++) for (let j = 0; j < 3; j++) {
+      const x = pos[I[t * 3 + e] * paso + j] * 0.002, o = c * 6 + j;
+      if (x < cajas[o]) cajas[o] = x;
+      if (x > cajas[o + 3]) cajas[o + 3] = x;
+    }
+  }
+  for (let c = 0; c < CLAVES; c++) donde[c + 1] += donde[c];
+  const trozos = [], va = donde.slice(), J = new Uint32Array(I.length);
+  for (let c = 0; c < CLAVES; c++) if (donde[c + 1] > donde[c]) trozos.push([c, donde[c] * 3, (donde[c + 1] - donde[c]) * 3, ...cajas.subarray(c * 6, c * 6 + 6)]);
+  for (let t = 0; t < n; t++) { const o = va[k[t]]++ * 3; J[o] = I[t * 3]; J[o + 1] = I[t * 3 + 1]; J[o + 2] = I[t * 3 + 2]; }
+  return [J, trozos];
+}
+/* lo quieto que no toca la luz de ninguna ventana va por alturas; con la luz de una ventana, junto con ella (su número, que llega a 55) */
+const ALTURAS = [2, 5.15, 9.7, 13.4, 16.9, 19.5, 1e9];
+const alturaDe = (z) => ALTURAS.findIndex((a) => z < a);
+
+const FRENTE = [0.7193, 0.6947];                        // hacia adentro, desde donde mira la cámara casi siempre (224°)
 const PUNTAS = [[-1, -0.7], [0.8, -1], [1, 0.7], [-0.7, 1]];
 
 self.onmessage = async ({ data: { cual, archivo } }) => {
@@ -120,8 +147,32 @@ self.onmessage = async ({ data: { cual, archivo } }) => {
       }
     }
 
-    // follaje: una escama = cuatro vértices, con la luz de cada cara
+    const u8V = new Uint8Array(V), u8L = new Uint8Array(L);
+    // 64 a 70: la madera de cada árbol; 71: la gente; 72 a 78, por alturas: cortinas, persianas, postigos y toldos.
+    // 79 a 85: los marcos (materiales 8 y 9) y las barandas (3) de las ventanas. No se mueven, pero se dibujan en cada cuadro: guardados ya fundidos
+    // con lo de atrás, se transparentaría la luz del cuarto cuando baja la persiana
+    const [Vi, Vt] = repartir(p.Vi[0], new Int16Array(V), 8, (i, z) => {
+      const o = i * 16, luz = u8V[o + 13], g = u8V[o + 14], q = cab.grupos[g];
+      if (u8V[o + 15] && u8V[o + 15] < 7) return 64 + u8V[o + 15];
+      if (g && g !== 32 && q && q.t === 'gente') return 71;
+      if (g || u8V[o + 15]) return 72 + alturaDe(z);
+      if (u8V[o + 12] === 8 || u8V[o + 12] === 9 || (u8V[o + 12] === 3 && luz)) return 79 + alturaDe(z);
+      return luz ? 8 + luz : alturaDe(z);
+    });
+    const [Lq, Lt] = repartir(p.Li[0], new Int16Array(L), 10, (i, z) => (u8L[i * 20 + 17] ? 72 + alturaDe(z) : u8L[i * 20 + 7] ? 8 + u8L[i * 20 + 7] : alturaDe(z)));
+    // y otra vez, aparte, lo quieto donde puede caer la sombra de los que caminan
+    const piso = [], i16L = new Int16Array(L), quietos = Lt.reduce((a, t) => (t[0] < 64 ? t[1] + t[2] : a), 0);
+    for (let t = 0; t < quietos; t += 3) {
+      const z = [0, 1, 2].map((e) => i16L[Lq[t + e] * 10 + 2]);
+      if (Math.min(...z) < 900 && Math.max(...z) > -100 && u8L[Lq[t] * 20 + 6] !== 15) piso.push(Lq[t], Lq[t + 1], Lq[t + 2]);
+    }
+    const Li = new Uint32Array(Lq.length + piso.length);
+    Li.set(Lq); Li.set(piso, Lq.length);
+
+    // follaje: una escama = cuatro vértices, con la luz de cada cara. En cada árbol, primero las que dan al frente:
+    // tapan a las de atrás y la placa no llega a pintarlas
     let nH = 0;
+    const Ht = [];
     for (const a of cab.arboles) nH += a[5];
     const H = new ArrayBuffer(nH * 4 * 16);
     const Hi = new Uint32Array(nH * 6);
@@ -133,7 +184,13 @@ self.onmessage = async ({ data: { cual, archivo } }) => {
         const [cx, cy, cz] = p['c' + modelo];
         const l = p['h' + arbol];
         const cg = Math.cos(giro), sg = Math.sin(giro);
-        for (let i = 0; i < cuantas; i++, n++) {
+        const hondo = (i) => Math.min(63, Math.max(0, (32 + (((cx[i] * cg - cy[i] * sg) * FRENTE[0] + (cx[i] * sg + cy[i] * cg) * FRENTE[1]) / E) * 12) | 0));
+        const lugar = new Uint32Array(65);
+        for (let i = 0; i < cuantas; i++) lugar[hondo(i) + 1]++;
+        for (let i = 0; i < 64; i++) lugar[i + 1] += lugar[i];
+        const base = n;
+        for (let i = 0; i < cuantas; i++) {
+          n = base + lugar[hondo(i)]++;
           const [A, B] = hojas[i] || (hojas[i] = escama(i, E));       // la hoja i es igual en todos los árboles
           for (let j = 0; j < 4; j++) {
             const [a, b] = PUNTAS[j];
@@ -151,6 +208,10 @@ self.onmessage = async ({ data: { cual, archivo } }) => {
           const o = n * 4, q = n * 6;
           Hi[q] = o; Hi[q + 1] = o + 1; Hi[q + 2] = o + 2; Hi[q + 3] = o; Hi[q + 4] = o + 2; Hi[q + 5] = o + 3;
         }
+        n = base + cuantas;
+        const c = [arbol, base * 6, cuantas * 6, 1e9, 1e9, 1e9, -1e9, -1e9, -1e9];
+        for (let o = base * 4; o < n * 4; o++) for (let j = 0; j < 3; j++) { const x = i16[o * 8 + j] * 0.002; if (x < c[3 + j]) c[3 + j] = x; if (x > c[6 + j]) c[6 + j] = x; }
+        Ht.push(c);
       });
     }
 
@@ -168,9 +229,9 @@ self.onmessage = async ({ data: { cual, archivo } }) => {
       for (let k = 0, hoja = 0; k < t.length; k += 3) { if (k && t[k] !== t[k - 3]) hoja++; u8[t[k] * 8 + 7] = u8[t[k + 1] * 8 + 7] = u8[t[k + 2] * 8 + 7] = hoja; }
     }
 
-    const Vi = p.Vi[0], Li = p.Li[0], Gi = p.Gi[0];
+    const Gi = p.Gi[0];
     self.postMessage(
-      { cual, info: { sol: cab.sol, grupos: cab.grupos, arboles: cab.arboles, esc: cab.esc, k: cab.k, vanos: cab.vanos, puerta: cab.puerta, farol: cab.farol, altura: cab.altura, colores: cab.colores }, V, Vi, L, Li, H, Hi, G, Gi },
+      { cual, info: { sol: cab.sol, grupos: cab.grupos, arboles: cab.arboles, esc: cab.esc, k: cab.k, vanos: cab.vanos, puerta: cab.puerta, farol: cab.farol, altura: cab.altura, colores: cab.colores }, trozos: { V: Vt, L: Lt, H: Ht, piso: [Lq.length, piso.length] }, V, Vi, L, Li, H, Hi, G, Gi },
       [V, Vi.buffer, L, Li.buffer, H, Hi.buffer, G, Gi.buffer]
     );
   } catch (e) {
