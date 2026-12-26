@@ -158,14 +158,14 @@
       c.style.cssText = `position:absolute;margin:0;max-width:none;left:${(u0 - L.u) / L.ancho * 100}%;top:${(L.z - z1) / L.alto * 100}%;width:${c.width / d / L.ancho * 100}%;height:${c.height / d / L.alto * 100}%`;
       const giro = (u, z) => { c.style.transformOrigin = `${(u - u0) / (c.width / d) * 100}% ${(z1 - z) / (c.height / d) * 100}%`; }, corre = (m) => (m / (c.width / d) * 100).toFixed(3) + '%', sube = (m) => (-m / (c.height / d) * 100).toFixed(3) + '%'; return { c, y, giro, corre, sube };
     }
-    const bosque = nuevo('div'); bosque.style.cssText = 'position:absolute;inset:0'; vida.append(bosque);
+    const bosque = nuevo('div'); bosque.style.cssText = 'position:absolute;inset:0;opacity:0;transition:opacity .7s'; vida.append(bosque);
     const sumar = (R, f) => { hojas.push(R.c); bosque.append(R.c); const a = mover(R.c, f, V.t % LAZO * 1000); if (a) { anima.push(a); if (V.a && (!camara || ramasVan)) a.play(); } };
     /* ---------------- árboles: el tronco se inclina desde la vereda y cada rama gira desde su nacimiento, con sus hojas. En chico el mismo viento no se vería: sopla más */
     const fuerza = () => portal ? entre(56 / k, 1, 1.7) : entre(17 / k, 1, 2);
     function plantar() {
       const turno = ++turnoArbol, dens = camara ? 56 : min(k * dpr, 72), F = fuerza(), matas = [], fino = k > 14, junta = k < 8, lista = portal ? [] : ARBOLES.map((A, i) => [A, i]).filter(([A]) => camara || seVe(A[0] - 4.6, 0, A[0] + 4.6, 7));
       const va = (f) => faena(() => { if (turno === turnoArbol && V.armado) { color = noche ? NOCHE : DIA; f(); } }), hoja = (y, n, u, z, giro = 0, e = 1) => { y.save(); y.translate(u, -z); y.rotate(giro); y.scale(e, e); y.drawImage(matas[n & 7], -MW / 2, -MH / 2, MW, MH); y.restore(); };
-      if (!lista.length && !(portal && seVe(-6.4, 4.4, -2, 8.2))) return; for (let n = 0; n < 8; n++) va(() => { matas[n] = mata(n, dens); });
+      if (!lista.length && !(portal && seVe(-6.4, 4.4, -2, 8.2))) { bosque.style.opacity = 1; return; } for (let n = 0; n < 8; n++) va(() => { matas[n] = mata(n, dens); });
       const chicotazo = (z) => .3 * (max(0, z) / 5) ** 1.8;
       for (const [A, i] of lista) {
         const u0 = A[0], z0 = A[1], S = (t) => F * viento(u0, t) * chicotazo(3.5) / 3.5, medios = [0, 1, 2, 3].map((r) => [A[6 + r * 16], A[7 + r * 16]]), us = [A[0], A[2], A[4], ...medios.map((m) => m[0])];
@@ -185,6 +185,7 @@
         [[-5.9, 6.75], [-5.3, 6.55], [-5.5, 6], [-4.7, 6.75], [-4.5, 5.85], [-4.1, 6.6], [-3.75, 6.95], [-3.5, 6.25], [-5.95, 5.75], [-4.95, 6.2]].forEach(([a, z], i) => va(() => { const R = recorte(a - 1.78, z - 1.36, a + 1.78, z + 1.36, dens, (y) => { y.globalAlpha = .125; hoja(y, i * 3 + 1, a, z, 0, 1.05); esfuma(y); }), s = (a + 6.4) / 3, w = vuelta(1.2 + (i % 5) * .21), w2 = vuelta((1.2 + (i % 5) * .21) * .8), f = i * 1.7; R.giro(a, z);
           sumar(R, (t) => { const v = viento(-5, t); return { transform: `translate(${R.corre(dx(s, v) * .6 + F * .05 * sin(w * t + f))},${R.sube(dx(s, v) * .35 + F * .055 * sin(w2 * t + f * .8 + 1))}) rotate(${(-F * (.06 * v + .06 * sin(w * t + f + .6))).toFixed(4)}rad)` }; }); }));
       }
+      va(() => { bosque.style.opacity = 1; }); // la arboleda se muestra junta, cuando está la última hoja
     }
 
     /* ---------------- luces: los faroles del portal titilan; de noche, las ventanas se prenden y se apagan de a una, detrás de la tinta */
@@ -260,7 +261,7 @@
     }
 
     /* ---------------- se arma al acercarse, anda mientras se ve y suelta la memoria al alejarse */
-    let arbolado = 0; const replantar = () => { for (const a of anima) a.cancel(); for (const h of hojas) { if (h.width) h.width = 0; h.remove(); } anima = []; hojas = []; arbolado = k; if (!cerca) { luces(); plantar(); } };
+    let arbolado = 0; const replantar = () => { bosque.style.opacity = 0; for (const a of anima) a.cancel(); for (const h of hojas) { if (h.width) h.width = 0; h.remove(); } anima = []; hojas = []; arbolado = k; if (!cerca) { luces(); plantar(); } };
     V.camara = camara; V.asomar = (si) => { for (const e of [vida, detras]) if (e) e.style.visibility = si ? '' : 'hidden'; }; V.armar = () => { if (V.armado || !V.listo || !V.cerca) return; mirarFondo(); if (!medir()) return; V.armado = true; color = noche ? NOCHE : DIA; papel = fondo; franjear(); replantar(); dibujar(0); requestAnimationFrame(() => { if (V.armado) vida.style.opacity = 1; if (V.armado && detras) detras.style.opacity = 1; }); V.andar(); };
     V.soltar = () => { if (!V.armado) return; V.armado = false; turnoArbol++; V.andar(); for (const a of anima) a.cancel(); for (const h of hojas) { if (h.width) h.width = 0; h.remove(); } for (const n in franjas) { franjas[n].c.width = 0; franjas[n].c.remove(); } anima = []; hojas = []; franjas = {}; ventanas = []; if (puerta.quien) puerta = { sigue: 4 }; vida.style.opacity = 0; if (detras) detras.style.opacity = 0; };
     V.andar = () => { const va = V.armado && V.visible && !quieto.matches && !document.hidden; if (va === V.a) return; V.a = va; for (const a of anima) va && (!camara || ramasVan) ? a.play() : a.pause(); if (va) latido.poner(V); else latido.sacar(V); }; let ramasVan = true; const ramear = () => { const ve = seVe(-18, 0, 18, 7.6); if (ve !== ramasVan) { ramasVan = ve; bosque.style.display = ve ? '' : 'none'; for (const a of anima) ve && V.a ? a.play() : a.pause(); } };
