@@ -384,7 +384,7 @@ export function agx(c) {
 
 const lin = (h) => [1, 3, 5].map((i) => { const x = parseInt(h.slice(i, i + 2), 16) / 255; return x <= 0.04045 ? x / 12.92 : ((x + 0.055) / 1.055) ** 2.4; });
 
-export async function crearVisor(canvas, { archivos, movil = false, conservar = false, sinPlaca = false }) {
+export async function crearVisor(canvas, { archivos, movil = false, conservar = false, sinPlaca = false, turno = () => new Promise((r) => setTimeout(r)) }) {
   const gl = canvas.getContext('webgl2', { alpha: false, antialias: false, depth: false, stencil: false, powerPreference: 'default', preserveDrawingBuffer: conservar, failIfMajorPerformanceCaveat: !sinPlaca });   // dibujar con el procesador trabaría la página: mejor las fotos
   if (!gl) throw new Error('sin WebGL2');
 
@@ -402,19 +402,25 @@ export async function crearVisor(canvas, { archivos, movil = false, conservar = 
     prog[k] = { p };
   }
 
-  // ------------------------------------------------ datos y mapas de luz
-  const datos = new Promise((ok, mal) => {
-    const w = new Worker(new URL('maqueta-datos.js', import.meta.url));
-    w.onmessage = (e) => { w.terminate(); e.data.error ? mal(new Error(e.data.error)) : ok(e.data); };
-    w.onerror = (e) => { w.terminate(); mal(e); };
-    archivos.bin.then((b) => w.postMessage(b, [b]), mal);
-  });
-  const mapa = async (c) => {
-    return createImageBitmap(await archivos[c], { premultiplyAlpha: 'none', colorSpaceConversion: 'none' });
+  // ------------------------------------------------ el armado va de a un paso: cada uno espera su turno (ver historia.js) y a que la placa termine
+  // con el anterior. Así ni el hilo principal ni la placa juntan trabajo, y la página responde y se desplaza mientras tanto
+  const respiro = async () => {
+    const f = gl.fenceSync(gl.SYNC_GPU_COMMANDS_COMPLETE, 0), t = performance.now(); gl.flush();
+    do await turno(); while (f && !gl.isContextLost() && gl.getSyncParameter(f, gl.SYNC_STATUS) !== gl.SIGNALED && performance.now() - t < 2000);
+    if (f) gl.deleteSync(f);
   };
-  const [D, mS, mA, mW] = await Promise.all([datos, mapa('S'), mapa('A'), mapa('W')]);
 
-  const respiro = () => new Promise((r) => (window.scheduler && scheduler.yield ? scheduler.yield().then(r) : setTimeout(r, 0)));
+  // ------------------------------------------------ datos y mapas de luz: los abren dos ayudantes, y cada cosa sube a la placa apenas llega
+  const ayuda = new URL('maqueta-datos.js', import.meta.url), ayudantes = [new Worker(ayuda), new Worker(ayuda)];
+  const abrir = (w, cual) => new Promise((ok, mal) => {
+    w.addEventListener('message', ({ data: d }) => { if (d.cual === cual) d.error ? mal(new Error(d.error)) : ok(d); });
+    w.addEventListener('error', mal);
+    archivos[cual].then((archivo) => w.postMessage({ cual, archivo }, cual === 'bin' ? [archivo] : []), mal);
+  });
+  const datos = abrir(ayudantes[0], 'bin'), mapas = {};
+  for (const c of 'SAW') mapas[c] = abrir(ayudantes[1], c);
+  Promise.allSettled([datos, ...Object.values(mapas)]).then(() => ayudantes.forEach((w) => w.terminate()));
+
   if (par) for (const k in prog) while (!gl.getProgramParameter(prog[k].p, par.COMPLETION_STATUS_KHR)) await new Promise((r) => setTimeout(r, 12));
   for (const k in prog) {
     const o = prog[k];
@@ -430,11 +436,13 @@ export async function crearVisor(canvas, { archivos, movil = false, conservar = 
 
   const aniso = gl.getExtension('EXT_texture_filter_anisotropic');
   const tex = {};
-  for (const [k, im] of [['S', mS], ['A', mA], ['W', mW]]) {
-    const t = (tex[k] = gl.createTexture());
+  for (const k of 'SAW') {
+    const { im } = await mapas[k], t = (tex[k] = gl.createTexture());
+    await respiro();
     gl.bindTexture(gl.TEXTURE_2D, t);
     gl.pixelStorei(gl.UNPACK_ALIGNMENT, 1);
     gl.texImage2D(gl.TEXTURE_2D, 0, gl.R8, gl.RED, gl.UNSIGNED_BYTE, im);
+    im.close();
     // los paños están pegados unos a otros: pocos niveles, para que no se mezclen
     gl.texParameteri(gl.TEXTURE_2D, gl.TEXTURE_MAX_LEVEL, 1);
     gl.generateMipmap(gl.TEXTURE_2D);
@@ -443,8 +451,6 @@ export async function crearVisor(canvas, { archivos, movil = false, conservar = 
     gl.texParameteri(gl.TEXTURE_2D, gl.TEXTURE_WRAP_S, gl.CLAMP_TO_EDGE);
     gl.texParameteri(gl.TEXTURE_2D, gl.TEXTURE_WRAP_T, gl.CLAMP_TO_EDGE);
     if (aniso) gl.texParameterf(gl.TEXTURE_2D, aniso.TEXTURE_MAX_ANISOTROPY_EXT, movil ? 2 : 4);
-    im.close();
-    await respiro();
   }
 
   const buf = (obj, d) => { const b = gl.createBuffer(); gl.bindBuffer(obj, b); gl.bufferData(obj, d, gl.STATIC_DRAW); return b; };
@@ -458,11 +464,41 @@ export async function crearVisor(canvas, { archivos, movil = false, conservar = 
     return { a, n: ib ? ib.length : 0 };
   };
   const { SHORT, UNSIGNED_BYTE: UB, BYTE, UNSIGNED_SHORT: US } = gl;
-  const M = {};
-  M.L = malla(D.L, D.Li, [[0, 3, SHORT, false, 0], [1, 2, UB, false, 6, 1], [2, 2, US, true, 8], [3, 2, SHORT, false, 12], [4, 1, BYTE, false, 16], [5, 1, UB, false, 17, 1]], 20); await respiro();
-  M.V = malla(D.V, D.Vi, [[0, 3, SHORT, false, 0], [1, 3, UB, true, 8], [2, 1, BYTE, false, 11], [3, 2, UB, false, 12, 1], [4, 1, UB, false, 14, 1], [5, 1, UB, false, 15, 1]], 16); await respiro();
-  M.H = malla(D.H, D.Hi, [[0, 3, SHORT, false, 0], [1, 4, UB, true, 8], [2, 3, UB, true, 12], [3, 1, UB, false, 6, 1]], 16); await respiro();
-  M.G = malla(D.G, D.Gi, [[0, 3, SHORT, false, 0], [1, 2, UB, false, 6, 1]], 8);
+  const FORMA = {                                        // cada atributo: lugar, cuántos, tipo, si va de 0 a 1, desde qué byte y si es entero; y los bytes por vértice
+    L: [[[0, 3, SHORT, false, 0], [1, 2, UB, false, 6, 1], [2, 2, US, true, 8], [3, 2, SHORT, false, 12], [4, 1, BYTE, false, 16], [5, 1, UB, false, 17, 1]], 20],
+    V: [[[0, 3, SHORT, false, 0], [1, 3, UB, true, 8], [2, 1, BYTE, false, 11], [3, 2, UB, false, 12, 1], [4, 1, UB, false, 14, 1], [5, 1, UB, false, 15, 1]], 16],
+    H: [[[0, 3, SHORT, false, 0], [1, 4, UB, true, 8], [2, 3, UB, true, 12], [3, 1, UB, false, 6, 1]], 16],
+    G: [[[0, 3, SHORT, false, 0], [1, 2, UB, false, 6, 1]], 8],
+  };
+
+  // ------------------------------------------------ la placa termina de compilar cada programa la primera vez que dibuja con él. Mientras viaja
+  // el resto se usa cada uno, de a uno por turno, con un triángulo vacío: si no, todo eso caería junto en el primer cuadro
+  {
+    const blanco = (tx, sueltos) => { const f = gl.createFramebuffer(); gl.bindFramebuffer(gl.FRAMEBUFFER, f); if (tx) gl.framebufferTexture2D(gl.FRAMEBUFFER, gl.COLOR_ATTACHMENT0, gl.TEXTURE_2D, tx, 0); for (const [donde, r] of sueltos) gl.framebufferRenderbuffer(gl.FRAMEBUFFER, donde, gl.RENDERBUFFER, r); return f; };
+    const suelto = (fmt) => { const r = gl.createRenderbuffer(); gl.bindRenderbuffer(gl.RENDERBUFFER, r); gl.renderbufferStorageMultisample(gl.RENDERBUFFER, Math.min(4, gl.getParameter(gl.MAX_SAMPLES)), fmt, 8, 8); return r; };
+    const chica = gl.createTexture(); gl.bindTexture(gl.TEXTURE_2D, chica); gl.texStorage2D(gl.TEXTURE_2D, 1, gl.RGBA8, 8, 8);
+    const escena = blanco(null, [[gl.COLOR_ATTACHMENT0, suelto(gl.RGBA8)], [gl.DEPTH_ATTACHMENT, suelto(gl.DEPTH_COMPONENT24)]]), paso = blanco(chica, []), nada = gl.createVertexArray();
+    const trazos = gl.createVertexArray(); gl.bindVertexArray(trazos); buf(gl.ARRAY_BUFFER, new Float32Array(10));
+    [[0, 3, 0], [1, 3, 12], [2, 4, 24]].forEach(([l, n, o]) => { gl.enableVertexAttribArray(l); gl.vertexAttribPointer(l, n, gl.FLOAT, false, 40, o); gl.vertexAttribDivisor(l, 1); });
+    const molde = (k) => malla(new ArrayBuffer(FORMA[k][1] * 3), new Uint32Array(3), ...FORMA[k]).a;
+    const pieza = () => gl.drawElements(gl.TRIANGLES, 3, gl.UNSIGNED_INT, 0), tira = () => gl.drawArraysInstanced(gl.TRIANGLE_STRIP, 0, 4, 1), lleno = () => gl.drawArrays(gl.TRIANGLES, 0, 3);
+    const vidrio = [gl.ONE, gl.ONE_MINUS_SRC_ALPHA, gl.ZERO, gl.ONE], tinta = [gl.SRC_ALPHA, gl.ONE_MINUS_SRC_ALPHA, gl.CONSTANT_ALPHA, gl.ONE_MINUS_SRC_ALPHA];
+    for (const [k, donde, a, dibuja, mezcla] of [['L', escena, molde('L'), pieza], ['V', escena, molde('V'), pieza], ['H', escena, molde('H'), pieza], ['G', escena, molde('G'), pieza, vidrio], ['U', escena, nada, tira, vidrio], ['R', escena, trazos, tira, tinta], ['brillo', paso, nada, lleno], ['blur', paso, nada, lleno], ['fin', null, nada, lleno]]) {
+      if (!prog[k]) continue;
+      gl.bindFramebuffer(gl.FRAMEBUFFER, donde); gl.viewport(0, 0, 8, 8); gl.useProgram(prog[k].p); gl.bindVertexArray(a);
+      gl.activeTexture(gl.TEXTURE0); gl.bindTexture(gl.TEXTURE_2D, tex.S);
+      donde === escena ? gl.enable(gl.DEPTH_TEST) : gl.disable(gl.DEPTH_TEST); gl.depthMask(!mezcla);
+      if (mezcla) { gl.enable(gl.BLEND); gl.blendFuncSeparate(...mezcla); } else gl.disable(gl.BLEND);
+      dibuja(); gl.bindVertexArray(null);
+      await respiro();
+    }
+  }
+
+  const D = await datos, M = {}; await respiro();
+  M.L = malla(D.L, D.Li, ...FORMA.L); await respiro();
+  M.V = malla(D.V, D.Vi, ...FORMA.V); await respiro();
+  M.H = malla(D.H, D.Hi, ...FORMA.H); await respiro();
+  M.G = malla(D.G, D.Gi, ...FORMA.G);
   const vacio = gl.createVertexArray();
   for (const k of ['L', 'Li', 'V', 'Vi', 'H', 'Hi', 'G', 'Gi']) D[k] = null;   // ya están en la placa
 
@@ -619,5 +655,5 @@ export async function crearVisor(canvas, { archivos, movil = false, conservar = 
     gl.drawArrays(gl.TRIANGLES, 0, 3);
   }
 
-  return { gl, info: D.info, on, vida, dibujar, proyectar, lineas, camara, lin };
+  return { gl, info: D.info, on, vida, dibujar, proyectar, lineas, camara, lin, respiro };
 }

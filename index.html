@@ -101,8 +101,6 @@
   </script>
 
   <meta name="theme-color" content="#1c251e">
-  <link rel="preload" href="/assets/fuentes/caslon-condensada.woff2" as="font" type="font/woff2" crossorigin>
-  <link rel="preload" href="/assets/fuentes/franklin.woff2" as="font" type="font/woff2" crossorigin>
   <script>
     /* ¿Maqueta en 3D o foto fija? Se decide antes de pintar, para no bajar las dos. */
     (function (w, n) {
@@ -112,11 +110,12 @@
     })(window, navigator);
   </script>
   <link rel="stylesheet" href="/assets/css/sitio.css">
+  <link rel="preload" href="/assets/fuentes/caslon-condensada.woff2" as="font" type="font/woff2" crossorigin>
+  <link rel="preload" href="/assets/fuentes/franklin.woff2" as="font" type="font/woff2" crossorigin>
   <noscript><style>.respuesta[hidden] { display: block !important; }</style></noscript>
   <script src="/assets/js/sitio.js" defer></script>
-  <script src="/assets/js/dibujo-vivo.js" defer></script>
-  <script src="/assets/js/historia.js" type="module"></script>
-  <script src="/assets/js/foto-viva.js" type="module"></script>
+  <!-- al apoyar el dedo en un enlace del sitio, la otra página ya viene en camino -->
+  <script type="speculationrules">{ "prefetch": [{ "where": { "selector_matches": "a[href^='/']" }, "eagerness": "moderate" }] }</script>
 </head>
 <body class="inicio">
   <svg width="0" height="0" style="position:absolute" aria-hidden="true">
