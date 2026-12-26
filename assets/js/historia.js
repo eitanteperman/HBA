@@ -370,6 +370,8 @@ async function empezar() {
   const alLlegar = [lista('ochava2')[0], p3[6], pb[6]];
   const porRespuesta = [[pb[0], pb[3], p1[0]], [...lista('puerta'), ...lista('ochava1')], [p2[1], p1[5], bu[6]], [...lista('ochava3'), p3[1]], [...lista('tambor'), ...lista('tambor_fondo'), ...alto]];
   const entrada = [...lista('puerta'), ...lista('ochava1')];
+  const contestan = new Set(porRespuesta.flat()), vecinas = [...p1, ...p2, ...p3, ...bu, ...lista('ochava2')].filter((id) => !contestan.has(id));   // las que prende el formulario no se tocan
+  const cupula = [...lista('tambor'), ...lista('tambor_fondo'), ...alto], televisores = [bu[1], bu[5], p3[2]];
   let respuestas = [], llegadas = 0;
   const prendidas = new Float32Array(64), destino = new Float32Array(64);
   function ventanas(t, avance) {
@@ -445,10 +447,16 @@ async function empezar() {
     return a;
   };
   /* ---- vida: la gente camina, las persianas suben y bajan, los postigos se mueven y corre un poco de viento.
-     Es el único movimiento que no pide nadie: va a 30 cuadros, se detiene si la maqueta no se ve y también a los dos minutos sin tocar la página */
-  const RITMO = 31, azar = (a, b) => { const x = Math.sin(a * 127.1 + b * 311.7) * 43758.5453; return x - Math.floor(x); };
-  let reloj = 0, viva = !banco || new URLSearchParams(location.search).get('banco') === 'vivo', fina = !modesto && !tactil, medidos = 0, tardo = 0, tocada = 0;
-  const vive = (ahora) => viva && !document.hidden && ahora - tocada < 120000;
+     Es el único movimiento que no pide nadie y nunca se corta mientras la maqueta esté a la vista: si el equipo no llega a los 30 cuadros,
+     o si nadie toca la página en un rato, baja la marcha. Sólo para con la pestaña oculta, fuera de la vista o si se pidió menos movimiento */
+  const MARCHAS = [31, 31, 50, 83];                     // milisegundos por cuadro: con todo el detalle, con menos, a 20 y a 12 por segundo
+  const azar = (a, b) => { const x = Math.sin(a * 127.1 + b * 311.7) * 43758.5453; return x - Math.floor(x); };
+  let reloj = 0, viva = !banco || new URLSearchParams(location.search).get('banco') === 'vivo', medidos = 0, tardo = 0, tocada = 0, bien = 0, paciencia = 12, pulso = 0;
+  const primera = modesto || tactil ? 1 : 0; let marcha = primera;
+  const vive = () => viva && !document.hidden, ritmo = (ahora) => Math.max(MARCHAS[marcha], ahora - tocada > 360000 ? 83 : ahora - tocada > 120000 ? 50 : 0);
+  const nitidez = () => (marcha > 1 ? Math.max(1, escala * 0.8) : escala);
+  // las rachas cruzan la cuadra de izquierda a derecha, a unos 6 metros por segundo: cuánto sopla en cada lugar, de 0 a 1
+  const racha = (x, y) => { const t = reloj - (x - y) * 0.11; return (0.5 + 0.5 * Math.sin(t * 0.83 + 1.3 * Math.sin(t * 0.29))) ** 1.4; };
   // cada persiana decide cada tanto a qué altura quedarse, y va despacio
   const ciclo = (i, cada) => { const t = reloj / cada + azar(i, 1), k = Math.floor(t), d = (n) => (n < 1 ? 0 : tope(azar(i, n + 2) * 1.5 - 0.25)); return mezclar(d(k), d(k + 1), suave(tope(((t - k) * cada) / 3.2))); };
   function andar({ ruta: [ad, at], paso }) {
@@ -460,19 +468,33 @@ async function empezar() {
     return [vuelve ? ad - s : s - at, g];
   }
   function animar() {
-    const { a, b, gente, viento } = v.vida, brisa = suave(tope(reloj / 4));
+    const { a, b, gente, viento, arbol } = v.vida, brisa = suave(tope(reloj / 4)), lejos = tope(1.5 - est.cam.px / 50, 0.7, 1.35);   // de lejos hace falta más viento para que se note
     viento[0] = reloj; viento[1] = brisa;
+    v.info.arboles.forEach(([x, y], i) => {
+      const k = 4 * (i + 1), r = racha(x, y), f = 6.28 * azar(i, 3), w = 1.9 + 0.35 * azar(i, 4), fuerza = brisa * lejos;
+      const va = fuerza * (0.34 * r + (0.1 + 0.16 * r) * (Math.sin(reloj * w + f) + 0.35 * Math.sin(reloj * w * 1.63 + 2 * f))), cruza = fuerza * (0.05 + 0.08 * r) * Math.sin(reloj * w * 0.77 + 3 * f);
+      arbol[k] = 0.707 * (va + cruza); arbol[k + 1] = 0.707 * (cruza - va); arbol[k + 2] = fuerza * (0.4 + 0.6 * r); arbol[k + 3] = f;
+    });
+    // los vecinos: cada tanto se enciende una ventana o se apaga otra. Por encima del corte del paso 4 queda todo a oscuras
+    for (const id of vecinas) {
+      const cada = 42 + 30 * azar(id, 7), t = reloj / cada + azar(id, 8), n = Math.floor(t), s = (t - n) * cada, o = v.on[id];
+      v.on[id] = o + (1 - 2 * o) * brisa * suave(tope(s / 0.6)) * (1 - suave(tope((s - 7 - 9 * azar(id, n + 9)) / 0.6))) * (altura[id] > est.nivel ? 1 - est.linea : 1);
+    }
+    // de noche, arriba, donde no llegan los árboles ni la gente: la linterna de la cúpula respira y en algún ambiente hay un televisor
+    for (const id of cupula) v.on[id] *= 1 - 0.2 * brisa * (1 + Math.sin(reloj * 1.3));
+    for (const id of televisores) v.on[id] *= 1 - 0.22 * brisa * (1 + Math.sin(reloj * 2.9 + id) * Math.sin(reloj * 1.7 + 2 * id));
     let n = 0, hojas = 0;
     v.info.grupos.forEach((q, i) => {
       if (!q) return;
       const k = i * 4;
       b[k + 3] = 1;
-      if (q.t === 'persiana') a[k + 2] = q.alto * 0.8 * ciclo(i, 11 + 7 * azar(i, 0));
-      else if (q.t === 'hoja') { const par = 100 + (hojas++ >> 1); b[k] = q.x; b[k + 1] = q.y; a[k + 3] = q.a * (0.85 * ciclo(par, 13 + 8 * azar(par, 0)) + brisa * (0.05 + 0.05 * Math.sin(reloj * 0.9 + i * 1.7))); }
+      if (q.t === 'persiana') a[k + 2] = q.alto * 0.8 * ciclo(i, 8 + 5 * azar(i, 0));
+      else if (q.t === 'hoja') { const par = 100 + (hojas++ >> 1); b[k] = q.x; b[k + 1] = q.y; a[k + 3] = q.a * (0.85 * ciclo(par, 9 + 6 * azar(par, 0)) + brisa * (0.04 + 0.12 * racha(q.x, q.y)) * (1 + Math.sin(reloj * 1.5 + i * 1.7))); }
       else {
-        const [s, g] = andar(q), x = s * q.mira * Math.cos(q.a), y = s * q.mira * Math.sin(q.a), f = (s / 0.62) * Math.PI;
-        a[k] = x; a[k + 1] = y; a[k + 2] = 0.03 * Math.abs(Math.sin(f)); a[k + 3] = g;
-        b[k] = q.x; b[k + 1] = q.y; b[k + 2] = q.a; if (q.paso) b[k + 3] = 0.25 + 0.75 * Math.abs(Math.cos(f));
+        // el que estaba parado en la senda ahora cruza: de la vereda al borde de la maqueta y vuelta
+        const [s, g] = andar(q.ruta[1] ? q : { ruta: [3.6, 2.1] }), x = s * q.mira * Math.cos(q.a), y = s * q.mira * Math.sin(q.a), f = (s / 0.62) * Math.PI;
+        a[k] = x; a[k + 1] = y; a[k + 2] = 0.03 * Math.abs(Math.sin(f)) - 0.17 * suave(tope((-2.72 - q.y - y) / 0.3)); a[k + 3] = g;
+        b[k] = q.x; b[k + 1] = q.y; b[k + 2] = q.a; b[k + 3] = q.paso ? 0.25 + 0.75 * Math.abs(Math.cos(f)) : 1 + (q.alto < 1 ? 0.2 : 0.9) * Math.abs(Math.sin(f));
         gente.set([q.x + x, q.y + y, q.alto], n++ * 3);
       }
     });
@@ -480,11 +502,17 @@ async function empezar() {
 
   function cuadro(ahora) {
     pedido = 0;
-    if (calma && ult && ahora - ult < RITMO - 6) { pedido = requestAnimationFrame(cuadro); return; }
+    const cada = ritmo(ahora);
+    if (cada !== pulso) { pulso = cada; medidos = tardo = 0; }
+    if (calma && ult && ahora - ult < cada - 6) { pedido = requestAnimationFrame(cuadro); return; }
     if (calma && ult && ahora - ult < 1000) {
-      // si no llega a los 30 cuadros, primero dibuja con menos detalle; si ni así, la maqueta queda quieta
+      // si no llega, baja la marcha; si después anda holgada un buen rato, prueba con la anterior, cada vez con más paciencia
       tardo += ahora - ult;
-      if (++medidos >= 40) { if (tardo / medidos > 46) { if (fina) fina = false; else viva = false; } medidos = tardo = 0; }
+      if (++medidos >= 40) {
+        if (tardo / medidos > cada * 1.48) { if (marcha < 3) { marcha++; paciencia *= 2; } bien = 0; }
+        else if (marcha > primera && ++bien >= paciencia) { marcha--; bien = 0; }
+        medidos = tardo = 0;
+      }
     }
     const dt = ult ? Math.min(0.06, (ahora - ult) / 1000) : 0.016;
     const ms = ult ? ahora - ult : 0;
@@ -497,7 +525,7 @@ async function empezar() {
       cuadros = suma = 0;
     }
     ult = ahora; mov = 0;
-    if (vive(ahora)) reloj += dt;
+    if (vive()) reloj += Math.min(0.12, ms / 1000 || 0.016);
     const k = 1 - Math.exp(-dt * 7.5), kl = 1 - Math.exp(-dt * 5), ks = 1 - Math.exp(-dt * 3);
     for (const c in meta.cam) est.cam[c] = ir(est.cam[c], meta.cam[c], k);
     est.foco = ir(est.foco, meta.foco, k); est.par = ir(est.par, meta.par, k); est.lineas = ir(est.lineas, meta.lineas, 1 - Math.exp(-dt * 2.2));
@@ -507,9 +535,9 @@ async function empezar() {
     if (meta.toma === 'noche' && noche < 1) { noche = Math.min(1, noche + dt / CUOTAS); ventanas('noche', noche); mov = 1; }
     puntero.ax = ir(puntero.ax, puntero.x, ks); puntero.ay = ir(puntero.ay, puntero.y, ks);
     for (let i = 0; i < 64; i++) { const d = destino[i] - prendidas[i]; if (d) { mov = Math.max(mov, Math.abs(d)); prendidas[i] = Math.abs(d) < 0.004 ? destino[i] : prendidas[i] + d * (1 - Math.exp(-dt * 6)); } }
-    if (!dibujar(calma && fina ? Q.fin : escala, calma && fina)) return;
+    if (!dibujar(calma && !marcha ? Q.fin : nitidez(), calma && !marcha)) return;
     if (mov > 0.004) { calma = false; pedido = requestAnimationFrame(cuadro); }
-    else if (vive(ahora)) { calma = true; pedido = requestAnimationFrame(cuadro); }
+    else if (vive()) { calma = true; pedido = requestAnimationFrame(cuadro); }
     else { ult = 0; calma = false; clearTimeout(reposo); reposo = setTimeout(() => { if (!pedido && !document.hidden) dibujar(Q.fin); }, 60); }
   }
   const saltar = () => { est = copia(meta); prendidas.set(destino); };
@@ -534,7 +562,7 @@ async function empezar() {
   alLlegar.forEach((_, i) => setTimeout(() => { llegadas = i + 1; pedir(); }, 1400 + i * 1500));
 
   if (banco) window.HBA = {
-    get v() { return v; }, vivir(t) { reloj = t; if (est) dibujar(Q.fin); }, get reloj() { return reloj; }, get viva() { return viva; }, get escala() { return escala; }, TOMAS, encuadrar, get est() { return est; }, get puntos() { return puntos; }, get paradas() { return paradas; }, get secciones() { return secciones; }, irAlPaso, set suelto(x) { suelto = x; },
+    get v() { return v; }, vivir(t) { reloj = t; if (est) dibujar(Q.fin); }, get reloj() { return reloj; }, get viva() { return viva; }, get escala() { return escala; }, get marcha() { return marcha; }, TOMAS, encuadrar, get est() { return est; }, get puntos() { return puntos; }, get paradas() { return paradas; }, get secciones() { return secciones; }, irAlPaso, set suelto(x) { suelto = x; },
     ir(y) { scrollTo({ top: y, behavior: 'instant' }); meta = objetivo(y); if (meta.toma === 'noche') ventanas('noche', (noche = 1)); saltar(); acomodar(y); dibujar(Q.fin); },
     foto(id, w, h, cam, esc = 2, avance = 1) { W = w; H = h; canvas.width = w; canvas.height = h; const T = TOMAS[id]; ventanas(id, avance); prendidas.set(destino); est = { ...copia(T.luz), cam: cam.w ? encuadrar({ ...T, ...cam }, cam) : camara({ ...T, ...cam }, cam.px, cam.cx, cam.cy), foco: T.foco, par: 0, corte: 0, lineas: T.lineas || SIN }; dibujar(esc); return canvas.toDataURL('image/png'); },
   };

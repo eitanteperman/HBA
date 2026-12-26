@@ -8,7 +8,7 @@
  * Se dibuja únicamente cuando algo cambió.
  */
 
-const LUCES = 64, GRUPOS = 40, GENTE = 6;
+const LUCES = 64, GRUPOS = 40, GENTE = 6, HUMO = 54;
 
 const COMUN = `#version 300 es
 precision highp float;
@@ -23,16 +23,36 @@ uniform vec3 u_mat[24];
 /* lo que se mueve: persianas que suben, postigos que giran, gente que camina. a: cuánto se corre y gira; b: bisagra, rumbo y largo del paso */
 const MUEVE = `
 uniform vec4 u_ga[${GRUPOS}], u_gb[${GRUPOS}];
+uniform vec2 u_viento;                                  // tiempo y fuerza
 vec3 mover(vec3 p, uint g) {
   if (g == 0u) return p;
+  if (g == 32u) {                                       // toldos: la tela se infla y el faldón ondea
+    float k = clamp(-min(p.x, p.y) / 1.15, 0., 1.), l = p.x - p.y, t = u_viento.x;
+    float n = floor((l + 4.) / 9.);                     // cada toldo entero va junto: si se torciera, el revés asomaría por el derecho
+    p.xy += u_viento.y * step(p.z, 2.45) * .035 * sin(t * 5.2 - l * 4.);
+    p.z += u_viento.y * k * k * (.055 * sin(t * 1.9 + n) + .022 * sin(t * 4.3 - n * 2.2));
+    return p;
+  }
   vec4 a = u_ga[g], b = u_gb[g];
   p.xy -= b.xy;
   vec2 r = vec2(cos(b.z), sin(b.z));
   p.xy += r * dot(p.xy, r) * (b.w - 1.) * clamp((.92 - p.z) * 1.6, 0., 1.) * step(.016, p.z);   // las piernas se abren y se cierran
   float c = cos(a.w), s = sin(a.w);
   p.xy = mat2(c, s, -s, c) * p.xy + b.xy + a.xy;
-  if (p.z > .016) p.z += a.z;
+  if (p.z > .016 || a.z < 0.) p.z += a.z;               // al bajar a la calle, baja con peana y todo
   return p;
+}
+`;
+
+/* el viento en los árboles. Cada uno trae ya resuelto en qué está (cuánto lo inclina la racha que le pasa por encima): acá se dobla,
+   casi nada abajo y todo en la copa, y cada rama va un poco por su lado */
+const VIENTO = `
+uniform vec4 u_arbol[7];                                // hacia dónde se inclina la copa, en metros, y cuánta racha le toca
+vec3 doblar(vec3 p, vec4 a, float t) {
+  float h = clamp(p.z / 7., 0., 1.05), r = a.z * smoothstep(1.8, 5.5, p.z);
+  p.xy += a.xy * h * h;
+  p.z -= dot(a.xy, a.xy) * h * h * .12;
+  return p + r * vec3(.085, .085, .075) * sin(vec3(2.3, 1.9, 2.7) * t + p.yzx * vec3(1.1, .9, 1.3) + p.zxy * .6 + a.w);
 }
 `;
 
@@ -128,7 +148,7 @@ void main() {
     alb *= 1. + (ruido(q * 2.3) - .5) * .05;
   }
   vec3 l = vec3(texture(u_S, v_uv).r, texture(u_A, v_uv).r, texture(u_W, v_uv).r);
-  if (v_p.z > -.02 && v_p.z < 1.8 && mt != 15) {       // la sombra de los que caminan, sobre lo que tengan al lado
+  if (v_p.z > -.2 && v_p.z < 1.8 && mt != 15) {       // la sombra de los que caminan, sobre lo que tengan al lado
     vec2 h = normalize(u_haciasol.xy); float sube = u_haciasol.z / length(u_haciasol.xy);
     for (int i = 0; i < ${GENTE}; i++) {
       vec2 d = u_gente[i].xy - v_p.xy;
@@ -146,16 +166,19 @@ void main() {
   o_c = vec4(agx(c * u_exp), coc(v_d));
 }`;
 
-const V_V = COMUN + MUEVE + `
+const V_V = COMUN + MUEVE + VIENTO + `
 layout(location=0) in vec3 a_p;
 layout(location=1) in vec3 a_l;
 layout(location=2) in float a_t;
 layout(location=3) in uvec2 a_mb;
 layout(location=4) in uint a_g;
+layout(location=5) in uint a_v;                         // qué le hace el viento: 1 a 6, madera de ese árbol; 7, cortina
 out vec3 v_p, v_l; out float v_d;
 out vec3 v_alb; out float v_on, v_e;
 void main() {
   v_p = mover(a_p * .002, a_g); v_l = a_l;
+  if (a_v == 7u) v_p.xy += u_viento.y * .034 * vec2(1, -1) * sin(u_viento.x * 1.15 + v_p.z * 1.4 + (v_p.x - v_p.y) * 1.9);
+  else if (a_v > 0u) v_p = doblar(v_p, u_arbol[a_v], u_viento.x);
   int m = int(a_mb.x);
   v_alb = u_mat[m] * (1. + a_t * .001); v_on = u_on[int(a_mb.y)];
   v_e = m == 21 ? v_on : 0.;
@@ -173,21 +196,22 @@ void main() {
   o_c = vec4(agx(c * u_exp), coc(v_d));
 }`;
 
-const V_H = COMUN + `
+const V_H = COMUN + VIENTO + `
 layout(location=0) in vec3 a_p;
 layout(location=1) in vec4 a_f;
 layout(location=2) in vec3 a_r;
+layout(location=3) in uint a_v;
 uniform vec2 u_viento;                                  // tiempo y fuerza
 out vec3 v_p; out float v_d;
 out vec3 v_f, v_r, v_alb; out float v_on;
 void main() {
   v_p = a_p * .002; v_f = a_f.rgb; v_r = a_r;
-  // una racha que cruza la cuadra, el vaivén de la copa y el temblor de cada hoja
-  float t = u_viento.x, q = dot(v_p.xy, vec2(.31, .23)), alto = u_viento.y * smoothstep(2.2, 6.5, v_p.z);
-  float racha = .55 + .45 * sin(t * .43 - q * .6), va = sin(t * 1.25 - q) * .6 + sin(t * 2.1 - q * 1.7 + v_p.z * .5) * .4;
-  v_p += alto * racha * vec3(.13 * va + .05, .07 * va, .03 * sin(t * 1.7 + v_p.x * 1.9 + v_p.y * 1.3));
-  v_p += u_viento.y * (.4 + .6 * racha) * .022 * sin(vec3(5.3, 4.7, 6.1) * t + a_f.a * vec3(61., 83., 47.) + a_p * .013);
-  v_alb = u_mat[12] * mix(vec3(.86, .88, .84), vec3(1.14, 1.12, 1.08), a_f.a);
+  // la copa se inclina con la racha, las ramas van cada una por su lado y cada hoja tiembla y gira sobre sí misma
+  vec4 a = u_arbol[a_v]; float t = u_viento.x, ola = sin(t * 3.1 - dot(v_p, vec3(1.05, -1.05, .35)) + a.w);
+  v_p = doblar(v_p, a, t);
+  vec3 f = vec3(7.3, 6.1, 8.2) * t + a_f.a * vec3(61., 83., 47.);
+  v_p += a.z * .035 * sin(f) + a.z * .03 * sin(f.zxy * .8 + 1.57 * float(gl_VertexID & 3));
+  v_alb = u_mat[12] * mix(vec3(.86, .88, .84), vec3(1.14, 1.12, 1.08), a_f.a) * (1. + a.z * .2 * ola);   // el envés, más claro, que se da vuelta al pasar la racha
   v_on = u_on[0];
   gl_Position = u_vp * vec4(v_p, 1.);
   v_d = dot(v_p - u_ojo, u_eje);
@@ -233,6 +257,33 @@ void main() {
   vec3 c = e * f * 3.2;
   vec3 q = agx(c * u_exp);
   o_c = vec4(q, clamp(f * 1.6 + .05, 0., 1.));
+}`;
+
+/* el humo de dos chimeneas: lo único que se mueve en lo más alto, cuando el encuadre no muestra ni árboles ni gente. Bocanadas sin modelo, salen del número de orden */
+const V_U = COMUN + `
+uniform vec2 u_viento;
+out vec3 v_p; out vec2 v_q; out float v_a;
+void main() {
+  int n = ${HUMO / 2}; float i = float(gl_InstanceID % n), otra = float(gl_InstanceID / n), t = u_viento.x;
+  float k = fract(t / 8.5 + (i + otra * .5) / float(n)), n0 = floor(t / 8.5 + (i + otra * .5) / float(n)) * 7. + i * 2.4 + otra * 3.;
+  v_q = vec2(gl_VertexID & 1, gl_VertexID >> 1) * 2. - 1.;
+  v_p = mix(vec3(3.6, 11.2, 23.6), vec3(16.9, 4.4, 23.6), otra);
+  float lado = k * k * (2.3 + .9 * sin(t * .5 + otra)) + .3 * k * sin(t * 1.1 - k * 7. + otra * 2.);
+  v_p += vec3(.707 * lado, -.707 * lado, 5.4 * k * (1. - .25 * k)) + k * .28 * sin(vec3(n0, n0 * 1.7, n0 * 2.3));
+  float R = .12 + .72 * k;
+  v_p += (vec3(u_eje.y, -u_eje.x, 0) * v_q.x + vec3(0, 0, v_q.y)) * R;
+  v_a = u_viento.y * smoothstep(0., .08, k) * pow(1. - k, 1.6);
+  gl_Position = u_vp * vec4(v_p, 1.);
+}`;
+const F_U = `#version 300 es
+precision highp float;
+in vec3 v_p; in vec2 v_q; in float v_a;
+${LUZ}
+void main() {
+  float d = max(0., 1. - dot(v_q, v_q)), a = v_a * d * d * .27;
+  float bajo = 1. - smoothstep(u_nivel - .10, u_nivel + .10, v_p.z);
+  vec3 c = u_cS * mix(u_sol.y, u_sol.x, bajo) * .42 + u_cA * mix(u_cie.y, u_cie.x, bajo) * 1.5 + u_cW * .012;
+  o_c = vec4(agx(c * u_exp) * a, a);
 }`;
 
 /* líneas de plano: grosor constante en píxeles, con remates y trazo que avanza */
@@ -340,7 +391,7 @@ export async function crearVisor(canvas, { archivos, movil = false, conservar = 
   // ------------------------------------------------ programas (sin frenar el hilo principal)
   const par = gl.getExtension('KHR_parallel_shader_compile');
   const fuentes = {
-    L: [V_L, F_L], V: [V_V, F_V], H: [V_H, F_H], G: [V_G, F_G], R: [V_R, F_R],
+    L: [V_L, F_L], V: [V_V, F_V], H: [V_H, F_H], G: [V_G, F_G], U: [V_U, F_U], R: [V_R, F_R],
     brillo: [V_P, F_BRILLO], blur: [V_P, F_BLUR], fin: [V_P, F_FIN],
   };
   const prog = {};
@@ -409,8 +460,8 @@ export async function crearVisor(canvas, { archivos, movil = false, conservar = 
   const { SHORT, UNSIGNED_BYTE: UB, BYTE, UNSIGNED_SHORT: US } = gl;
   const M = {};
   M.L = malla(D.L, D.Li, [[0, 3, SHORT, false, 0], [1, 2, UB, false, 6, 1], [2, 2, US, true, 8], [3, 2, SHORT, false, 12], [4, 1, BYTE, false, 16], [5, 1, UB, false, 17, 1]], 20); await respiro();
-  M.V = malla(D.V, D.Vi, [[0, 3, SHORT, false, 0], [1, 3, UB, true, 8], [2, 1, BYTE, false, 11], [3, 2, UB, false, 12, 1], [4, 1, UB, false, 14, 1]], 16); await respiro();
-  M.H = malla(D.H, D.Hi, [[0, 3, SHORT, false, 0], [1, 4, UB, true, 8], [2, 3, UB, true, 12]], 16); await respiro();
+  M.V = malla(D.V, D.Vi, [[0, 3, SHORT, false, 0], [1, 3, UB, true, 8], [2, 1, BYTE, false, 11], [3, 2, UB, false, 12, 1], [4, 1, UB, false, 14, 1], [5, 1, UB, false, 15, 1]], 16); await respiro();
+  M.H = malla(D.H, D.Hi, [[0, 3, SHORT, false, 0], [1, 4, UB, true, 8], [2, 3, UB, true, 12], [3, 1, UB, false, 6, 1]], 16); await respiro();
   M.G = malla(D.G, D.Gi, [[0, 3, SHORT, false, 0], [1, 2, UB, false, 6, 1]], 8);
   const vacio = gl.createVertexArray();
   for (const k of ['L', 'Li', 'V', 'Vi', 'H', 'Hi', 'G', 'Gi']) D[k] = null;   // ya están en la placa
@@ -493,7 +544,7 @@ export async function crearVisor(canvas, { archivos, movil = false, conservar = 
     return [((m[0] * p[0] + m[4] * p[1] + m[8] * p[2] + m[12]) / w * 0.5 + 0.5) * camW, (0.5 - (m[1] * p[0] + m[5] * p[1] + m[9] * p[2] + m[13]) / w * 0.5) * camH];
   };
 
-  const on = new Float32Array(LUCES), vida = { a: new Float32Array(GRUPOS * 4), b: new Float32Array(GRUPOS * 4), gente: new Float32Array(GENTE * 3), viento: [0, 0] };
+  const on = new Float32Array(LUCES), vida = { a: new Float32Array(GRUPOS * 4), b: new Float32Array(GRUPOS * 4), gente: new Float32Array(GENTE * 3), viento: [0, 0], arbol: new Float32Array(28) };
 
   function dibujar(e, W, H, escala, quieta = true) {                   // W,H en píxeles CSS; escala = píxeles reales por píxel CSS de la escena
     const w = Math.max(2, Math.round(W * escala)), h = Math.max(2, Math.round(H * escala));
@@ -520,6 +571,7 @@ export async function crearVisor(canvas, { archivos, movil = false, conservar = 
       if (u.u_ga) { gl.uniform4fv(u.u_ga, vida.a); gl.uniform4fv(u.u_gb, vida.b); }
       if (u.u_gente) { gl.uniform3fv(u.u_gente, vida.gente); gl.uniform3fv(u.u_haciasol, D.info.sol); }
       if (u.u_viento) gl.uniform2fv(u.u_viento, vida.viento);
+      if (u.u_arbol) gl.uniform4fv(u.u_arbol, vida.arbol);
       return u;
     };
     let u = usar(prog.L);
@@ -530,6 +582,7 @@ export async function crearVisor(canvas, { archivos, movil = false, conservar = 
     gl.enable(gl.BLEND); gl.depthMask(false);
     gl.blendFuncSeparate(gl.ONE, gl.ONE_MINUS_SRC_ALPHA, gl.ZERO, gl.ONE);
     usar(prog.G); gl.bindVertexArray(M.G.a); gl.drawElements(gl.TRIANGLES, M.G.n, gl.UNSIGNED_INT, 0);
+    if (vida.viento[1] > 0) { usar(prog.U); gl.bindVertexArray(vacio); gl.drawArraysInstanced(gl.TRIANGLE_STRIP, 0, 4, HUMO); }
     if (nLineas && e.lineas > 0.001) {
       const R = prog.R; gl.useProgram(R.p);
       gl.uniformMatrix4fv(R.u.u_vp, false, m); gl.uniform2f(R.u.u_px, 2 / w, 2 / h); gl.uniform1f(R.u.u_g, escala * 1.15); gl.uniform1f(R.u.u_alfa, e.lineas);
