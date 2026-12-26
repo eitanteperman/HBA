@@ -200,8 +200,10 @@ def ventana(g, fr, ac, z0, w, h, bay, d=0.0, prof=0.30, flecha=0.0, hojas=2, tra
             pr += [(0.0, zz), (0.022, zz + 0.018), (0.022, zz + (ztop - zp) / n - 0.012)]
         pr.append((0.0, ztop))
         pr = [(dv + 0.17 + p, z) for p, z in pr]
+        g.mueve(t='persiana', alto=round(ztop - zp, 3))
         g.extr(fr, a0 + 0.02, a1 - 0.02, pr, POSTIGO, bay, 0.9)
         g.cajita(fr, a0 + 0.02, a1 - 0.02, zp - 0.05, zp, dv + 0.16, dv + 0.21, POSTIGO, bay, 'fb')
+        g.mueve()
     if cortina == 'par':
         ww = w * 0.33
         visillo(g, fr, a0 + 0.02, a0 + ww, z0 + .02, ztop - .02, dv - 0.05, bay, 4)
@@ -799,13 +801,23 @@ def postigos(g, fr, ac, w, z0, h, bay, rng):
     """Celosías de madera: abiertas contra el muro o entornadas."""
     lw = .40
     est = rng.choice(['abierto', 'abierto', 'abierto', 'entornado'])
+
+    def gira(a, d, s, tope):
+        """Bisagra en (a, d); s: para qué lado queda la hoja. El ángulo positivo la despega del muro."""
+        o, u, n = fr.P(a, 0, d), fr.P(a + s, 0, d), fr.P(a, 0, d + 1)
+        p, q = u - o, n - o
+        g.mueve(t='hoja', x=round(float(o[0]), 3), y=round(float(o[1]), 3), a=round(tope * float(np.sign(p[0] * q[1] - p[1] * q[0])), 2))
+
     for s in (-1, 1):
         if est == 'abierto':
             x0 = ac + s * (w / 2 + .15 + .02) if s > 0 else ac - w / 2 - .17 - lw
+            gira(x0 if s > 0 else x0 + lw, .075, s, .9)
             hoja_postigo(g, fr, x0, x0 + lw, z0 + .03, z0 + h, .075, bay)
         else:
             x0 = ac + .01 if s > 0 else ac - w / 2 + .02
+            gira(x0 + w / 2 - .03 if s > 0 else x0, -.10, -s, .95)
             hoja_postigo(g, fr, x0, x0 + w / 2 - .03, z0 + .03, z0 + h - .02, -.10, bay)
+        g.mueve()
 
 
 def hoja_postigo(g, fr, a0, a1, z0, z1, d, bay):
@@ -1522,15 +1534,19 @@ SIL = {
 }
 
 
-def persona(g, tipo, x, y, ang, k=1.0, espejo=False):
+def persona(g, tipo, x, y, ang, k=1.0, espejo=False, ruta=None):
+    """ruta: hasta dónde camina para cada lado, en metros, siguiendo (hacia adelante, hacia atrás) su propia dirección."""
     t = np.array([math.cos(ang), math.sin(ang)])
     fr = Frente(np.array([x, y]) - t * 2, np.array([x, y]) + t * 2)
+    if ruta:
+        g.mueve(t='gente', x=x, y=y, a=round(ang, 4), mira=-1 if espejo else 1, paso=int(tipo == 'caminando'), alto=round(max(z for _, z in SIL[tipo]) * k, 2), ruta=ruta)
     cont = [((-a if espejo else a) * k + 2, z * k + .012) for a, z in SIL[tipo]]
     if espejo:
         cont = cont[::-1]
     g.placa(fr, cont, -.022, .022, GENTE, 0, dorso=True)
     r = .17 * k
     g.torno((x, y), [(r, .0), (r, .012), (.0, .0125)], GENTE, 0, 14, suave=False)
+    g.mueve()
 
 
 def farol(g, V, x, y, b):
@@ -1549,7 +1565,7 @@ ARBOLES = [  # x, y, escala, giro, modelo
 ]
 
 
-def equipamiento(g, V):
+def equipamiento(g, V, gente=True):
     for x, y in ((-1.9, 1.35), (1.35, -1.9)):
         b = V.nuevo('farol_calle', v3(x, y, 3.5))
         farol(g, V, x, y, b)
@@ -1557,25 +1573,29 @@ def equipamiento(g, V):
         # cazuela
         s = .52
         g.cuad4(v3(x - s, y - s, .006), v3(x + s, y - s, .006), v3(x + s, y + s, .006), v3(x - s, y + s, .006), TRONCO, 0, .8)
-    persona(g, 'caminando', -1.05, 5.6, math.radians(-90 + 8))
-    persona(g, 'vestido', -.75, 6.35, math.radians(-90 + 4), .97)
-    persona(g, 'caminando', 6.3, -1.0, math.radians(4), 1.0, True)
-    persona(g, 'perro', 5.35, -1.12, math.radians(2), 1.0, True)
-    persona(g, 'vestido', 12.2, -.85, math.radians(-6), 1.0)
-    persona(g, 'parado', 2.2, -4.9, math.radians(80), 1.0)
+    if not gente:
+        return
+    persona(g, 'caminando', -1.05, 5.6, math.radians(-90), ruta=[3.0, 15.6])
+    persona(g, 'vestido', -.75, 6.35, math.radians(-90), .97, ruta=[3.0, 15.6])
+    persona(g, 'caminando', 6.3, -1.0, 0, 1.0, True, ruta=[2.4, 14.2])
+    persona(g, 'perro', 5.35, -1.12, 0, 1.0, True, ruta=[2.4, 14.2])
+    persona(g, 'vestido', 12.2, -.5, 0, 1.0, ruta=[8.6, 7.4])
+    persona(g, 'parado', 2.2, -4.9, math.radians(80), 1.0, ruta=[0, 0])
 
 
-def construir():
+def construir(linderos=True, gente=True):
+    """linderos: las dos casas lisas de al lado · gente: las figuras. En el sitio caminan, así que la luz del suelo se calcula sin ellas."""
     g = Geo(7)
     V = Vanos()
     planta_baja(g, V)
     pisos(g, V)
     remate(g, V)
     cuerpo(g)
-    vecinos(g)
+    if linderos:
+        vecinos(g)
     suelo(g)
     chapa(g)
-    equipamiento(g, V)
+    equipamiento(g, V, gente)
     g.vanos = V.lista
     g.arboles = [arbol_modelo(3), arbol_modelo(11)]
     return g

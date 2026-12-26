@@ -74,6 +74,7 @@ class Geo:
         self.focos = []      # luces reales (sólo para calcular)
         self.vanos = {}      # id -> centro del vano
         self.rng = np.random.default_rng(semilla)
+        self.grupos, self.grupo = [None], 0             # lo que en el sitio se mueve: persianas, postigos y gente
 
     @contextmanager
     def aparte(self, semilla=41):
@@ -88,7 +89,7 @@ class Geo:
         P = np.asarray(P, float)
         if tono is None:
             tono = float(self.rng.normal(0, 0.011))
-        self.L.append(dict(P=P, mat=mat, bay=bay, dens=dens, suave=suave, tono=tono))
+        self.L.append(dict(P=P, mat=mat, bay=bay, dens=dens, suave=suave, tono=tono, grupo=self.grupo))
 
     def cuad(self, fr, a0, a1, z0, z1, d, mat, bay=0, dens=1.0):
         if a1 - a0 < 1e-4 or z1 - z0 < 1e-4:
@@ -161,10 +162,16 @@ class Geo:
             self.grilla(P, mat, bay, dens)
 
     # ------------------------------------------------------------------ V
+    def mueve(self, **dato):
+        """Lo que se dibuje de acá en más se mueve junto; sin datos, vuelve a quedar fijo."""
+        if dato:
+            self.grupos.append(dato)
+        self.grupo = len(self.grupos) - 1 if dato else 0
+
     def pieza(self, v, f, mat, bay=0, suave=False, tono=None):
         if tono is None:
             tono = float(self.rng.normal(0, 0.011))
-        self.V.append(dict(v=np.asarray(v, float), f=f, mat=mat, bay=bay, suave=suave, tono=tono))
+        self.V.append(dict(v=np.asarray(v, float), f=f, mat=mat, bay=bay, suave=suave, tono=tono, grupo=self.grupo))
 
     def poligono(self, pts, mat, bay=0, invertir=False):
         """Polígono plano simple (triangulado por orejas)."""

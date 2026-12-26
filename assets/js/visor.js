@@ -8,7 +8,7 @@
  * Se dibuja únicamente cuando algo cambió.
  */
 
-const LUCES = 64;
+const LUCES = 64, GRUPOS = 40, GENTE = 6;
 
 const COMUN = `#version 300 es
 precision highp float;
@@ -18,6 +18,22 @@ uniform vec3 u_ojo;
 uniform vec3 u_eje;
 uniform float u_on[${LUCES}];
 uniform vec3 u_mat[24];
+`;
+
+/* lo que se mueve: persianas que suben, postigos que giran, gente que camina. a: cuánto se corre y gira; b: bisagra, rumbo y largo del paso */
+const MUEVE = `
+uniform vec4 u_ga[${GRUPOS}], u_gb[${GRUPOS}];
+vec3 mover(vec3 p, uint g) {
+  if (g == 0u) return p;
+  vec4 a = u_ga[g], b = u_gb[g];
+  p.xy -= b.xy;
+  vec2 r = vec2(cos(b.z), sin(b.z));
+  p.xy += r * dot(p.xy, r) * (b.w - 1.) * clamp((.92 - p.z) * 1.6, 0., 1.) * step(.016, p.z);   // las piernas se abren y se cierran
+  float c = cos(a.w), s = sin(a.w);
+  p.xy = mat2(c, s, -s, c) * p.xy + b.xy + a.xy;
+  if (p.z > .016) p.z += a.z;
+  return p;
+}
 `;
 
 const LUZ = `
@@ -54,16 +70,17 @@ vec3 luz(vec3 alb, vec3 l, float on, vec3 p) {
 }
 `;
 
-const V_L = COMUN + `
+const V_L = COMUN + MUEVE + `
 layout(location=0) in vec3 a_p;
 layout(location=1) in uvec2 a_mb;
 layout(location=2) in vec2 a_uv;
 layout(location=3) in vec2 a_q;
 layout(location=4) in float a_t;
+layout(location=5) in uint a_g;
 out vec3 v_p; out vec2 v_uv, v_q; out float v_d;
 out vec3 v_alb; out float v_on, v_m;
 void main() {
-  v_p = a_p * .002; v_uv = a_uv; v_q = a_q * .005;
+  v_p = mover(a_p * .002, a_g); v_uv = a_uv; v_q = a_q * .005;
   int m = int(a_mb.x); v_m = float(m); v_alb = u_mat[m] * (1. + a_t * .001); v_on = u_on[int(a_mb.y)];
   gl_Position = u_vp * vec4(v_p, 1.);
   v_d = dot(v_p - u_ojo, u_eje);
@@ -76,6 +93,8 @@ uniform sampler2D u_S, u_A, u_W;
 in vec3 v_p; in vec2 v_uv, v_q; in float v_d;
 in vec3 v_alb; in float v_on, v_m;
 ${LUZ}
+uniform vec3 u_haciasol;
+uniform vec3 u_gente[${GENTE}];                          // dónde está parado cada uno y cuánto mide
 float azar(vec2 p) { p = fract(p * vec2(123.34, 456.21)); p += dot(p, p + 45.32); return fract(p.x * p.y); }
 float ruido(vec2 p) {
   vec2 i = floor(p), f = fract(p); f = f * f * (3. - 2. * f);
@@ -109,6 +128,16 @@ void main() {
     alb *= 1. + (ruido(q * 2.3) - .5) * .05;
   }
   vec3 l = vec3(texture(u_S, v_uv).r, texture(u_A, v_uv).r, texture(u_W, v_uv).r);
+  if (v_p.z > -.02 && v_p.z < 1.8 && mt != 15) {       // la sombra de los que caminan, sobre lo que tengan al lado
+    vec2 h = normalize(u_haciasol.xy); float sube = u_haciasol.z / length(u_haciasol.xy);
+    for (int i = 0; i < ${GENTE}; i++) {
+      vec2 d = u_gente[i].xy - v_p.xy;
+      float t = dot(d, h), a = length(d - h * t), z = v_p.z + t * sube, H = u_gente[i].z;
+      float ancho = H * (z > .8 * H ? .09 : .15);
+      l.x *= 1. - .9 * smoothstep(ancho + .07, ancho - .05, a) * step(0., t) * smoothstep(H, H - .12, z);
+      l.y *= 1. - .3 * smoothstep(.5, .1, length(d)) * smoothstep(.6, 0., v_p.z) * step(.1, H);
+    }
+  }
   vec3 c = luz(alb, l, v_on, v_p);
   if (mt == 15) {
     float r = length(v_p.xy - vec2(9.));
@@ -117,15 +146,16 @@ void main() {
   o_c = vec4(agx(c * u_exp), coc(v_d));
 }`;
 
-const V_V = COMUN + `
+const V_V = COMUN + MUEVE + `
 layout(location=0) in vec3 a_p;
 layout(location=1) in vec3 a_l;
 layout(location=2) in float a_t;
 layout(location=3) in uvec2 a_mb;
+layout(location=4) in uint a_g;
 out vec3 v_p, v_l; out float v_d;
 out vec3 v_alb; out float v_on, v_e;
 void main() {
-  v_p = a_p * .002; v_l = a_l;
+  v_p = mover(a_p * .002, a_g); v_l = a_l;
   int m = int(a_mb.x);
   v_alb = u_mat[m] * (1. + a_t * .001); v_on = u_on[int(a_mb.y)];
   v_e = m == 21 ? v_on : 0.;
@@ -147,10 +177,16 @@ const V_H = COMUN + `
 layout(location=0) in vec3 a_p;
 layout(location=1) in vec4 a_f;
 layout(location=2) in vec3 a_r;
+uniform vec2 u_viento;                                  // tiempo y fuerza
 out vec3 v_p; out float v_d;
 out vec3 v_f, v_r, v_alb; out float v_on;
 void main() {
   v_p = a_p * .002; v_f = a_f.rgb; v_r = a_r;
+  // una racha que cruza la cuadra, el vaivén de la copa y el temblor de cada hoja
+  float t = u_viento.x, q = dot(v_p.xy, vec2(.31, .23)), alto = u_viento.y * smoothstep(2.2, 6.5, v_p.z);
+  float racha = .55 + .45 * sin(t * .43 - q * .6), va = sin(t * 1.25 - q) * .6 + sin(t * 2.1 - q * 1.7 + v_p.z * .5) * .4;
+  v_p += alto * racha * vec3(.13 * va + .05, .07 * va, .03 * sin(t * 1.7 + v_p.x * 1.9 + v_p.y * 1.3));
+  v_p += u_viento.y * (.4 + .6 * racha) * .022 * sin(vec3(5.3, 4.7, 6.1) * t + a_f.a * vec3(61., 83., 47.) + a_p * .013);
   v_alb = u_mat[12] * mix(vec3(.86, .88, .84), vec3(1.14, 1.12, 1.08), a_f.a);
   v_on = u_on[0];
   gl_Position = u_vp * vec4(v_p, 1.);
@@ -372,8 +408,8 @@ export async function crearVisor(canvas, { archivos, movil = false, conservar = 
   };
   const { SHORT, UNSIGNED_BYTE: UB, BYTE, UNSIGNED_SHORT: US } = gl;
   const M = {};
-  M.L = malla(D.L, D.Li, [[0, 3, SHORT, false, 0], [1, 2, UB, false, 6, 1], [2, 2, US, true, 8], [3, 2, SHORT, false, 12], [4, 1, BYTE, false, 16]], 20); await respiro();
-  M.V = malla(D.V, D.Vi, [[0, 3, SHORT, false, 0], [1, 3, UB, true, 8], [2, 1, BYTE, false, 11], [3, 2, UB, false, 12, 1]], 16); await respiro();
+  M.L = malla(D.L, D.Li, [[0, 3, SHORT, false, 0], [1, 2, UB, false, 6, 1], [2, 2, US, true, 8], [3, 2, SHORT, false, 12], [4, 1, BYTE, false, 16], [5, 1, UB, false, 17, 1]], 20); await respiro();
+  M.V = malla(D.V, D.Vi, [[0, 3, SHORT, false, 0], [1, 3, UB, true, 8], [2, 1, BYTE, false, 11], [3, 2, UB, false, 12, 1], [4, 1, UB, false, 14, 1]], 16); await respiro();
   M.H = malla(D.H, D.Hi, [[0, 3, SHORT, false, 0], [1, 4, UB, true, 8], [2, 3, UB, true, 12]], 16); await respiro();
   M.G = malla(D.G, D.Gi, [[0, 3, SHORT, false, 0], [1, 2, UB, false, 6, 1]], 8);
   const vacio = gl.createVertexArray();
@@ -457,7 +493,7 @@ export async function crearVisor(canvas, { archivos, movil = false, conservar = 
     return [((m[0] * p[0] + m[4] * p[1] + m[8] * p[2] + m[12]) / w * 0.5 + 0.5) * camW, (0.5 - (m[1] * p[0] + m[5] * p[1] + m[9] * p[2] + m[13]) / w * 0.5) * camH];
   };
 
-  const on = new Float32Array(LUCES);
+  const on = new Float32Array(LUCES), vida = { a: new Float32Array(GRUPOS * 4), b: new Float32Array(GRUPOS * 4), gente: new Float32Array(GENTE * 3), viento: [0, 0] };
 
   function dibujar(e, W, H, escala, quieta = true) {                   // W,H en píxeles CSS; escala = píxeles reales por píxel CSS de la escena
     const w = Math.max(2, Math.round(W * escala)), h = Math.max(2, Math.round(H * escala));
@@ -481,6 +517,9 @@ export async function crearVisor(canvas, { archivos, movil = false, conservar = 
       gl.uniform3fv(u.u_cS, e.cS); gl.uniform3fv(u.u_cA, e.cA); gl.uniform3fv(u.u_cW, e.cW); gl.uniform3fv(u.u_fondo, e.fondo);
       gl.uniform1f(u.u_nivel, e.nivel); gl.uniform1f(u.u_linea, e.linea); gl.uniform1f(u.u_exp, e.exp);
       gl.uniform3f(u.u_foco, e.cam.d * Math.cos((e.cam.el * Math.PI) / 180) + e.foco[0], e.foco[1], 1); gl.uniform3fv(u.u_k, D.info.k); if (u.u_mesa) gl.uniform2fv(u.u_mesa, e.mesa);
+      if (u.u_ga) { gl.uniform4fv(u.u_ga, vida.a); gl.uniform4fv(u.u_gb, vida.b); }
+      if (u.u_gente) { gl.uniform3fv(u.u_gente, vida.gente); gl.uniform3fv(u.u_haciasol, D.info.sol); }
+      if (u.u_viento) gl.uniform2fv(u.u_viento, vida.viento);
       return u;
     };
     let u = usar(prog.L);
@@ -527,5 +566,5 @@ export async function crearVisor(canvas, { archivos, movil = false, conservar = 
     gl.drawArrays(gl.TRIANGLES, 0, 3);
   }
 
-  return { gl, info: D.info, on, dibujar, proyectar, lineas, camara, lin };
+  return { gl, info: D.info, on, vida, dibujar, proyectar, lineas, camara, lin };
 }

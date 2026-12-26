@@ -82,6 +82,34 @@ function formulario() {
   window.addEventListener('pageshow', estado);
 }
 
+/* ── Calculadora: cuánto tiene que valer la propiedad para el monto elegido. No registra nada ni cambia el mensaje ── */
+const PORCENTAJE = 0.45;
+function calculadora() {
+  const barra = uno('#c-monto');
+  if (!barra) return;
+  // de a mil hasta 50.000, de a cinco mil hasta 100.000 y de a diez mil hasta 200.000
+  const montos = [];
+  for (let m = 6000; m <= 200000; m += m < 50000 ? 1000 : m < 100000 ? 5000 : 10000) montos.push(m);
+  const usd = (n) => 'USD ' + String(n).replace(/\B(?=(\d{3})+$)/g, '.');
+  const seccion = uno('.calculadora'), pedido = uno('#c-pedido'), valor = uno('#c-valor'), monto = uno('#f-monto');
+  barra.max = montos.length - 1;
+  function mostrar() {
+    const m = montos[barra.value], minimo = Math.ceil(m / PORCENTAJE / 100) * 100;
+    pedido.textContent = usd(m); valor.textContent = usd(minimo);
+    barra.setAttribute('aria-valuetext', `${usd(m)}. Valor mínimo de la propiedad: ${usd(minimo)}`);
+    seccion.style.setProperty('--p', barra.value / barra.max);
+    seccion.style.setProperty('--e', (0.72 + 0.28 * Math.sqrt((m - 6000) / 194000)).toFixed(4));
+  }
+  barra.addEventListener('input', mostrar);
+  // al consultar, el formulario ya queda en el rango elegido
+  uno('[data-wa="calculadora"]').addEventListener('click', () => {
+    const m = montos[barra.value];
+    monto.selectedIndex = m <= 15000 ? 1 : m <= 50000 ? 2 : 3;
+    monto.dispatchEvent(new Event('change', { bubbles: true }));
+  });
+  mostrar();
+}
+
 /* ── Menú del teléfono ── */
 let menu = () => {};
 function menuMovil() {
@@ -154,7 +182,7 @@ function barra() {
     es[es.length - 1].isIntersecting ? visibles.add(el) : visibles.delete(el);
     atajo.classList.toggle('escondido', visibles.size > 0);
   }, { rootMargin, threshold }).observe(el);
-  if (atajo) { esconder(form, '-150px 0px -30% 0px'); esconder(uno('.cierre [data-wa]'), '-64px 0px -12px 0px', 1); }
+  if (atajo) { esconder(form, '-150px 0px -30% 0px'); esconder(uno('.cierre [data-wa]'), '-64px 0px -12px 0px', 1); esconder(uno('.calculadora .boton'), '-64px 0px -12px 0px', 1); }
 }
 
 /* ── El alzado: cada ventaja señala su abertura en el dibujo ── */
@@ -204,6 +232,7 @@ function alzado() {
 addEventListener('load', () => setTimeout(() => document.documentElement.classList.add('suave'), 300));
 menuMovil();
 formulario();
+calculadora();
 preguntas();
 barra();
 alzado();
