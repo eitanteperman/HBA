@@ -9,6 +9,7 @@ En la web no se calcula ninguna luz: el visor (`assets/js/visor.js`) solo suma l
 | `escena.py` | Materiales, sol bajo de la tarde, cielo y lámparas de cada ventana. |
 | `hornear.py` | Calcula la luz en tres capas: S sol, A cielo, W ventanas. Es lo lento: unos 45 minutos con 4 núcleos. Al comienzo del archivo se explica cómo recalcular solo una parte. |
 | `limpiar.py`, `exportar.py` | Quitan ruido y empaquetan todo en `assets/maqueta/`. |
+| `afinar.py` | Redondea la luz de cada vértice para que `maqueta.bin` pese un cuarto menos. `exportar.py` ya lo usa; sirve también para un archivo ya exportado. |
 | `plano.py`, `entintar.py` | El alzado en tinta de «Ventajas», con la misma cámara que la toma `frente`. |
 | `portal.py` | El portal en tinta de «Preguntas»: el mismo dibujo, más cerca y sin árboles. |
 | `billete.py` | El billete del sitio: un grabado propio con aire de dólar y la cúpula de la esquina por retrato; y la variante con el centro limpio, donde la calculadora escribe el monto. No copia ningún billete real: sin próceres, firmas, sellos ni textos oficiales. |
@@ -37,6 +38,8 @@ Por eso la luz se calcula sin la gente (`SIN_GENTE=1`): su sombra la agrega el v
 El viento también es del visor: rachas que cruzan la cuadra y mueven árboles, toldos y cortinas. Los toldos (`TOLDOS`) y la madera de cada árbol se reconocen por su lugar en `assets/js/maqueta-datos.js`: si cambian de sitio acá, hay que cambiarlo ahí.
 El humo de las dos chimeneas lo dibuja el visor, sin modelo. Las ventanas que se prenden y se apagan solas salen del mismo reloj, en `animar()`.
 Mientras la maqueta esté a la vista nunca queda quieta: si el equipo no llega, o si nadie toca la página en unos minutos, baja de 30 a 20 y a 12 cuadros por segundo (`MARCHAS`). Solo se detiene con la pestaña oculta o fuera de la vista; con «reducir movimiento» se ven las fotos.
+La nitidez la decide lo que el equipo puede (`calidad()` y `afinar()`, en `historia.js`): con la cámara quieta, un píxel de dibujo por píxel de la pantalla hasta un tope de memoria; mientras se mueve, lo que la placa haga en 10 ms, que se cronometra al empezar.
+El teléfono arranca con la luz de 1024 y, si la conexión anduvo bien, pide la de 2048 cuando la maqueta ya está a la vista (`mejorar()`).
 Con `?banco=vivo` se la ve moverse aunque no haya placa de video, y con `?banco`, `HBA.vivir(41)` dibuja el segundo 41.
 
 En los dibujos en tinta pasa lo mismo: `plano.py` con `QUIETO=1` y `portal.py` dejan afuera la gente, los árboles y las persianas,

@@ -84,20 +84,34 @@
   .cota-t[data-c]:not(.cota-t--por) { font-size: 12px; }  /* «USD 35.000» tiene que entrar en su cota */
 }
 
+/* pantallas grandes: lo que estaba en píxeles crece con la letra, y la cabecera y el cierre siguen ocupando la pantalla */
+@media (min-width: 1680px) and (min-height: 860px) {
+  .entrada { min-height: 90vh; } .entrada .boton, .salida .boton { min-height: 3.2rem; }
+  .lectura { grid-template-columns: clamp(13rem, 13.8vw, 17rem) minmax(0, 39vw) minmax(0, 1fr); column-gap: 4vw; }
+  .planilla li { grid-template-columns: minmax(0, 12.5rem) minmax(0, 1fr); padding: 1.35rem 0; }
+  .ejes li { padding: .4rem 0 2.6rem 4.4rem; } .ejes li::before { width: 2.7rem; height: 2.7rem; font-size: 1.45rem; } .ejes li:not(:last-child)::after { left: 1.31rem; top: 2.8rem; }
+  .cota-t { font-size: .95rem; } .cota-t[data-c="t-mitad"] { font-size: .85rem; }
+}
+
 /* ============================================================ teléfono y tableta */
 @media (max-width: 1023px) {
   .entrada { min-height: 100vh; min-height: 100svh; padding: 0 var(--margen); justify-content: flex-end; }
-  .entrada__foto { position: relative; inset: auto; flex: 1 1 0; min-height: 250px; margin: 0 calc(var(--margen) * -1) -58px; }
+  .entrada__foto { position: relative; inset: auto; flex: 1 1 0; min-height: min(250px, 34vh); margin: 0 calc(var(--margen) * -1) -58px; }
   .entrada__foto img { position: absolute; inset: 0; object-position: 50% 62%; }
   .entrada__foto::after { background: linear-gradient(rgb(18 24 20 / .88), rgb(18 24 20 / .66) 12%, transparent 34%), linear-gradient(0deg, var(--noche) 3%, rgb(28 37 30 / .78) 17%, transparent 42%); }
   .entrada__texto { margin: 0; padding: 0; }
   .entrada h1 { font-size: clamp(2.7rem, 12.2vw, 6rem); max-width: none; text-wrap: balance; }
   .entrada__texto p { margin-top: clamp(14px, 3vw, 28px); font-size: clamp(1.05rem, 2.5vw, 1.45rem); line-height: 1.44; }
-  .entrada .boton { width: 100%; max-width: 440px; margin-top: 20px; padding-inline: .8em; text-align: center; }
+  .entrada .boton { width: 100%; max-width: 440px; margin-top: 20px; padding-inline: .4em; font-size: clamp(1rem, 4.7vw, 1.1rem); text-align: center; }
   .entrada__rotulo { margin-top: 22px; padding: 13px 0 calc(16px + env(safe-area-inset-bottom)); }
 
   .lectura { display: block; padding: 0 var(--margen); }
-  .indice, .lamina { display: none; }
+  .lamina { display: none; }
+  /* el índice, en renglones para el pulgar */
+  .indice { position: static; margin: 0; padding-top: 34px; font-size: 1.0625rem; } .indice ol { padding: 0; } .indice ol::before, .indice ol::after { display: none; }
+  .indice li { border-top: 1px solid var(--raya); } .indice li:last-child { border-bottom: 1px solid var(--raya); }
+  .indice a, .indice a[aria-current] { display: flex; align-items: center; justify-content: space-between; min-height: 50px; padding: 6px 2px; font-weight: 400; color: var(--tinta); }
+  .indice a::before { display: none; } .indice a::after { content: ""; flex: none; width: 13px; height: 8px; margin-left: 16px; background: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 14 9' fill='none' stroke='%231d241d' stroke-width='1.4'%3E%3Cpath d='M1 1.5l6 6 6-6'/%3E%3C/svg%3E") 50% / contain no-repeat; }
   .tramo { min-height: 0; padding-block: 62px 0; }
   .tramo:last-child { padding-bottom: 0; }
   .tramo h2 { font-size: clamp(2.5rem, 11vw, 4.4rem); }
@@ -126,7 +140,7 @@
   .salida__texto { padding-inline: var(--margen); }
   .salida h2 { font-size: clamp(2.6rem, 11vw, 4.6rem); }
   .salida .boton { width: 100%; max-width: 440px; }
-  .cierre--guia .cierre__pie { padding-top: 26px; }
+  .cierre--guia .cierre__pie { padding-top: 14px; } .cierre--guia .cierre__pie nav a { padding-block: 11px; }
   .a-un-toque a.boton { display: flex; }
 }
 @media (min-width: 600px) and (max-width: 1023px) {

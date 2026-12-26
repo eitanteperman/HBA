@@ -21,6 +21,7 @@ from scipy import ndimage as nd
 sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))
 import edificio as E
 import hornear as H
+from afinar import HOJAS, PIEZAS, fino
 
 ESC = 500.0            # 2 mm
 KS, KA, KW = 1.5, 1.5, 12.0
@@ -137,7 +138,7 @@ def main():
         tr = np.stack([lv[c][o:o + ntr] for c in 'SAW'], -1); o += ntr
         # la espuma deja pasar un poco de luz
         f2, b2 = fr * .8 + bk * .2, bk * .8 + fr * .2
-        P.agregar('h%d' % t, np.concatenate([np.stack([cod(f2[:, i], c) for i, c in enumerate('SAW')], -1), np.stack([cod(b2[:, i], c) for i, c in enumerate('SAW')], -1)], 1), delta=False)
+        P.agregar('h%d' % t, fino(np.concatenate([np.stack([cod(f2[:, i], c) for i, c in enumerate('SAW')], -1), np.stack([cod(b2[:, i], c) for i, c in enumerate('SAW')], -1)], 1), HOJAS), delta=False)
         arboles.append([x, y, sc, giro, m, nh])
         T = H.aplanar_V([q for q in g.arboles[m].V if q['mat'] == E.TRONCO])
         c_, s_ = math.cos(giro), math.sin(giro)
@@ -154,7 +155,7 @@ def main():
         P.agregar('c%d' % m, np.round(a.centros * ESC).astype(np.int16), delta=False)
     pos, lz, mat, bay, ton, idx = map(np.concatenate, (pos, lz, mat, bay, ton, idx))
     P.agregar('Vp', np.round(pos * ESC).astype(np.int16))
-    P.agregar('Vl', np.stack([cod(lz[:, i], c) for i, c in enumerate('SAW')], -1))
+    P.agregar('Vl', fino(np.stack([cod(lz[:, i], c) for i, c in enumerate('SAW')], -1), PIEZAS))
     P.agregar('Vg', np.concatenate(ga)); P.agregar('Lg', grupos_de(L['pos'], [dict(v=q['P'].reshape(-1, 3), grupo=q['grupo'], mat=q['mat']) for q in g.L], L['mat']))
     P.agregar('Vm', mat); P.agregar('Vb', bay)
     P.agregar('Vt', np.clip(np.round(ton * 1000), -127, 127).astype(np.int8))

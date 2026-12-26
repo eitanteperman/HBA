@@ -11,7 +11,7 @@
     gtag('config', 'AW-18464154836');
   </script>
   <meta charset="utf-8">
-  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
   <title>Hipotecas Buenos Aires | Préstamos hipotecarios privados en CABA y Zona Norte</title>
   <meta name="description" content="Préstamos con garantía hipotecaria no bancarios en Capital Federal y Zona Norte GBA. Crédito privado entre particulares, condiciones según cada operación, fondos para cualquier destino. Consultá sin compromiso.">
   <meta name="robots" content="index, follow">
@@ -101,8 +101,6 @@
   </script>
 
   <meta name="theme-color" content="#1c251e">
-  <link rel="preload" href="/assets/fuentes/caslon-condensada.woff2" as="font" type="font/woff2" crossorigin>
-  <link rel="preload" href="/assets/fuentes/franklin.woff2" as="font" type="font/woff2" crossorigin>
   <script>
     /* ¿Maqueta en 3D o foto fija? Se decide antes de pintar, para no bajar las dos. */
     (function (w, n) {
@@ -112,11 +110,12 @@
     })(window, navigator);
   </script>
   <link rel="stylesheet" href="/assets/css/sitio.css">
+  <link rel="preload" href="/assets/fuentes/caslon-condensada.woff2" as="font" type="font/woff2" crossorigin>
+  <link rel="preload" href="/assets/fuentes/franklin.woff2" as="font" type="font/woff2" crossorigin>
   <noscript><style>.respuesta[hidden] { display: block !important; }</style></noscript>
   <script src="/assets/js/sitio.js" defer></script>
-  <script src="/assets/js/dibujo-vivo.js" defer></script>
-  <script src="/assets/js/historia.js" type="module"></script>
-  <script src="/assets/js/foto-viva.js" type="module"></script>
+  <!-- al apoyar el dedo en un enlace del sitio, la otra página ya viene en camino -->
+  <script type="speculationrules">{ "prefetch": [{ "where": { "selector_matches": "a[href^='/']" }, "eagerness": "moderate" }] }</script>
 </head>
 <body class="inicio">
   <svg width="0" height="0" style="position:absolute" aria-hidden="true">
@@ -143,13 +142,19 @@
     </div>
     <div class="menu-movil" id="menu-movil" hidden>
       <nav aria-label="Menú">
+        <a href="#inicio">Inicio</a>
         <a href="#como-funciona">Cómo funciona</a>
+        <a href="#beneficios">Ventajas</a>
         <a href="#requisitos">Requisitos</a>
+        <a href="#calculadora">Calculadora</a>
         <a href="#faq">Preguntas frecuentes</a>
+        <a href="#testimonios">Testimonios</a>
         <a href="#contacto">Contacto</a>
       </nav>
-      <button type="button" class="boton boton--linea" data-wa><svg aria-hidden="true"><use href="#ico-wa"/></svg>WhatsApp</button>
-      <a class="boton boton--solido" href="#consultar">Solicitar préstamo</a>
+      <div class="menu-movil__pie">
+        <button type="button" class="boton boton--linea" data-wa><svg aria-hidden="true"><use href="#ico-wa"/></svg>WhatsApp</button>
+        <a class="boton boton--solido" href="#consultar">Solicitar préstamo</a>
+      </div>
     </div>
   </header>
 
@@ -170,9 +175,15 @@
           <h1><span>Préstamos hipotecarios</span> <span>sin bancos, sin vueltas</span></h1>
           <p class="portada__bajada">Capital privado para propietarios, con garantía hipotecaria en CABA y Zona Norte.</p>
         </div>
+        <!-- en el teléfono estos dos números van al lado de la cúpula; en computadora, en el rótulo de más abajo (.portada__datos): si cambian, cambiar los dos -->
+        <dl class="cifras cifras--telefono">
+          <div><dt>Préstamos aprobados</dt><dd>3.000+</dd></div>
+          <div><dt>Años de experiencia</dt><dd>25+</dd></div>
+        </dl>
         <div class="portada__marco" aria-hidden="true">
           <picture>
-            <source type="image/avif" srcset="/assets/img/maqueta-portada-900.avif?v=3 900w, /assets/img/maqueta-portada.avif?v=3 1600w" sizes="(max-width: 1023px) 130vw, 60vw">
+            <source media="(max-width: 1023px)" type="image/avif" srcset="/assets/img/maqueta-portada-telefono-1000.avif 1000w, /assets/img/maqueta-portada-telefono.avif 1600w" sizes="125vw">
+            <source type="image/avif" srcset="/assets/img/maqueta-portada-900.avif?v=3 900w, /assets/img/maqueta-portada.avif?v=3 1600w" sizes="60vw">
             <img src="/assets/img/maqueta-portada.webp?v=3" width="1600" height="1600" alt="" fetchpriority="high" decoding="async">
           </picture>
         </div>
@@ -367,7 +378,7 @@
       <div class="calculadora__cuenta">
         <h2 id="calculadora-titulo">Calculá cuánto podés pedir</h2>
         <p class="calculadora__propiedad"><label for="c-propiedad">¿Cuánto vale tu propiedad?</label> <strong id="c-valor">USD 100.000</strong></p>
-        <input type="range" id="c-propiedad" min="0" max="76" step="1" value="16" aria-valuetext="USD 100.000. Podés pedir hasta USD 35.000" disabled><!-- sitio.js habilita los controles: sin él queda este ejemplo -->
+        <div class="deslizador"><input type="range" id="c-propiedad" min="0" max="76" step="1" value="16" aria-valuetext="USD 100.000. Podés pedir hasta USD 35.000" disabled></div><!-- sitio.js habilita los controles: sin él queda este ejemplo -->
         <p class="calculadora__extremos" aria-hidden="true"><span>USD 20.000</span><span>USD 600.000</span></p>
         <fieldset class="destino" disabled>
           <legend>¿Para qué es el préstamo?</legend>
@@ -424,16 +435,17 @@
       <!-- el portal del edificio, parado sobre la línea de tierra: cuando se abre una pregunta, prende la luz (decorativo) -->
       <div class="portal" aria-hidden="true">
         <picture>
-          <source type="image/avif" srcset="/assets/img/portal-900.avif?v=2 900w, /assets/img/portal.avif?v=2 1770w" sizes="(max-width: 1023px) 80vw, 50vw">
+          <source type="image/avif" srcset="/assets/img/portal-900.avif?v=2 900w, /assets/img/portal.avif?v=2 1770w" sizes="(max-width: 1023px) 69vw, 50vw">
           <img src="/assets/img/portal.webp?v=2" width="1770" height="1455" alt="" loading="lazy" decoding="async">
         </picture>
         <svg viewBox="0 0 1770 1455"><path d="M892 927a177 171 0 0 1 354 0zM625 819h68l-19 76h-38zM1443 819h71l-19 76h-39z"/></svg>
       </div>
+      <div class="velo" aria-hidden="true"></div>
     </section>
 
     <!-- ===== TESTIMONIOS ===== -->
     <section id="testimonios" class="papel testimonios">
-      <h2>Lo que dicen nuestros clientes</h2>
+      <h2 id="testimonios-titulo">Lo que dicen nuestros clientes</h2>
       <div class="testimonios__hojas">
         <figure>
           <p class="estrellas"><span class="solo-lector">5 estrellas</span><svg viewBox="0 0 76 14" aria-hidden="true"><g transform="translate(0.0 0)"><path d="M7 .9l1.75 4.1 4.45.4-3.38 2.93 1.02 4.35L7 10.36l-3.84 2.32 1.02-4.35L.8 5.4l4.45-.4z"/></g><g transform="translate(15.5 0)"><path d="M7 .9l1.75 4.1 4.45.4-3.38 2.93 1.02 4.35L7 10.36l-3.84 2.32 1.02-4.35L.8 5.4l4.45-.4z"/></g><g transform="translate(31.0 0)"><path d="M7 .9l1.75 4.1 4.45.4-3.38 2.93 1.02 4.35L7 10.36l-3.84 2.32 1.02-4.35L.8 5.4l4.45-.4z"/></g><g transform="translate(46.5 0)"><path d="M7 .9l1.75 4.1 4.45.4-3.38 2.93 1.02 4.35L7 10.36l-3.84 2.32 1.02-4.35L.8 5.4l4.45-.4z"/></g><g transform="translate(62.0 0)"><path d="M7 .9l1.75 4.1 4.45.4-3.38 2.93 1.02 4.35L7 10.36l-3.84 2.32 1.02-4.35L.8 5.4l4.45-.4z"/></g></svg></p>
@@ -451,6 +463,7 @@
           <figcaption><strong>Daniela M.</strong><span>Belgrano, CABA</span></figcaption>
         </figure>
       </div>
+      <div class="velo" aria-hidden="true"></div>
     </section>
     </div>
   </main>

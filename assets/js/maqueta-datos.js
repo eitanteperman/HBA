@@ -2,6 +2,8 @@
  * Lee maqueta.bin fuera del hilo principal: descomprime, deshace las diferencias
  * y arma los buffers tal como los espera la placa de video.
  * El formato lo escribe taller/exportar.py
+ *
+ * También abre las imágenes de los mapas de luz (S, A y W).
  */
 'use strict';
 
@@ -22,13 +24,12 @@ function abrir(buf) {
     for (let k = 0; k < c; k++) {
       const a = new T(n);
       if (d) {
-        let x = 0;
-        for (let i = 0; i < n; i++) {
-          let z = 0;
-          for (let j = 0; j < w; j++) z += b[o + j * n + i] * 2 ** (8 * j);
-          x += z % 2 ? -(z + 1) / 2 : z / 2;
-          a[i] = x;
-        }
+        // diferencias en zigzag, un plano por byte: un lazo por largo, que es lo que más tarda de toda la lectura
+        const o1 = o + n, o2 = o1 + n, o3 = o2 + n;
+        let x = 0, z = 0;
+        if (w === 1) for (let i = 0; i < n; i++) { z = b[o + i]; a[i] = x += z & 1 ? -(z >>> 1) - 1 : z >>> 1; }
+        else if (w === 2) for (let i = 0; i < n; i++) { z = b[o + i] | (b[o1 + i] << 8); a[i] = x += z & 1 ? -(z >>> 1) - 1 : z >>> 1; }
+        else for (let i = 0; i < n; i++) { z = b[o + i] | (b[o1 + i] << 8) | (b[o2 + i] << 16) | (b[o3 + i] << 24); a[i] = x += z & 1 ? -(z >>> 1) - 1 : z >>> 1; }
       } else {
         new Uint8Array(a.buffer).set(b.subarray(o, o + n * w));
       }
@@ -79,9 +80,10 @@ function toldo(m, x, y, z) {
 
 const PUNTAS = [[-1, -0.7], [0.8, -1], [1, 0.7], [-0.7, 1]];
 
-self.onmessage = async (ev) => {
+self.onmessage = async ({ data: { cual, archivo } }) => {
   try {
-    const buf = await new Response(new Response(ev.data).body.pipeThrough(new DecompressionStream('gzip'))).arrayBuffer();
+    if (cual !== 'bin') { const im = await createImageBitmap(archivo, { premultiplyAlpha: 'none', colorSpaceConversion: 'none' }); return self.postMessage({ cual, im }, [im]); }
+    const buf = await new Response(new Response(archivo).body.pipeThrough(new DecompressionStream('gzip'))).arrayBuffer();
     const { cab, p } = abrir(buf);
 
     // piezas chicas: 16 bytes por vértice
@@ -125,14 +127,14 @@ self.onmessage = async (ev) => {
     const Hi = new Uint32Array(nH * 6);
     {
       const i16 = new Int16Array(H), u8 = new Uint8Array(H);
-      const E = cab.esc;
+      const E = cab.esc, hojas = [];
       let n = 0;
       cab.arboles.forEach(([tx, ty, sc, giro, modelo, cuantas], arbol) => {
         const [cx, cy, cz] = p['c' + modelo];
         const l = p['h' + arbol];
         const cg = Math.cos(giro), sg = Math.sin(giro);
         for (let i = 0; i < cuantas; i++, n++) {
-          const [A, B] = escama(i, E);
+          const [A, B] = hojas[i] || (hojas[i] = escama(i, E));       // la hoja i es igual en todos los árboles
           for (let j = 0; j < 4; j++) {
             const [a, b] = PUNTAS[j];
             const x = (cx[i] + A[0] * a + B[0] * b) * sc;
@@ -168,10 +170,10 @@ self.onmessage = async (ev) => {
 
     const Vi = p.Vi[0], Li = p.Li[0], Gi = p.Gi[0];
     self.postMessage(
-      { info: { sol: cab.sol, grupos: cab.grupos, arboles: cab.arboles, esc: cab.esc, k: cab.k, vanos: cab.vanos, puerta: cab.puerta, farol: cab.farol, altura: cab.altura, colores: cab.colores }, V, Vi, L, Li, H, Hi, G, Gi },
+      { cual, info: { sol: cab.sol, grupos: cab.grupos, arboles: cab.arboles, esc: cab.esc, k: cab.k, vanos: cab.vanos, puerta: cab.puerta, farol: cab.farol, altura: cab.altura, colores: cab.colores }, V, Vi, L, Li, H, Hi, G, Gi },
       [V, Vi.buffer, L, Li.buffer, H, Hi.buffer, G, Gi.buffer]
     );
   } catch (e) {
-    self.postMessage({ error: String(e) });
+    self.postMessage({ cual, error: String(e) });
   }
 };
