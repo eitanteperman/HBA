@@ -360,26 +360,31 @@
       </div>
     </section>
 
-    <!-- ===== CALCULADORA: el monto se escribe en el billete; la propiedad crece con él ===== -->
+    <!-- ===== CALCULADORA: se elige el valor de la propiedad y el destino; el monto se escribe en el billete ===== -->
     <section id="calculadora" class="calculadora" aria-labelledby="calculadora-titulo">
       <div class="calculadora__cuenta">
-        <h2 id="calculadora-titulo">¿Cuánto querés pedir?</h2>
-        <p class="calculadora__bajada">Prestamos hasta el 45% del valor de la propiedad. Elegí un monto y mirá cuánto tiene que valer la tuya.</p>
+        <h2 id="calculadora-titulo">Calculá cuánto podés pedir</h2>
+        <p class="calculadora__propiedad"><label for="c-propiedad">¿Cuánto vale tu propiedad?</label> <strong id="c-valor">USD 100.000</strong></p>
+        <input type="range" id="c-propiedad" min="0" max="76" step="1" value="16" aria-valuetext="USD 100.000. Podés pedir hasta USD 35.000" disabled><!-- sitio.js habilita los controles: sin él queda este ejemplo -->
+        <p class="calculadora__extremos" aria-hidden="true"><span>USD 20.000</span><span>USD 600.000</span></p>
+        <fieldset class="destino" disabled>
+          <legend>¿Para qué es el préstamo?</legend>
+          <label class="opcion"><input type="radio" name="destino" id="c-libre" value="35" checked><span class="casilla" aria-hidden="true"></span><span class="opcion__texto">Cualquier destino <span class="destino__tope">hasta 35%</span></span></label>
+          <label class="opcion"><input type="radio" name="destino" id="c-compra" value="45"><span class="casilla" aria-hidden="true"></span><span class="opcion__texto">Comprar otra propiedad <span class="destino__tope">hasta 45%</span></span></label>
+        </fieldset>
+        <p class="calculadora__hasta">Podés pedir hasta</p>
         <div class="billete">
           <picture><source type="image/avif" srcset="/assets/img/billete.avif"><img src="/assets/img/billete.webp" width="1200" height="508" alt="" loading="lazy" decoding="async"></picture>
-          <output for="c-monto" id="c-pedido">USD 40.000</output>
+          <output for="c-propiedad c-libre c-compra" id="c-pedido" aria-live="off">USD 35.000</output>
         </div>
-        <input type="range" id="c-monto" min="0" max="64" step="1" value="34" aria-label="Monto a pedir" aria-valuetext="USD 40.000" aria-describedby="c-resultado">
-        <p class="calculadora__extremos" aria-hidden="true"><span>USD 6.000</span><span>USD 200.000</span></p>
-        <p class="calculadora__resultado" id="c-resultado"><span>Valor mínimo de la propiedad</span> <strong id="c-valor">USD 88.900</strong></p>
+        <p class="calculadora__nota">El monto final depende de la tasación y de tu capacidad de repago.</p>
         <button type="button" class="boton boton--claro" data-wa="calculadora"><svg aria-hidden="true"><use href="#ico-wa"/></svg>Consultar por este monto</button>
-        <p class="calculadora__nota">Cálculo orientativo. El valor real de mercado lo determina la tasación.</p>
       </div>
       <div class="calculadora__dibujo" aria-hidden="true">
         <div class="obra">
           <picture><source type="image/avif" srcset="/assets/img/plano-1100.avif?v=3"><img src="/assets/img/plano-1100.webp?v=3" width="1100" height="984" alt="" loading="lazy" decoding="async"></picture>
           <i class="obra__nivel"></i><i class="obra__pila"></i>
-          <span class="obra__45">45%</span><i class="obra__cota"></i>
+          <span class="obra__45">35%</span><i class="obra__cota"></i>
         </div>
       </div>
     </section>

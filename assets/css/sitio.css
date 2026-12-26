@@ -181,7 +181,7 @@ legend, .rotulo li, .cierre__bajada, .folio__bajada { text-wrap: balance; }
 .casilla { position: relative; width: 17px; height: 19px; border: 1.4px solid var(--tinta); background: #fff; transition: background-color .2s; }
 .casilla::after { content: ""; position: absolute; left: 1px; bottom: 1px; width: 22px; height: 21px; background: var(--tinta); clip-path: inset(0 100% 0 0);
   -webkit-mask: var(--tilde) 0 0 / 100% 100% no-repeat; mask: var(--tilde) 0 0 / 100% 100% no-repeat; }
-.folio { --tilde: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 22 21'%3E%3Cpath d='M1.6 12.2c1.5 1.3 3 3.3 4.1 5.6C8.700 11.200 13.400 5.500 20.300 1.400' fill='none' stroke='%23000' stroke-width='2.700' stroke-linecap='round' stroke-linejoin='round'/%3E%3C/svg%3E"); }
+.folio, .calculadora { --tilde: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 22 21'%3E%3Cpath d='M1.6 12.2c1.5 1.3 3 3.3 4.1 5.6C8.700 11.200 13.400 5.500 20.300 1.400' fill='none' stroke='%23000' stroke-width='2.700' stroke-linecap='round' stroke-linejoin='round'/%3E%3C/svg%3E"); }
 .opcion input:checked + .casilla::after { clip-path: inset(0 0 0 0); transition: clip-path .28s ease-out; }
 .opcion input:checked ~ .opcion__texto { font-weight: 600; }
 .opcion input:focus-visible + .casilla { outline: 2px solid var(--tinta); outline-offset: 4px; }
@@ -314,45 +314,57 @@ html.viajando { scroll-behavior: auto; } html.frenando { overflow: hidden; }
   .requisitos li { padding: 1.45vh 0 1.7vh; } .requisitos h3 { font-size: clamp(1.45rem, 3.6vh, 1.75rem); } .requisitos li p { margin-top: 3px; font-size: 1rem; } .requisitos .cota { margin-top: 2.6vh; }
 }
 
-/* ------------------------------------------------------------ calculadora: el monto va escrito en un billete y la propiedad crece con él */
-.calculadora { --e: .75; position: relative; background: rgb(28 37 30 / .999); color: var(--crema); display: grid; grid-template-columns: minmax(0, 1fr) minmax(0, 1.18fr); gap: clamp(40px, 4.6vw, 88px); align-items: center; min-height: 100vh; padding: calc(var(--barra) + clamp(14px, 3vh, 48px)) var(--margen) clamp(20px, 4vh, 56px); scroll-margin-top: calc(-12px - var(--barra)); overflow: hidden; }
+/* ------------------------------------------------------------ calculadora: el monto va escrito en un billete y la propiedad se llena hasta el tope del destino */
+.calculadora { --e: .786; --tope: .35; --ancho: min(100%, 62vh); position: relative; background: rgb(28 37 30 / .999); color: var(--crema); display: grid; grid-template-columns: minmax(0, 1fr) minmax(0, 1.18fr); gap: clamp(40px, 4.6vw, 88px); align-items: center; min-height: 100vh; padding: calc(var(--barra) + clamp(14px, 3vh, 48px)) var(--margen) clamp(20px, 4vh, 56px); scroll-margin-top: calc(-12px - var(--barra)); overflow: hidden; }
 @supports (height: 1svh) { .calculadora { min-height: 100svh; } }
-.calculadora__cuenta { max-width: 560px; }
-.calculadora__bajada { margin-top: clamp(8px, 1.6vh, 18px); font-size: clamp(1.02rem, 1.2vw, 1.22rem); line-height: 1.45; color: #dfe3d6; }
+.calculadora__cuenta { max-width: 680px; } .calculadora h2 { font-size: clamp(2.3rem, 3.85vw, 4.25rem); white-space: nowrap; }
+.calculadora__propiedad { display: flex; flex-wrap: wrap; justify-content: space-between; align-items: baseline; gap: 0 16px; width: var(--ancho); margin-top: clamp(10px, 2.4vh, 30px); line-height: 1.2; }
+.calculadora__propiedad label, .destino legend, .calculadora__hasta { font-size: 1.06rem; font-weight: 600; line-height: 1.3; color: var(--crema); }
+.calculadora__propiedad strong { font: 400 clamp(1.8rem, 4.6vh, 2.6rem)/1.05 var(--titulo); color: var(--luz); white-space: nowrap; }
+.destino { display: grid; grid-template-columns: auto auto; justify-content: space-between; width: var(--ancho); margin-top: clamp(6px, 1.8vh, 20px); }
+.destino legend { padding: 0; } .destino .opcion { min-height: 48px; grid-template-columns: 20px 1fr; gap: 13px; font-size: 1rem; line-height: 1.25; }
+.destino .casilla { width: 20px; height: 23px; border-color: var(--crema); background: none; } .destino .casilla::after { width: 25px; height: 24px; background: var(--luz); }
+.destino__tope { display: block; font-weight: 400; color: #dfe3d6; } .destino input:checked ~ .opcion__texto .destino__tope { color: var(--luz); }
+.destino .opcion input:focus-visible + .casilla { outline-color: var(--crema); }
+@media (hover: hover) { .destino .opcion:hover .casilla { background: rgb(243 197 129 / .16); } }
+.calculadora__hasta { margin-top: clamp(6px, 1.7vh, 18px); }
+.calculadora .billete { margin-top: 7px; width: var(--ancho); }
 .billete { position: relative; margin-top: clamp(14px, 2.8vh, 32px); width: min(100%, 62vh); container-type: inline-size; box-shadow: 0 1px 0 #cfcbb6, 0 3px 0 -1px #bdb9a3, 0 18px 34px -14px rgb(0 0 0 / .6); }
 .billete img { width: 100%; height: auto; }
 .billete output { position: absolute; inset: 0; display: grid; place-items: center; padding-bottom: .06em; font: 400 10.2cqw/1 var(--titulo); color: #2c4431; white-space: nowrap; }
 /* la barra: un riel fino con el tramo recorrido en la luz de la maqueta */
-.calculadora input { -webkit-appearance: none; appearance: none; display: block; width: min(100%, 62vh); height: 44px; margin: clamp(6px, 1.4vh, 16px) 0 0; background: none; cursor: grab; touch-action: pan-y; --lleno: calc(15px + var(--p, .54) * (100% - 30px)); }
-.calculadora input:active { cursor: grabbing; }
-.calculadora input::-webkit-slider-runnable-track { height: 4px; border-radius: 2px; background: linear-gradient(90deg, var(--luz) var(--lleno), rgb(243 238 226 / .34) var(--lleno)); }
-.calculadora input::-moz-range-track { height: 4px; border-radius: 2px; background: rgb(243 238 226 / .34); } .calculadora input::-moz-range-progress { height: 4px; border-radius: 2px; background: var(--luz); }
-.calculadora input::-webkit-slider-thumb { -webkit-appearance: none; width: 30px; height: 30px; margin-top: -13px; border: 0; border-radius: 50%; background: radial-gradient(circle, var(--noche) 0 4px, var(--luz) 4.6px); box-shadow: 0 0 0 5px rgb(243 197 129 / .16); transition: box-shadow .25s; }
-.calculadora input::-moz-range-thumb { width: 30px; height: 30px; border: 0; border-radius: 50%; background: radial-gradient(circle, var(--noche) 0 4px, var(--luz) 4.6px); box-shadow: 0 0 0 5px rgb(243 197 129 / .16); transition: box-shadow .25s; }
-.calculadora input:hover::-webkit-slider-thumb, .calculadora input:active::-webkit-slider-thumb { box-shadow: 0 0 0 9px rgb(243 197 129 / .2); }
-.calculadora input:hover::-moz-range-thumb, .calculadora input:active::-moz-range-thumb { box-shadow: 0 0 0 9px rgb(243 197 129 / .2); }
-.calculadora input:focus-visible { outline: 2px solid var(--crema); outline-offset: 2px; border-radius: 4px; }
-.calculadora__extremos { display: flex; justify-content: space-between; width: min(100%, 62vh); margin-top: -4px; font-size: .92rem; color: var(--crema-2); }
-.calculadora__resultado { margin-top: clamp(12px, 2.6vh, 30px); line-height: 1.2; } .calculadora__resultado span { display: block; font-size: 1.06rem; color: #dfe3d6; }
-.calculadora__resultado strong { display: block; margin-top: 2px; font: 400 clamp(2.5rem, min(4.4vw, 8.4vh), 4.4rem)/1.05 var(--titulo); color: var(--luz); }
-.calculadora .boton { margin-top: clamp(12px, 2.4vh, 26px); min-height: 50px; padding-inline: 1.5em; }
-.calculadora__nota { margin-top: 10px; font-size: .94rem; color: var(--crema-2); }
-/* la obra: el alzado en líneas claras sobre la noche y, al lado, los fajos hasta el 45 % de su altura. --m: píxeles por metro del dibujo */
+.calculadora [type="range"] { -webkit-appearance: none; appearance: none; display: block; width: var(--ancho); height: 44px; margin: clamp(0px, .5vh, 6px) 0 0; background: none; cursor: grab; touch-action: pan-y; --lleno: calc(15px + var(--p, .21) * (100% - 30px)); }
+.calculadora [type="range"]:active { cursor: grabbing; }
+.calculadora [type="range"]::-webkit-slider-runnable-track { height: 4px; border-radius: 2px; background: linear-gradient(90deg, var(--luz) var(--lleno), rgb(243 238 226 / .34) var(--lleno)); }
+.calculadora [type="range"]::-moz-range-track { height: 4px; border-radius: 2px; background: rgb(243 238 226 / .34); } .calculadora [type="range"]::-moz-range-progress { height: 4px; border-radius: 2px; background: var(--luz); }
+.calculadora [type="range"]::-webkit-slider-thumb { -webkit-appearance: none; width: 30px; height: 30px; margin-top: -13px; border: 0; border-radius: 50%; background: radial-gradient(circle, var(--noche) 0 4px, var(--luz) 4.6px); box-shadow: 0 0 0 5px rgb(243 197 129 / .16); transition: box-shadow .25s; }
+.calculadora [type="range"]::-moz-range-thumb { width: 30px; height: 30px; border: 0; border-radius: 50%; background: radial-gradient(circle, var(--noche) 0 4px, var(--luz) 4.6px); box-shadow: 0 0 0 5px rgb(243 197 129 / .16); transition: box-shadow .25s; }
+.calculadora [type="range"]:hover::-webkit-slider-thumb, .calculadora [type="range"]:active::-webkit-slider-thumb { box-shadow: 0 0 0 9px rgb(243 197 129 / .2); }
+.calculadora [type="range"]:hover::-moz-range-thumb, .calculadora [type="range"]:active::-moz-range-thumb { box-shadow: 0 0 0 9px rgb(243 197 129 / .2); }
+/* con el teclado, el aro va en la perilla: alrededor de todo el riel tapaba los extremos */
+.calculadora [type="range"]:focus-visible { outline: none; }
+.calculadora [type="range"]:focus-visible::-webkit-slider-thumb { box-shadow: 0 0 0 4px var(--noche), 0 0 0 7px var(--crema); }
+.calculadora [type="range"]:focus-visible::-moz-range-thumb { box-shadow: 0 0 0 4px var(--noche), 0 0 0 7px var(--crema); }
+@media (forced-colors: active) { .calculadora [type="range"]:focus-visible { outline: 2px solid; } }
+.calculadora__extremos { display: flex; justify-content: space-between; width: var(--ancho); margin-top: -6px; font-size: .92rem; color: var(--crema-2); }
+.calculadora .boton { margin-top: clamp(10px, 2vh, 24px); min-height: 50px; padding-inline: 1.5em; }
+.calculadora__nota { margin-top: clamp(12px, 2vh, 22px); font-size: 1.0625rem; line-height: 1.35; color: var(--crema); }
+/* la obra: el alzado en líneas claras sobre la noche y, al lado, los fajos hasta el tope (35 o 45 %) de su altura. --m: píxeles por metro del dibujo */
 .calculadora__dibujo { --m: min(calc((54vw - 2 * var(--margen)) / 43.5), calc((100vh - var(--barra) - 60px) / 31)); height: calc(var(--m) * 30.5); }
 .obra { position: relative; width: calc(var(--m) * 38); height: 100%; margin-left: auto; }
 .obra > * { transition: transform .45s var(--sale), width .45s var(--sale), height .45s var(--sale), right .45s var(--sale), bottom .45s var(--sale); }
 .obra picture { position: absolute; left: 0; bottom: 0; width: 100%; height: calc(var(--m) * 34); transform: scale(var(--e)); transform-origin: 50% 96.47%; mix-blend-mode: screen; opacity: .92; }
 .obra img { width: 100%; height: 100%; filter: invert(1) sepia(.32) brightness(.98); }
-.obra__nivel, .obra__pila { position: absolute; bottom: calc(var(--m) * 1.2); height: calc(var(--m) * 10.08 * var(--e)); }
+.obra__nivel, .obra__pila { position: absolute; bottom: calc(var(--m) * 1.2); height: calc(var(--m) * 22.4 * var(--tope) * var(--e)); }
 .obra__nivel { left: calc(50% - var(--m) * 14.2 * var(--e)); right: calc(50% - var(--m) * 15.6 * var(--e)); width: auto; background: linear-gradient(90deg, transparent 2.9%, rgb(243 197 129 / .26) 2.9% 92.2%, transparent 92.2%); border-top: 1.5px dashed var(--luz); }
-.obra__pila { right: calc(50% + var(--m) * 14.2 * var(--e)); width: calc(var(--m) * 9.4); border-top: 1.5px dashed var(--luz); background: url("/assets/img/fajo.svg") 0 100% / 100% calc(var(--m) * 1.12) repeat-y; background-size: 100% calc(var(--m) * 1.12); }
-.obra__45 { position: absolute; left: calc(50% + var(--m) * 16 * var(--e)); bottom: calc(var(--m) * (1.2 + 10.08 * var(--e)) - .62em); font: 400 clamp(1.3rem, 2vw, 2rem)/1 var(--titulo); color: var(--luz); }
+.obra__pila { right: calc(50% + var(--m) * 14.2 * var(--e)); width: calc(var(--m) * 9.4); border-top: 1.5px dashed var(--luz); background: url("/assets/img/fajo.svg") 0 100% / 100% calc(var(--m) * 1.12) repeat-y; background-size: 100% calc(var(--m) * 1.12); background-repeat: no-repeat round; }
+.obra__45 { position: absolute; left: calc(50% + var(--m) * 16 * var(--e)); bottom: calc(var(--m) * (1.2 + 22.4 * var(--tope) * var(--e)) - .62em); font: 400 clamp(1.3rem, 2vw, 2rem)/1 var(--titulo); color: var(--luz); }
 
 /* portátiles con la ventana baja: que entre todo, hasta la nota */
 @media (min-width: 1024px) and (max-height: 740px) {
-  .calculadora { padding-block: calc(var(--barra) + 10px) 12px; } .calculadora h2 { font-size: min(4vw, 7.4vh); } .calculadora__bajada { margin-top: 4px; font-size: 1rem; line-height: 1.38; }
-  .billete { margin-top: 12px; } .billete, .calculadora input, .calculadora__extremos { width: min(100%, 58vh); } .calculadora input { margin-top: 2px; }
-  .calculadora__resultado { margin-top: 1.2vh; } .calculadora__resultado span { font-size: 1rem; } .calculadora__resultado strong { font-size: min(4vw, 7.4vh); } .calculadora .boton { margin-top: 1.5vh; min-height: 46px; } .calculadora__nota { margin-top: 6px; font-size: .9rem; }
+  .calculadora { --ancho: min(100%, 64vh); padding-block: calc(var(--barra) + 10px) 12px; } .calculadora h2 { font-size: min(3.85vw, 7.4vh); }
+  .calculadora__propiedad { margin-top: 2vh; } .destino { margin-top: 1.2vh; } .destino .opcion { min-height: 44px; font-size: .97rem; gap: 10px; }
+  .calculadora__hasta { margin-top: 1.2vh; } .calculadora .billete { margin-top: 5px; } .calculadora__nota { margin-top: 12px; font-size: 1rem; } .calculadora .boton { margin-top: 1.4vh; min-height: 46px; }
 }
 @media (min-width: 1024px) and (max-height: 640px) { .ventajas { padding-block: calc(var(--barra) + 14px) 14px; } .ventajas__cabeza { top: calc(var(--barra) + 14px); } .notas { gap: 8px 0; } .nota p { margin-top: 4px; font-size: .95rem; line-height: 1.36; } }
 
@@ -517,11 +529,12 @@ html:not(.va-3d) .cierre[data-toma]::before { content: ""; position: absolute; z
   .requisitos__foto { display: block; aspect-ratio: 4 / 3; margin-inline: calc(var(--margen) * -1); }
   .requisitos__texto { padding-block: 44px 0; }
   /* todo en una pantalla: la obra se sienta al lado del resultado */
-  .calculadora { grid-template-columns: minmax(0, 1fr) auto; gap: 0; min-height: 0; padding: calc(var(--barra) + 22px) var(--margen) 34px; scroll-margin-top: calc(-12px - var(--barra)); }
-  .calculadora__cuenta { display: contents; } .calculadora__cuenta > * { grid-column: 1 / -1; } .calculadora__cuenta > .calculadora__resultado { grid-column: 1; align-self: center; } .calculadora h2 { font-size: clamp(2.1rem, 9.2vw, 3.6rem); } .calculadora__bajada { font-size: 1.0625rem; line-height: 1.4; }
-  .billete, .calculadora input, .calculadora__extremos { width: 100%; } .calculadora__resultado strong { font-size: clamp(2.5rem, 11vw, 3.6rem); }
-  .calculadora .boton { width: 100%; }
-  .calculadora__dibujo { --m: calc(min(41vw, 300px) / 43.5); grid-area: 6 / 2; margin-top: 14px; } .obra { margin-right: calc(var(--m) * -5); } .obra__45 { display: none; }
+  .calculadora { --ancho: 100%; grid-template-columns: minmax(0, 1fr) auto; gap: 0; min-height: 0; padding: calc(var(--barra) + 16px) var(--margen) 30px; scroll-margin-top: calc(-12px - var(--barra)); }
+  .calculadora__cuenta { display: contents; } .calculadora__cuenta > * { grid-column: 1 / -1; } .calculadora h2 { font-size: clamp(1.9rem, 8.6vw, 3.6rem); }
+  .calculadora__cuenta > .calculadora__propiedad { grid-column: 1; align-self: center; display: block; margin-top: 8px; } .calculadora__propiedad strong { display: block; margin-top: 4px; font-size: clamp(2.2rem, 10vw, 3.4rem); }
+  .destino { grid-template-columns: 1fr; margin-top: 14px; } .destino .opcion { min-height: 44px; font-size: clamp(.94rem, 4.3vw, 1.0625rem); } .destino__tope { white-space: nowrap; } .destino .opcion__texto { display: flex; justify-content: space-between; gap: 10px; }
+  .calculadora__hasta { margin-top: 8px; } .calculadora .boton { width: 100%; margin-top: 14px; }
+  .calculadora__dibujo { --m: calc(min(41vw, 300px) / 43.5); grid-area: 2 / 2; margin-top: 8px; } .obra { margin-right: calc(var(--m) * -5); } .obra__45 { display: none; }
   .requisitos__bajada { margin-top: 14px; font-size: 1.125rem; }
   .requisitos ul { margin-top: 30px; } .requisitos li { padding: 20px 0 21px; } .requisitos h3 { font-size: clamp(1.7rem, 7.2vw, 2.1rem); } .requisitos li p { font-size: 1.0625rem; }
   .requisitos .cota { margin-top: 30px; width: min-content; font-size: 1.0625rem; } .requisitos .junto { display: inline-block; }
