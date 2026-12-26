@@ -77,6 +77,7 @@ function plano() {
   linea([...h, 0], [...h, NIVEL], 3, 0, 1, 3.4);
   linea([-0.1, L, TECHO], [h[0], h[1] + 0.35, TECHO], 3, 0.7, 0.9, 0.8);
   linea([-0.1, L, NIVEL_OTRA], [h[0], h[1] + 0.35, NIVEL_OTRA], 3, 0.6, 0.8, 0.8);
+  linea([-0.1, L, NIVEL], [h[0], h[1] + 0.35, NIVEL], 3, 0.5, 0.7, 1.3);
   linea([h[0], h[1] - 0.45, 0], [h[0], h[1] + 0.45, 0], 3, 0, 0.1, 1);
   // 4 · la maqueta apoyada sobre el catastro: las otras tres esquinas y el resto de la manzana, dibujados en la mesa
   const M = -1.53, R = 17.32, V = 2.9;
@@ -97,13 +98,11 @@ function plano() {
   return s;
 }
 /* rótulos: texto, dónde, grupo de líneas, cuándo aparece y cómo se apoya.
-   linea: acompaña la cota por abajo · alto: de pie, junto a la regla · lado: colgado de su marca, a la izquierda de la regla · muro: pintado en la medianera (metros por renglón) */
+   linea: acompaña la cota por abajo · alto: de pie, junto a la regla · cifra: derecha, junto a su marca; a la izquierda de la regla si hay lugar y, si no, apoyada en la línea */
 const ROTULOS = [
   ['Frente', [-4.7, 11.6, 0], 1, 0.4, 'linea', [0, -1, 0]], ['Frente', [11.6, -4.7, 0], 1, 0.4, 'linea', [1, 0, 0]], ['Ochava', [-1.12, -1.12, 0], 1, 0.75, 'linea', [0.7, -0.7, 0]],
-  ['Altura', [...REGLA, 13], 2, 0.6, 'alto'], ['35%', [0.1, 23.75, NIVEL + 2.45], 3, 0.6, 'muro', 2.65],
-  // donde no hay lugar al lado de la regla, solo la cifra sobre la medianera: el resto lo dice el texto del paso
-  ['45% para\ncomprar otra\npropiedad', [REGLA[0], REGLA[1] + 0.35, NIVEL_OTRA], 3, 0.8, 'lado'], ['45%', [0.1, 23.75, NIVEL_OTRA + 1.95], 3, 0.8, 'muro es-chico', 1.8],
-  ['Valor de la propiedad', [...REGLA, (NIVEL_OTRA + TECHO) / 2 + 0.4], 3, 0.8, 'alto'],
+  ['Altura', [...REGLA, 13], 2, 0.6, 'alto'], ['35%', [...REGLA, NIVEL], 3, 0.6, 'cifra'], ['45%', [...REGLA, NIVEL_OTRA], 3, 0.8, 'cifra es-chico'],
+  ['Valor de la propiedad', [...REGLA, (NIVEL_OTRA + TECHO) / 2 + 0.4], 3, 0.8, 'alto', [NIVEL_OTRA, TECHO]],
 ];
 
 /* ------------------------------------------------ utilidades */
@@ -545,14 +544,24 @@ async function empezar() {
   v = await crearVisor(canvas, { ...opciones, archivos: pedidos });
   v.lineas(plano());
   const letreros = ROTULOS.map(([texto, p, g, t, modo, dato]) => { const s = document.createElement('span'); s.textContent = texto; s.className = 'es-' + modo; rotulos.append(s); return { s, p, g, t, modo, dato, o: 0 }; });
+  const cuerpo = () => tope(innerWidth * 0.051, 40, 96);      // lo que miden juntas las letras de las dos cifras (.es-cifra y .es-chico)
   // cada rótulo se apoya en la maqueta: sigue la inclinación de su línea o de su pared
-  const apoyar = ({ p, modo, dato }) => {
+  const apoyar = (l) => {
+    const { s, p, modo, dato } = l;
     const [x, y] = v.proyectar(p), f = (n) => n.toFixed(4), va = (q) => { const [a, b] = v.proyectar(p.map((c, i) => c + q[i])); return [a - x, b - y]; };
     if (modo === 'linea') { const [a, b] = va(dato); return `matrix(1,${f(b / a)},0,1,${x.toFixed(1)},${y.toFixed(1)}) translate(-50%,8px)`; }
-    if (modo === 'alto') return `translate(${x.toFixed(1)}px,${y.toFixed(1)}px) rotate(-90deg) translate(-50%,-150%)`;
-    if (modo === 'lado') return `translate(${x.toFixed(1)}px,${y.toFixed(1)}px) translate(-100%,-11px)`;
-    const u = va([0, -1, 0]), w = va([0, 0, -1]), k = dato / 100;
-    return `matrix(${f(u[0] * k)},${f(u[1] * k)},${f(w[0] * k)},${f(w[1] * k)},${x.toFixed(1)},${y.toFixed(1)})`;
+    if (modo === 'alto') {
+      let k = 1, m = y;
+      if (dato) {      // entra entre la marca del 45 % y el techo o, si no hay lugar, no va
+        if (l.w !== innerWidth) { l.w = innerWidth; l.largo = s.offsetWidth; }
+        const [a, b] = dato.map((z) => v.proyectar([...REGLA, z])[1]), libre = x > 62 ? 8 + cuerpo() * 0.14 : 0;
+        k = Math.min(1, (a - libre - b) / l.largo); m = (a - libre + b) / 2; if (k < 0.84) k = 0;
+      }
+      return `translate(${x.toFixed(1)}px,${m.toFixed(1)}px) rotate(-90deg) scale(${f(k)}) translate(-50%,-150%)`;
+    }
+    // las dos cifras se reparten el lugar que hay entre las dos marcas; si es muy poco, queda sola la del 35 %
+    const aire = v.proyectar([...REGLA, NIVEL])[1] - v.proyectar([...REGLA, NIVEL_OTRA])[1], chico = modo !== 'cifra', izq = x > 62, k = aire < 13 ? +!chico : tope(aire / (izq ? cuerpo() * 0.34 + 4 : 27));
+    return `translate(${x.toFixed(1)}px,${y.toFixed(1)}px) ${izq ? `translate(-${x > 130 ? 14 : 8}px) scale(${f(k)}) translate(-100%,-50%)` : `translate(5px,-1px) scale(${f(k)}) translate(0,-88%)`}`;
   };
 
   /* ---- ventanas */

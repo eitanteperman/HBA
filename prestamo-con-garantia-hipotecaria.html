@@ -179,11 +179,11 @@
     var c = {}; [].forEach.call(cotas.children, function (e) { c[e.dataset.c] = e; });
     // centro (u, z) y tamaño (ancho, alto) de cada vista, en metros
     var vistas = tramos.map(function (t) { var v = t.dataset.plano.split(' '); return { u: +v[0], z: +v[1], ancho: +v[2], alto: +v[3], tipo: v[4] || '' }; });
-    var W = 0, H = 0, topes = [], centros = [], ahora = null, meta = null, andando = false, antes = 0, marcado = -1;
+    var W = 0, H = 0, cifra = 0, topes = [], centros = [], ahora = null, meta = null, andando = false, antes = 0, marcado = -1;
     function entre(x) { return Math.min(1, Math.max(0, x)); }
 
     function medir() {
-      W = ventana.clientWidth; H = ventana.clientHeight;
+      W = ventana.clientWidth; H = ventana.clientHeight; cifra = c['t-por'].offsetWidth;
       centros = []; topes = tramos.concat(final).map(function (t) { var r = t.getBoundingClientRect(); centros.push(r.top + scrollY + r.height / 2); return r.top + scrollY; });
       centros.pop();
     }
@@ -212,9 +212,9 @@
         poner(c.total, x2, py(TOPE)); c.total.style.height = TOPE * m + 'px';
         poner(c.mitad, x1, yn); c.mitad.style.height = NIVEL * n * m + 'px';
         poner(c.nivel, x0, yn); c.nivel.style.width = x1 - x0 + 'px';
-        poner(c.otra, x0, py(OTRA)); c.otra.style.width = x2 - 8 - x0 + 'px';
-        poner(c['t-otra'], x2 - 8, py(OTRA) - 6, ' translate(-100%,-100%)');
-        poner(c['t-por'], x2 - 8, yn - 5, ' translate(-100%,-100%)');
+        poner(c.otra, x0, py(OTRA)); c.otra.style.width = x2 - 14 - cifra - x0 + 'px';  // termina antes de las cifras, para no cruzarlas
+        poner(c['t-otra'], x2 - 8, py(OTRA) + 1, ' translate(-100%,-100%)');
+        poner(c['t-por'], x2 - 8, yn, ' translate(-100%,-100%)');
         poner(c['t-total'], x2 + 15, py(TOPE / 2), ' translate(-50%,-50%) rotate(-90deg)');
         poner(c['t-mitad'], x1 + 15, (yn + py(0)) / 2, ' translate(-50%,-50%) rotate(-90deg)');
       }
