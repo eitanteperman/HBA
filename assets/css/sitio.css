@@ -349,6 +349,7 @@ html.viajando { scroll-behavior: auto; } html.frenando { overflow: hidden; }
 /* el monto va en el campo limpio del billete: a la derecha de la cúpula, entre el número de serie y la cinta */
 .billete output { position: absolute; inset: 14.5% 14.4% 0 28.6%; display: grid; place-items: center; font: 400 9.6cqw/1 var(--titulo); color: #1b261f; white-space: nowrap; }
 /* la barra: un riel fino con el tramo recorrido en la luz de la maqueta */
+.deslizador { display: contents; } .deslizador > i { display: none; }
 .calculadora [type="range"] { -webkit-appearance: none; appearance: none; display: block; width: var(--ancho); height: 44px; margin: clamp(0px, .5vh, 6px) 0 0; background: none; cursor: grab; touch-action: pan-y; --lleno: calc(15px + var(--p, .21) * (100% - 30px)); }
 .calculadora [type="range"]:active { cursor: grabbing; }
 .calculadora [type="range"]::-webkit-slider-runnable-track { height: 4px; border-radius: 2px; background: linear-gradient(90deg, var(--luz) var(--lleno), rgb(243 238 226 / .34) var(--lleno)); }
@@ -597,6 +598,26 @@ html:not(.va-3d) .cierre[data-toma]::before { content: ""; position: absolute; z
   .destino { margin-top: 14px; } .destino .opcion { min-height: 44px; font-size: clamp(.94rem, 4.3vw, 1.0625rem); }
   .calculadora__hasta { margin-top: 8px; } .calculadora .boton { width: 100%; margin-top: 14px; }
   .calculadora__dibujo { --m: calc(min(41vw, 300px) / 43.5); grid-area: 2 / 2; margin-top: 8px; } .obra { margin-right: calc(var(--m) * -5); } .obra__45 { display: none; }
+  /* al arrastrar, nada cambia de tamaño: la obra crece, la perilla se corre y el riel se llena con transform */
+  .obra > * { transition: transform .3s var(--sale); }
+  .obra__nivel, .obra__pila { height: calc(var(--m) * 22.4 * var(--tope)); transform: scale(var(--e)); }
+  .obra__nivel { left: calc(50% - var(--m) * 14.2); right: calc(50% - var(--m) * 15.6); transform-origin: calc(var(--m) * 14.2) 100%; }
+  .obra__pila { right: calc(50% + var(--m) * 14.2); transform-origin: calc(100% + var(--m) * 14.2) 100%; }
+  /* y los montos cambian sin que se vuelva a acomodar nada alrededor */
+  .calculadora__propiedad strong { height: 1.05em; contain: strict; } .billete output { contain: strict; }
+  .deslizador { display: block; position: relative; height: 56px; margin-block: -2px -4px; touch-action: pan-y; cursor: grab; user-select: none; -webkit-user-select: none; -webkit-tap-highlight-color: transparent; }
+  .deslizador.arrastra { cursor: grabbing; }
+  .deslizador > i { display: block; position: absolute; left: 0; width: 100%; }
+  .deslizador input[type="range"] { position: absolute; inset: 0; height: 100%; margin: 0; } .deslizador input:not(:only-child) { opacity: 0; pointer-events: none; }
+  .deslizador__riel { top: 26px; height: 4px; border-radius: 2px; overflow: hidden; background: rgb(243 238 226 / .34); pointer-events: none; }
+  .deslizador__riel i { display: block; height: 100%; background: var(--luz); }
+  .deslizador__carro { top: 0; height: 100%; pointer-events: none; }
+  .deslizador__riel i, .deslizador__carro { transition: transform .22s var(--sale); will-change: transform; } .arrastra .deslizador__riel i, .arrastra .deslizador__carro { transition: none; }
+  /* la perilla: 34 px a la vista y 64 para el dedo */
+  .deslizador__carro i { position: absolute; left: -15px; top: -4px; width: 64px; height: 64px; pointer-events: auto; touch-action: none; }
+  .deslizador__carro i::before, .deslizador__carro i::after { content: ""; position: absolute; inset: 15px; border-radius: 50%; background: radial-gradient(circle, var(--noche) 0 4.4px, var(--luz) 5px); }
+  .deslizador__carro i::before { background: rgb(243 197 129 / .2); transform: scale(1.32); transition: transform .25s var(--sale); } .arrastra .deslizador__carro i::before { transform: scale(1.8); }
+  .deslizador input:focus-visible ~ .deslizador__carro i::after { box-shadow: 0 0 0 4px var(--noche), 0 0 0 7px var(--crema); }
   .requisitos__bajada { margin-top: 14px; font-size: 1.125rem; }
   .requisitos ul { margin-top: 30px; } .requisitos li { padding: 20px 0 21px; } .requisitos h3 { font-size: clamp(1.7rem, 7.2vw, 2.1rem); } .requisitos li p { font-size: 1.0625rem; }
   .requisitos .cota { margin-top: 30px; width: min-content; font-size: 1.0625rem; } .requisitos .junto { display: inline-block; }
@@ -628,6 +649,7 @@ html:not(.va-3d) .cierre[data-toma]::before { content: ""; position: absolute; z
   .menu-movil { width: min(100%, 440px); margin-left: auto; } .menu-movil__pie { margin-top: 6px; } .menu-movil::before { content: ""; position: fixed; z-index: -2; inset: 0; background: rgb(12 17 14 / .66); }
   .requisitos__foto { aspect-ratio: 3 / 2; } .requisitos .cota { width: auto; } .requisitos .junto { display: inline; }
   .a-un-toque .boton { max-width: 440px; margin-inline: auto; display: flex; }
+  .marcas { display: none; }
   .inicio .pasos__titulo, .inicio .pasos__titulo p { max-width: none; } .pasos__titulo h2 { font-size: min(8vw, 4.4rem); } .pasos__titulo p { font-size: clamp(1.1rem, 2.4vw, 1.4rem); }
 }
 /* la barra y el menú con el teléfono acostado, y en los más angostos */
@@ -636,6 +658,68 @@ html:not(.va-3d) .cierre[data-toma]::before { content: ""; position: absolute; z
   .menu-movil { width: auto; } .menu-movil nav { display: grid; grid-auto-flow: column; grid-template-rows: repeat(4, minmax(46px, 1fr)); grid-auto-columns: 1fr; column-gap: 40px; } .menu-movil nav a { margin: 0; padding-inline: 0; background-size: 100% 1px; } .menu-movil nav a:nth-child(5) { background-image: none; }
 }
 @media (max-width: 350px) { .marca__donde { left: 51px; } }
+
+/* ============================================================ teléfono parado: ventajas, requisitos y cuenta, una pantalla cada una */
+.marcas { display: none; }
+@media (max-width: 599px) and (min-height: 501px) {
+  /* ventajas: el título, el edificio con sus seis letras alrededor y, abajo, la ventaja elegida. --cielo: donde asoma la punta de la cúpula; todo lo demás se cuelga de ahí */
+  .ventajas, .calco { --bajada: clamp(.95rem, 4.1vw, 1.25rem); --cabeza: calc(8.2vw + 8px + var(--bajada) * 4.2); --vista: 100vh; --aire: clamp(0px, (var(--vista) - 745px) / 3.4, 40px); --cielo: calc(var(--barra) + 26px + var(--cabeza) + var(--aire));
+    --m: clamp(2.18vw, (var(--vista) - var(--cielo) - var(--atajo) - 160px) / 30.6, (50vw - 46px) / 14.2); }
+  @supports (height: 1svh) { .ventajas, .calco { --vista: calc(50svh + 50lvh); } }   /* a mitad de camino entre Safari con la barra a la vista y sin ella */
+  .calco__dibujo, .marcas { top: calc(var(--cielo) - var(--m) * 3.4); height: calc(var(--m) * 34); }
+  .js .ventajas { min-height: var(--vista); padding-top: calc(var(--barra) + 14px + var(--aire) * .45); }
+  .ventajas__cabeza { max-width: none; }
+  .ventajas__cabeza h2 { max-width: none; font-size: 8.05vw; line-height: 8.2vw; white-space: nowrap; }
+  .ventajas__cabeza p { margin-top: 8px; font-size: var(--bajada); line-height: 1.4; }
+  html:not(.js) .ventajas { padding-top: calc(var(--barra) + 14px); } html:not(.js) .notas { margin-top: calc(var(--m) * 30.6 + 34px); }
+
+  .js .ventajas__cabeza { height: calc(var(--cabeza) + 12px + var(--aire) * .55); }
+  /* el renglón de las ventajas: arranca en la cúpula, así también se corre con el dedo sobre el edificio */
+  .js .notas { display: flex; margin: 0 calc(var(--margen) * -1) 0; padding: calc(var(--m) * 30.6 + 14px + var(--aire) * .8) var(--margen) 26px; overflow: auto hidden; overscroll-behavior-x: contain; scroll-snap-type: x mandatory; scroll-padding-inline: var(--margen); scrollbar-width: none; }
+  .js .notas::-webkit-scrollbar { display: none; }
+  .js .notas:focus-visible { outline-offset: -6px; }
+  .js .nota { flex: 0 0 calc(100% - 30px); min-width: 0; scroll-snap-align: start; scroll-snap-stop: always; grid-template-columns: 30px 1fr; align-content: start; align-items: center; gap: 0 11px; padding-right: 16px; } .js .nota + .nota { margin-top: 0; } .js .nota:last-child { flex-basis: 100%; padding-right: 0; }
+  .js .nota h3 { font-size: clamp(1.28rem, 6.2vw, 1.75rem); white-space: nowrap; } .js .nota p { grid-column: 1 / -1; margin-top: 7px; font-size: clamp(.97rem, 4.1vw, 1.12rem); line-height: 1.4; }
+  .js .nota__letra, .marcas b { width: 30px; height: 30px; font-size: 18px; transition: background-color .3s, color .3s; }
+  .js .nota h3, .js .nota p { transition: opacity .3s; } .js .nota:not(.elegida, .asoma) :is(h3, p) { opacity: 0; }
+
+  /* las letras, en los márgenes, y una guía fina hasta cada ventana */
+  .js .luz b { display: none; }
+  .marcas { display: block; position: absolute; left: 0; right: 0; pointer-events: none; z-index: 1; }
+  .marcas > * { position: absolute; top: calc((32.8 - var(--g)) * var(--m)); }
+  .marcas [data-abertura="c"] { --a: 3.6; --g: 25.3; } .marcas [data-abertura="e"] { --g: 12.4; } .marcas [data-abertura="f"] { --g: 7.4; }
+  .marcas button { right: 1px; width: 50px; height: 44px; margin-top: -22px; padding: 0; border: 0; background: none; display: grid; place-items: center; pointer-events: auto; cursor: pointer; -webkit-tap-highlight-color: transparent; }
+  .marcas b { display: grid; place-items: center; border: 1.3px solid var(--ladrillo); border-radius: 50%; color: var(--ladrillo); background: var(--papel); font: 400 18px/1 var(--titulo); }
+  .marcas i { right: 41px; left: calc(50% + (var(--u) + var(--a) / 2) * var(--m)); height: 1.3px; margin-top: -.6px; background: var(--ladrillo); opacity: .42; transition: opacity .3s; }
+  .marcas i::after { content: ""; position: absolute; left: -3px; top: -2.4px; width: 6px; height: 6px; border-radius: 50%; background: var(--ladrillo); }
+  .marcas button:is([data-abertura="a"], [data-abertura="b"]) { right: auto; left: 1px; }
+  .marcas i:is([data-abertura="a"], [data-abertura="b"]) { left: 41px; right: calc(50% - (var(--u) - var(--a) / 2) * var(--m)); } .marcas i:is([data-abertura="a"], [data-abertura="b"])::after { left: auto; right: -3px; }
+  .marcas i.elegida { opacity: 1; } .marcas .elegida b, .js .nota.elegida .nota__letra { background: var(--ladrillo); color: var(--papel); }
+  /* la ventana elegida se prende, con su resplandor sobre la fachada */
+  .luz.prendida::before { opacity: .3; } .luz--c.prendida::before { opacity: .1; } .luz.elegida::before { opacity: 1; }
+  .luz::after { content: ""; position: absolute; left: 50%; top: calc((var(--g) - (var(--z0) + var(--z1)) / 2) * var(--m)); width: calc(var(--m) * 9); height: calc(var(--m) * 9); translate: -50% -50%; background: radial-gradient(closest-side, rgb(243 178 84 / .75), rgb(243 178 84 / .3) 45%, transparent); mix-blend-mode: multiply; opacity: 0; transition: opacity .6s ease; }
+  .luz.elegida::after { opacity: 1; }
+  .js .marcas b { opacity: 0; scale: .5; } .js .marcas i { clip-path: inset(-4px 0 -4px 100%); } .js .marcas i:is([data-abertura="a"], [data-abertura="b"]) { clip-path: inset(-4px 100% -4px 0); }
+  .js .marcas.prendida b { opacity: 1; scale: 1; transition: opacity .35s, scale .45s var(--sale), background-color .3s, color .3s; } .js .marcas.prendida i:nth-child(n) { clip-path: inset(-4px); transition: clip-path .5s .2s var(--sale), opacity .3s; }
+
+  /* requisitos: la foto con los billetes y los cuatro renglones */
+  .requisitos__foto { aspect-ratio: auto; height: clamp(228px, 36vh, 71vw); } .requisitos__foto img { object-position: 50% 30%; }
+  .requisitos__texto { padding-top: 24px; } .requisitos h2 { font-size: clamp(1.9rem, 8.6vw, 2.9rem); }
+  .requisitos__bajada { margin-top: 8px; font-size: clamp(1rem, 4.2vw, 1.15rem); line-height: 1.4; }
+  .requisitos ul { margin-top: 16px; } .requisitos li { padding: 10px 0 11px; } .requisitos h3 { font-size: clamp(1.3rem, 5.7vw, 1.65rem); } .requisitos li p { margin-top: 3px; font-size: clamp(.97rem, 4.05vw, 1.1rem); line-height: 1.38; }
+  .requisitos .cota { margin-top: 20px; font-size: 1rem; }
+
+  /* la cuenta: el billete arriba y los controles abajo, donde llega el pulgar. Así la mano nunca tapa el monto */
+  .calculadora { --aire: clamp(0px, (100vh - 745px) / 7, 24px); row-gap: 0; padding-top: calc(var(--barra) + clamp(9px, 5vh - 24px, 16px) + var(--aire)); padding-bottom: 20px; align-content: start; }
+  @supports (height: 1svh) { .calculadora { --aire: clamp(0px, (100svh - 745px) / 7, 24px); min-height: 100svh; } }
+  .calculadora h2 { grid-row: 1; font-size: 8.5vw; }
+  .calculadora__hasta { grid-row: 2; margin-top: calc(clamp(4px, 6vh - 35px, 12px) + var(--aire) * .6); } .calculadora .billete { grid-row: 3; margin-top: 4px; }
+  .calculadora__cuenta > .calculadora__propiedad { grid-row: 4; margin-top: calc(clamp(8px, 9vh - 52px, 16px) + var(--aire) * 1.2); }
+  .calculadora__dibujo { --m: calc(min(41vw, 27vh - 62px, 230px) / 43.5); grid-area: 4 / 2; margin-top: calc(clamp(1px, 9vh - 59px, 12px) + var(--aire) * 1.2); }
+  .deslizador { grid-row: 5; margin-top: clamp(-10px, 9vh - 70px, 0px); } .calculadora__extremos { grid-row: 6; margin-top: clamp(-11px, 5vh - 44px, -6px); }
+  .destino { grid-row: 7; margin-top: calc(clamp(8px, 9vh - 52px, 16px) + var(--aire)); }
+  .calculadora__nota { grid-row: 8; margin-top: calc(clamp(4px, 6vh - 35px, 12px) + var(--aire)); font-size: clamp(.95rem, 4.05vw, 1.0625rem); } .calculadora .boton { grid-row: 9; margin-top: calc(clamp(8px, 6vh - 30px, 16px) + var(--aire)); }
+}
 
 @media (prefers-reduced-motion: reduce) { *, *::before, *::after { transition-duration: .01ms !important; transition-delay: 0s !important; animation-duration: .01ms !important; } }
 @media print { .escena, .barra, .a-un-toque, .escena-borde { display: none !important; } body, .portada, .pasos, .cierre { color: #000; } }

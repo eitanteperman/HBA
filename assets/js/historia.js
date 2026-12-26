@@ -170,7 +170,10 @@ function medir() {
     const id = e.dataset.toma, T = TOMAS[id], r = caja(e);
     if (id === 'frente') {
       const d = uno('.calco__dibujo'), px = d.offsetWidth / LAMINA.ancho;
-      poner(id, r.y - vh * (chico ? 0.9 : 1.25), r.y + vh * 0.2, camara(T, px, d.offsetLeft + d.offsetWidth / 2, d.offsetTop + LAMINA.arriba * px), corte);
+      const cam = camara(T, px, d.offsetLeft + d.offsetWidth / 2, d.offsetTop + LAMINA.arriba * px), abierto = Math.min(corte, Math.max(0, H - d.offsetTop - d.offsetHeight - 26));
+      if (!chico) poner(id, r.y - vh * 1.25, r.y + vh * 0.2, cam, corte);
+      // en el teléfono el dibujo apoya más abajo que la banda de los pasos: cuando el texto del último ya se fue, la maqueta se descubre hasta la vereda
+      else { poner(id, r.y - vh * 0.9, r.y - vh * 0.82, cam, corte); poner(id, r.y - vh * 0.68, r.y + vh * 0.2, cam, abierto); }
     } else if (id === 'cierre') poner(id, r.y - vh, 1e7, encuadrar(T, chico ? { ...lado, h: banda } : lado));
   }
   tapado = chico ? [[hoja - vh * 0.05, paradas[0] - vh], [lamina, final - vh]] : [[lamina, final - vh]];

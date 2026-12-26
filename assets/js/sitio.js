@@ -154,6 +154,42 @@ function conElPulgar() {
   });
 }
 
+/* ── El deslizador del teléfono: una perilla dibujada que va pegada al dedo. La barra de verdad queda debajo, para el teclado y el lector.
+   Se agarra de cualquier punto del renglón (en Safari la original solo se deja mover desde la perilla), y en cada movimiento nada cambia de tamaño: solo se corre ── */
+function deslizador(barra) {
+  const caja = barra.parentElement, angosto = matchMedia('(max-width: 1023px)'), BORDE = 17;   // BORDE: medio ancho de la perilla
+  caja.insertAdjacentHTML('beforeend', '<i class="deslizador__riel"><i></i></i><i class="deslizador__carro"><i></i></i>');
+  const lleno = uno('.deslizador__riel i', caja), carro = uno('.deslizador__carro', caja);
+  const poner = (p) => { p = p.toFixed(4); barra.style.setProperty('--p', p); carro.style.transform = `translateX(calc(${p} * (100% - 34px)))`; lleno.style.transform = `translateX(calc(${p} * (100% - 34px) + 17px - 100%))`; }, correr = () => { if (!toque || !toque.va) poner(barra.value / barra.max); };
+  let toque = null;
+  const mover = (x) => {
+    const p = Math.min(1, Math.max(0, (x - toque.desde) / toque.ancho)), n = Math.round(p * barra.max);
+    poner(p);
+    if (n !== +barra.value) { barra.value = n; barra.dispatchEvent(new Event('input', { bubbles: true })); }
+  };
+  const arrancar = () => { toque.va = true; caja.classList.add('arrastra'); };
+  const soltar = () => { toque = null; caja.classList.remove('arrastra'); correr(); };
+  caja.addEventListener('pointerdown', (e) => {
+    if (!angosto.matches || !e.isPrimary || e.button || barra.disabled) return;
+    const r = caja.getBoundingClientRect(), ancho = r.width - 2 * BORDE, desde = r.left + BORDE, corrida = e.clientX - desde - (barra.value / barra.max) * ancho, agarra = Math.abs(corrida) < 32;
+    // si se la toma de costado, la perilla no salta: guarda la distancia con el dedo
+    toque = { x: e.clientX, y: e.clientY, ancho, desde: desde + (agarra ? corrida : 0), va: false };
+    if (agarra || e.pointerType === 'mouse') { arrancar(); caja.setPointerCapture(e.pointerId); if (!agarra) mover(e.clientX); }
+  });
+  caja.addEventListener('pointermove', (e) => {
+    if (!toque || !e.isPrimary) return;
+    const dx = Math.abs(e.clientX - toque.x);
+    if (!toque.va && dx > 3 && dx > Math.abs(e.clientY - toque.y)) arrancar();
+    if (toque.va) mover(e.clientX);
+  });
+  caja.addEventListener('pointerup', (e) => { if (!toque || !e.isPrimary) return; if (!toque.va) mover(toque.x); soltar(); });   // un toque en el renglón la trae hasta ahí
+  caja.addEventListener('pointercancel', () => { if (toque) soltar(); });
+  // mientras se arrastra, la página no se mueve aunque el dedo suba o baje
+  caja.addEventListener('touchmove', (e) => { if (toque && toque.va && e.cancelable) e.preventDefault(); }, { passive: false });
+  caja.addEventListener('mousedown', (e) => { if (!angosto.matches) return; e.preventDefault(); barra.focus({ preventScroll: true }); });
+  return correr;
+}
+
 /* ── Calculadora: cuánto se puede pedir según el valor de la propiedad y el destino. No registra nada ni cambia el mensaje ── */
 function calculadora() {
   const barra = uno('#c-propiedad');
@@ -162,11 +198,12 @@ function calculadora() {
   const valores = [];
   for (let v = 20000; v <= 600000; v += v < 200000 ? 5000 : 10000) valores.push(v);
   const usd = (n) => 'USD ' + String(n).replace(/\B(?=(\d{3})+$)/g, '.');
-  const seccion = uno('.calculadora'), destino = uno('.destino'), pedido = uno('#c-pedido'), valor = uno('#c-valor'), rotulo = uno('.obra__45'), monto = uno('#f-monto');
+  const obra = uno('.obra'), destino = uno('.destino'), pedido = uno('#c-pedido'), valor = uno('#c-valor'), rotulo = uno('.obra__45'), monto = uno('#f-monto');
   const tope = () => +uno('input:checked', destino).value;
   // siempre para abajo, a cientos: nunca se promete de más
   const hasta = () => Math.floor(valores[barra.value] * tope() / 10000) * 100;
   barra.max = valores.length - 1;
+  const correr = deslizador(barra);
   barra.disabled = destino.disabled = false;
   function mostrar(e) {
     const v = valores[barra.value], t = tope(), m = hasta();
@@ -174,9 +211,9 @@ function calculadora() {
     pedido.setAttribute('aria-live', e && e.type === 'change' ? 'polite' : 'off');
     valor.textContent = usd(v); pedido.textContent = usd(m); rotulo.textContent = t + '%';
     barra.setAttribute('aria-valuetext', `${usd(v)}. Podés pedir hasta ${usd(m)}`);
-    seccion.style.setProperty('--p', barra.value / barra.max);
-    seccion.style.setProperty('--tope', t / 100);
-    seccion.style.setProperty('--e', (0.66 + 0.34 * Math.sqrt((v - 20000) / 580000)).toFixed(4));
+    correr();
+    obra.style.setProperty('--tope', t / 100);
+    obra.style.setProperty('--e', (0.66 + 0.34 * Math.sqrt((v - 20000) / 580000)).toFixed(4));
   }
   barra.addEventListener('input', mostrar);
   destino.addEventListener('change', mostrar);
@@ -336,7 +373,54 @@ function barra() {
     es[es.length - 1].isIntersecting ? visibles.add(el) : visibles.delete(el);
     atajo.classList.toggle('escondido', visibles.size > 0);
   }, { rootMargin, threshold }).observe(el);
-  if (atajo) { esconder(form, '-150px 0px -13% 0px'); esconder(uno('.cierre [data-wa]'), '-64px 0px -12px 0px', 1); esconder(uno('.calculadora .boton'), '-64px 0px -12px 0px', 1); }
+  if (atajo) { esconder(form, '-150px 0px -13% 0px'); esconder(uno('.cierre [data-wa]'), '-64px 0px -12px 0px', 1); esconder(uno('.calculadora .boton'), '-64px 0px -12px 0px', 1); esconder(uno('.deslizador'), '-64px 0px -110px 0px', 1); }
+}
+
+/* ── El alzado en el teléfono: las letras rodean al edificio y abajo va la ventaja elegida. Se elige tocando una letra o corriendo el texto
+   con el dedo, y su ventana se prende. Las seis siguen escritas en la página, una detrás de la otra: acá no se esconde ni se copia nada ── */
+function lamina(seccion, notas) {
+  const lista = uno('.notas', seccion), chico = matchMedia('(max-width: 599px) and (min-height: 501px)'), quieto = matchMedia('(prefers-reduced-motion: reduce)');
+  const marcas = document.createElement('div');
+  marcas.className = 'marcas'; marcas.setAttribute('role', 'group'); marcas.setAttribute('aria-label', 'Ventajas señaladas en el edificio');
+  for (const n of notas) {
+    const letra = n.nota.dataset.abertura;
+    marcas.insertAdjacentHTML('beforeend', `<i data-abertura="${letra}"></i><button type="button" data-abertura="${letra}"><b>${letra.toUpperCase()}</b></button>`);
+    n.boton = marcas.lastChild; n.guiaChica = n.boton.previousSibling;
+    n.boton.setAttribute('aria-label', `${letra.toUpperCase()}: ${uno('h3', n.nota).textContent}`);
+  }
+  lista.before(marcas);
+  let elegida = null, destino = null, llego = false;
+  const elegir = (n) => {
+    if (n === elegida) return;
+    for (const o of notas) { const si = o === n; for (const e of [o.nota, o.luz, o.boton, o.guiaChica]) e.classList.toggle('elegida', si); si ? o.boton.setAttribute('aria-current', 'true') : o.boton.removeAttribute('aria-current'); }
+    elegida = n;
+  };
+  const llevar = (n) => { destino = n; elegir(n); lista.scrollTo({ left: n.nota.offsetLeft - notas[0].nota.offsetLeft, behavior: quieto.matches ? 'instant' : 'smooth' }); };
+  for (const n of notas) { n.boton.addEventListener('click', () => llevar(n)); n.nota.addEventListener('click', () => { if (chico.matches && n !== elegida) llevar(n); }); }
+  // manda la que está en el medio del renglón; en un viaje largo, las que se cruzan no se prenden. Y la que viene se escribe apenas asoma
+  const alMedio = new Set();
+  const medio = new IntersectionObserver((es) => {
+    for (const e of es) { const n = notas.find((o) => o.nota === e.target); e.isIntersecting ? alMedio.add(n) : alMedio.delete(n); }
+    if (destino) { if (!alMedio.has(destino)) return; destino = null; }
+    if (alMedio.size && !alMedio.has(elegida)) elegir([...alMedio][0]);
+  }, { root: lista, rootMargin: '0px -49% 0px -49%' });
+  const asoma = new IntersectionObserver((es) => { for (const e of es) e.target.classList.toggle('asoma', e.intersectionRatio >= 0.3); }, { root: lista, threshold: 0.31 });
+  for (const f of ['touchstart', 'wheel', 'keydown']) lista.addEventListener(f, () => { destino = null; }, { passive: true });
+  const armar = () => {
+    if (chico.matches) { lista.tabIndex = 0; for (const n of notas) { medio.observe(n.nota); asoma.observe(n.nota); } elegir(elegida || notas[0]); } else { lista.removeAttribute('tabindex'); lista.scrollLeft = 0; medio.disconnect(); asoma.disconnect(); }
+  };
+  chico.addEventListener('change', armar);
+  armar();
+  // al llegar, las letras aparecen de a una y el renglón se asoma un poco: se corre con el dedo
+  return () => {
+    if (llego) return; llego = true;
+    marcas.classList.add('prendida');
+    setTimeout(() => {
+      if (!chico.matches || quieto.matches || elegida !== notas[0] || lista.scrollLeft > 2) return;
+      const segunda = notas[1].nota; segunda.classList.add('asoma'); setTimeout(() => { if (elegida === notas[0] && lista.scrollLeft < 2) segunda.classList.remove('asoma'); }, 950);
+      for (const n of notas) n.nota.animate({ transform: ['none', 'translateX(-34px)', 'none'], easing: ['cubic-bezier(.3,0,.3,1)', 'cubic-bezier(.3,0,.2,1)'] }, 1300);
+    }, 1100);
+  };
 }
 
 /* ── El alzado: cada ventaja señala su abertura en el dibujo ── */
@@ -351,7 +435,7 @@ function alzado() {
     n.guia.firstChild.setAttribute('pathLength', '1'); n.guia.lastChild.setAttribute('r', '3.6');
     svg.append(n.guia);
     const marcar = (si) => { n.luz.classList.toggle('marcada', si); n.guia.classList.toggle('marcada', si); };
-    n.nota.addEventListener('pointerenter', () => marcar(true));
+    n.nota.addEventListener('pointerenter', (e) => { if (e.pointerType !== 'touch') marcar(true); });
     n.nota.addEventListener('pointerleave', () => marcar(false));
   }
   function trazar() {
@@ -374,8 +458,10 @@ function alzado() {
   // las letras esperan al dibujo; y cuando la lámina terminó de apoyarse, las guías se trazan de a una
   const img = uno('img', dibujo);
   let cerca = false;
+  const alLlegar = lamina(seccion, notas);
   const prender = () => {
     dibujo.classList.toggle('lista', img.complete);
+    if (img.complete && cerca) alLlegar();
     if (img.complete && cerca) notas.forEach((n, i) => setTimeout(() => { n.guia.classList.add('prendida'); n.luz.classList.add('prendida'); }, 140 * i));
   };
   img.addEventListener('load', prender);
