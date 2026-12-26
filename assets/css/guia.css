@@ -42,12 +42,6 @@
 .ejes li:not(:last-child)::after { content: ""; position: absolute; left: 22.4px; top: 48px; bottom: 0; width: 1.3px; background: repeating-linear-gradient(var(--tinta) 0 18px, transparent 18px 23px, var(--tinta) 23px 26px, transparent 26px 31px); opacity: .6; }
 .ejes li:last-child { padding-bottom: 0; }
 
-/* lo que hay que leer dos veces va en una hoja con su doble margen, como en la escritura */
-.escritura { position: relative; margin-top: clamp(24px, 4.4vh, 48px); padding: clamp(26px, 4.6vh, 50px) clamp(24px, 3vw, 54px) clamp(28px, 5vh, 56px) clamp(48px, 4.6vw, 88px); background: linear-gradient(225deg, transparent 25.5px, #fbf9f4 26px); box-shadow: 0 16px 34px -14px rgb(29 36 29 / .34), 0 1px 3px rgb(29 36 29 / .16); }
-.escritura::before { content: ""; position: absolute; top: 0; bottom: 0; left: clamp(22px, 2.1vw, 42px); width: 5px; border: solid rgb(119 136 115 / .65); border-width: 0 1px; }
-.escritura::after { content: ""; position: absolute; top: 0; right: 0; width: 37px; height: 37px; background: linear-gradient(45deg, #dcd8cc 48%, #c9c5b7 50%, transparent 51%); }
-.escritura p { font-size: clamp(1.18rem, 1.4vw, 1.5rem); line-height: 1.6; color: var(--tinta); }
-
 /* ------------------------------------------------------------ la lámina */
 .lamina { position: sticky; top: 0; align-self: start; height: 100vh; margin-left: -2.2vw; background: var(--papel); overflow: hidden; overflow: clip; container-type: size; -webkit-mask-image: linear-gradient(90deg, transparent, #000 13%); mask-image: linear-gradient(90deg, transparent, #000 13%); }
 /* 45 px por metro es la medida de base; el resto es mover y escalar. Sin JavaScript se ve el edificio entero */
@@ -106,13 +100,11 @@
   .planilla li { grid-template-columns: 1fr; padding: 18px 0; font-size: 1.0938rem; }
   .planilla strong { font-size: clamp(1.7rem, 7vw, 2.3rem); }
   .ejes li { padding-left: 64px; font-size: 1.125rem; } .ejes li::before { width: 44px; height: 44px; font-size: 24px; } .ejes li:not(:last-child)::after { left: 21.4px; }
-  .escritura { margin-inline: clamp(-20px, -2.4vw, 0px); }
 
   /* las mismas vistas del alzado, quietas y dentro del texto */
   .vineta { display: block; position: relative; overflow: hidden; background: var(--papel); height: var(--alto); margin: 30px calc(var(--margen) * -1) 0; }
   .vineta img { position: absolute; max-width: none; width: calc(38 * var(--m)); height: calc(34 * var(--m)); left: calc(50% - (var(--u) + 19) * var(--m)); top: calc(50% - (32.8 - var(--z)) * var(--m)); mix-blend-mode: multiply; }
   .vineta--cupula { --m: calc(100vw / 16.5); --u: 0; --z: 23.9; --alto: calc(100vw * .98); margin-top: -46px; margin-bottom: 14px; -webkit-mask-image: linear-gradient(#000 74%, transparent); mask-image: linear-gradient(#000 74%, transparent); }
-  .vineta--puerta { --m: calc(100vw / 13); --u: .2; --z: 4.27; --alto: calc(100vw * .66); margin-top: 40px; }  /* el edificio queda parado sobre el cierre */
   .vineta--nivel { --m: calc((100vw - 84px) / 29.5); --z: 14.4; --alto: calc(var(--m) * 32.6); --borra: var(--papel); --lado: 10px; }
   .vineta--nivel img, .vineta--nivel .vineta__marco { left: calc(var(--lado) - 4.25 * var(--m)); }
   .vineta__marco { position: absolute; width: calc(38 * var(--m)); height: calc(34 * var(--m)); left: calc(50% - (var(--u) + 19) * var(--m)); top: calc(50% - (32.8 - var(--z)) * var(--m)); }
@@ -139,8 +131,8 @@
   .planilla li { grid-template-columns: 13rem 1fr; }
   /* las vistas del alzado van de borde a borde */
   .vineta { margin-inline: 0; }
-  .vineta--cupula, .vineta--puerta { width: 100vw; margin-inline: calc(var(--margen) * -1) 0; }
-  .vineta--cupula { --m: calc(100vw / 23); --z: 24.8; --alto: calc(100vw * .62); } .vineta--puerta { --m: calc(100vw / 17.5); --z: 4.02; --alto: calc(100vw * .46); }
+  .vineta--cupula { width: 100vw; margin-inline: calc(var(--margen) * -1) 0; }
+  .vineta--cupula { --m: calc(100vw / 23); --z: 24.8; --alto: calc(100vw * .62); }
   .vineta--nivel { --m: calc(34rem / 29.5); --lado: 1.4rem; }
 }
 /* teléfono acostado: título, texto y botón entran juntos */
@@ -155,5 +147,5 @@
   .entrada, .salida { display: block; min-height: 0; padding: 0 0 6mm; color: #000; background: none; }
   .saltar, .entrada__foto, .salida__foto, .indice, .lamina, .vineta, .entrada .boton, .salida .boton { display: none; }
   .entrada__texto p, .salida__texto p, .entrada__rotulo, .cierre--guia, .cierre--guia .cierre__pie, .cierre--guia a { color: #000; background: none; }
-  .lectura { display: block; padding: 0; } .tramo, .tramo:last-child { min-height: 0; padding: 6mm 0 0; break-inside: avoid; } .escritura { background: none; border: 1px solid #999; box-shadow: none; } .escritura::after { display: none; }
+  .lectura { display: block; padding: 0; } .tramo, .tramo:last-child { min-height: 0; padding: 6mm 0 0; break-inside: avoid; }
 }
