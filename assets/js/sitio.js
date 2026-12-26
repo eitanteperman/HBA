@@ -176,26 +176,51 @@ function menuMovil() {
   document.addEventListener('keydown', (e) => { if (e.key === 'Escape' && !panel.hidden) { menu(false); boton.focus(); } });
 }
 
-/* ── Preguntas: se abre una por vez ── */
+/* ── Preguntas: se abre una por vez, sin que la que se tocó se vaya de la pantalla ── */
 function preguntas() {
-  const lista = todos('.pregunta button');
-  const quieto = matchMedia('(prefers-reduced-motion: reduce)');
-  function mover(b, abrir) {
-    const panel = document.getElementById(b.getAttribute('aria-controls'));
-    if ((b.getAttribute('aria-expanded') === 'true') === abrir) return;
+  const lista = todos('.pregunta button'), raiz = document.documentElement;
+  const quieto = matchMedia('(prefers-reduced-motion: reduce)'), chico = matchMedia('(max-width: 1023px)');
+  const panelDe = (b) => document.getElementById(b.getAttribute('aria-controls')), abierta = (b) => b.getAttribute('aria-expanded') === 'true';
+  let turno = 0;
+  /* techo: el borde de abajo de la barra. Lo que una respuesta tenga escondido más arriba se saca de una vez y la página se corre lo
+     mismo en ese mismo cuadro: no se nota, y al cerrarse nunca se lleva para arriba la pregunta que se está abriendo.
+     Devuelve cuánto se va a mover todavía lo que está debajo */
+  function mover(b, abrir, techo) {
+    if (abierta(b) === abrir) return 0;
+    const panel = panelDe(b), hoja = panel.firstElementChild, r = panel.getBoundingClientRect();
     b.setAttribute('aria-expanded', abrir);
     b.closest('.pregunta').classList.toggle('abierta', abrir);
-    if (quieto.matches || !panel.animate) { panel.hidden = !abrir; return; }
-    const desde = panel.hidden ? 0 : panel.offsetHeight;
-    panel.hidden = false;
-    panel.getAnimations().forEach((a) => a.cancel());
-    const hasta = abrir ? panel.scrollHeight : 0;
-    panel.animate({ height: [desde + 'px', hasta + 'px'] }, { duration: abrir ? 420 : 280, easing: 'cubic-bezier(.2,.7,.2,1)' }).onfinish = () => { panel.hidden = b.getAttribute('aria-expanded') !== 'true'; };
+    const escondido = abrir ? 0 : Math.min(r.height, Math.max(0, techo - r.top)), desde = r.height - escondido, anima = !quieto.matches && panel.animate && (abrir || desde > 1);
+    if (panel.animate) panel.getAnimations().forEach((a) => a.cancel());
+    panel.hidden = !abrir && !anima;
+    hoja.style.marginTop = escondido && anima ? -escondido + 'px' : '';
+    const hasta = abrir ? hoja.offsetHeight : 0;
+    if (anima) panel.animate({ height: [desde + 'px', hasta + 'px'] }, { duration: abrir ? 300 : 240, easing: 'cubic-bezier(.2,.7,.2,1)' }).onfinish = () => { panel.hidden = !abierta(b); hoja.style.marginTop = ''; };
+    if (escondido) scrollBy({ top: -escondido, behavior: 'instant' });
+    return hasta - (anima ? desde : 0);
   }
   for (const b of lista) b.addEventListener('click', () => {
-    const abrir = b.getAttribute('aria-expanded') !== 'true';
-    for (const o of lista) mover(o, o === b && abrir);
+    const abrir = !abierta(b), aire = getComputedStyle(raiz), techo = parseFloat(aire.scrollPaddingTop) || 0, piso = innerHeight - (parseFloat(aire.scrollPaddingBottom) || 0);
+    // de no correr la página se ocupa mover(): si además lo hiciera el navegador, se correría dos veces
+    raiz.style.overflowAnchor = 'none'; clearTimeout(turno); turno = setTimeout(() => { raiz.style.overflowAnchor = ''; }, 400);
+    let sube = 0;
+    lista.forEach((o) => { if (o !== b) { const d = mover(o, false, techo); if (lista.indexOf(o) < lista.indexOf(b)) sube += d; } });
+    mover(b, abrir, techo);
+    if (!abrir || !chico.matches) return;
+    // en el teléfono, si la respuesta quedaría detrás del botón fijo, la página se acomoda lo justo para leerla
+    const fila = b.getBoundingClientRect(), falta = Math.min(fila.bottom + sube + panelDe(b).firstElementChild.offsetHeight - piso, fila.top + sube - techo);
+    if (falta > 1) scrollBy({ top: falta, behavior: quieto.matches ? 'instant' : 'smooth' });
   });
+}
+
+/* ── Testimonios: en el teléfono se pasan de costado; con el teclado también se tiene que poder llegar ── */
+function cartas() {
+  const fila = uno('.testimonios__hojas'), chico = matchMedia('(max-width: 1023px)');
+  if (!fila) return;
+  const datos = { tabindex: '0', role: 'group', 'aria-labelledby': 'testimonios-titulo' };
+  const poner = () => { for (const a in datos) chico.matches ? fila.setAttribute(a, datos[a]) : fila.removeAttribute(a); };
+  poner();
+  if (chico.addEventListener) chico.addEventListener('change', poner);
 }
 
 /* ── La barra toma el color de lo que tiene debajo; el botón del teléfono se esconde sobre el formulario ── */
@@ -281,5 +306,6 @@ menuMovil();
 formulario();
 calculadora();
 preguntas();
+cartas();
 barra();
 alzado();
