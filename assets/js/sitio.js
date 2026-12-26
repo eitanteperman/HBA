@@ -351,6 +351,7 @@ function barra() {
     const o = y > innerHeight * 0.7; if (o !== bajo) raiz.classList.toggle('bajo', (bajo = o));
     ubicar(y);
     if (!d) return;
+    if (raiz.classList.contains('en-pasos')) return void (tramo = 0);                // de un paso a otro la página no se mueve a la vista: la barra tampoco
     tramo = d * tramo > 0 ? tramo + d : d;
     if (y < 90 || Math.abs(d) > innerHeight * 0.8) { tramo = 0; b.classList.remove('escondida'); }       // arriba de todo, o si se llegó de un salto: a la vista
     else if (tramo > 24) b.classList.add('escondida');

@@ -126,7 +126,6 @@ p a:active, nav a:active, .pregunta button:active { opacity: .6; }
 .va-3d:not(.con-3d).bajo .escena__foto { opacity: 1; background-image: url("/assets/img/maqueta-portada.webp?v=3"); background-image: image-set(url("/assets/img/maqueta-portada.avif?v=3") type("image/avif"), url("/assets/img/maqueta-portada.webp?v=3") type("image/webp")); }
 .va-3d:not(.con-3d) .cotas { display: none; }
 .escena__velo { position: absolute; inset: 0; opacity: 0; background: linear-gradient(90deg, rgb(18 24 20 / .97) 6%, rgb(18 24 20 / .86) 30%, rgb(18 24 20 / .3) 46%, transparent 58%); }
-.escena-borde { display: none; }
 .cotas span { position: absolute; left: 0; top: 0; transform-origin: 0 0; font-size: 16px; font-weight: 500; line-height: 1; letter-spacing: .02em; color: var(--crema); white-space: nowrap; opacity: 0; }
 .cotas .es-muro { font-family: var(--titulo); font-weight: 400; font-size: 100px; letter-spacing: 0; color: var(--luz); }
 .cotas .es-lado { padding-right: 9px; white-space: pre-line; width: max-content; text-align: right; line-height: 1.2; }
@@ -239,7 +238,7 @@ html:not(.va-3d) .paso { display: flex; align-items: center; min-height: min(66v
 .va-3d .paso { grid-area: 1 / 1; will-change: transform, opacity; }
 .va-3d .paso:not(:first-child) { opacity: 0; }
 .va-3d .paso:not(.activo) { pointer-events: none; user-select: none; -webkit-user-select: none; }
-html.viajando { scroll-behavior: auto; } html.frenando, html.parada { overflow: hidden; }
+html.viajando { scroll-behavior: auto; } html.parada { overflow: hidden; } .pasos__casa { display: none; }
 /* los números de los pasos, como los ejes de un plano, y la flecha para seguir */
 .escalones { display: none; }
 .va-3d .escalones { position: absolute; left: 0; top: calc(43vh - 1px); display: grid; gap: clamp(3px, 1vh, 11px); }
@@ -523,7 +522,6 @@ html:not(.va-3d) .cierre[data-toma]::before { content: ""; position: absolute; z
   .menu-movil nav a[aria-current] { color: var(--luz); } .menu-movil nav a[aria-current]::after { content: ""; width: 9px; height: 9px; margin-right: 7px; border-radius: 50%; background: var(--luz); }
   .menu-movil__pie { display: flex; flex-wrap: wrap; gap: 10px; margin-top: auto; } .menu-movil .boton { flex: 1 1 auto; min-height: 52px; font-size: 1rem; padding-inline: .8em; }
 
-  .escena__foto { left: -10%; right: -10%; top: 0; bottom: auto; height: calc(var(--banda) + 4vh); }
   /* la misma foto de la portada del teléfono: ya está bajada */
   .va-3d:not(.con-3d).bajo .escena__foto { background-image: image-set(url("/assets/img/maqueta-portada-telefono-1000.avif") 2x type("image/avif"), url("/assets/img/maqueta-portada-telefono.avif") 3x type("image/avif"), url("/assets/img/maqueta-portada.webp?v=3") 2x type("image/webp")); }
   .cotas span:not(.es-muro) { font-size: 13px; }
@@ -678,7 +676,7 @@ html:not(.va-3d) .cierre[data-toma]::before { content: ""; position: absolute; z
   .inicio .pasos__titulo, .inicio .pasos__titulo p { max-width: none; } .pasos__titulo h2 { font-size: min(8vw, 4.4rem); } .pasos__titulo p { font-size: clamp(1.1rem, 2.4vw, 1.4rem); }
 }
 /* la barra y el menú con el teléfono acostado, y en los más angostos */
-@media (max-width: 1023px) and (max-height: 500px) {
+@media (max-width: 1023px) and (max-height: 500px) and (orientation: landscape) {
   :root { --barra: 48px; } .marca { min-height: 44px; } .marca__donde { bottom: 1px; }
   .menu-movil { width: auto; } .menu-movil nav { display: grid; grid-auto-flow: column; grid-template-rows: repeat(4, minmax(46px, 1fr)); grid-auto-columns: 1fr; column-gap: 40px; } .menu-movil nav a { margin: 0; padding-inline: 0; background-size: 100% 1px; } .menu-movil nav a:nth-child(5) { background-image: none; }
 }
@@ -747,7 +745,7 @@ html:not(.va-3d) .cierre[data-toma]::before { content: ""; position: absolute; z
 }
 
 @media (prefers-reduced-motion: reduce) { *, *::before, *::after { transition-duration: .01ms !important; transition-delay: 0s !important; animation-duration: .01ms !important; } }
-@media print { .escena, .barra, .a-un-toque, .escena-borde { display: none !important; } body, .portada, .pasos, .cierre { color: #000; } }
+@media print { .escena, .barra, .a-un-toque { display: none !important; } body, .portada, .pasos, .cierre { color: #000; } }
 
 /* computadora: el contacto y el pie ocupan la pantalla justa, y el título acompaña los seis pasos */
 @media (min-width: 1024px) {
@@ -759,30 +757,71 @@ html:not(.va-3d) .cierre[data-toma]::before { content: ""; position: absolute; z
   .va-3d .pasos__titulo { position: sticky; top: calc(var(--barra) + clamp(14px, 4.6vh, 60px)); align-self: start; z-index: 1; }
   .va-3d .pasos .paso__eje { display: none; }
 }
-@media (max-width: 1023px) { .va-3d .pasos { scroll-margin-top: -18px; } }
-/* teléfono y tableta parados: la maqueta arriba, en una banda, y el texto abajo */
-@media (max-width: 1023px) and (min-height: 501px) {
-  .escena { clip-path: inset(0 0 calc(100% - var(--banda)) 0); }
-  .escena__velo { bottom: auto; height: calc(var(--barra) + 56px); background: linear-gradient(var(--noche) var(--barra), rgb(28 37 30 / 0)); }
-  .va-3d .escena-borde { display: block; position: fixed; inset: 0 0 auto; height: 30px; z-index: 2; pointer-events: none; background: linear-gradient(rgb(28 37 30 / 0), var(--noche)); opacity: 0; }
+/* teléfono y tableta: los seis pasos son un escenario quieto. El paso cambia con un gesto chico, la flecha o su número, y se mueve solo (historia.js) */
+@media (max-width: 1023px) {
+  .va-3d .pasos { scroll-margin-top: -18px; }
+  .va-3d .pasos__titulo { position: relative; z-index: 2; }
+  .va-3d .pasos__fijo { touch-action: pan-y pinch-zoom; }
+  .va-3d .pasos ol { z-index: 1; }
+  .va-3d .pasos .paso__eje { display: none; } .va-3d .paso__texto { padding-left: 0; }
+  .va-3d .paso { will-change: auto; transform: translateX(18px); transition: opacity .14s, transform .14s; }
+  .va-3d .paso.antes { opacity: 0; transform: translateX(-18px); }
+  .va-3d .pasos .paso.activo, .va-3d .paso:first-child:not(.antes) { opacity: 1; transform: none; transition: opacity .3s .1s, transform .5s .06s var(--sale); }
+  /* las dos cifras del paso 4, una al lado de la otra: así ese texto no le saca lugar a la casa */
+  .va-3d .paso .paso__dato, .va-3d .paso .paso__otra { margin-top: 13px; font-size: clamp(.9rem, 3.9vw, 1.2rem); line-height: 1.22; }
+  .va-3d .paso .paso__dato { float: left; gap: .4em; padding-right: 10px; } .va-3d .paso__dato span { max-width: 5.8em; } .va-3d .paso .paso__otra { display: flow-root; padding-left: 11px; border-left: 1px solid var(--raya-noche); } .va-3d .paso .paso__otra::after { content: ""; display: block; height: .1em; }
+  /* los números sobre su eje: el que toca, lleno; la línea entera llega hasta donde va la operación */
+  .va-3d .escalones { --celda: clamp(44px, calc((100vw - 2 * var(--margen) - 48px) / 6), 60px); --disco: 30px; z-index: 1; display: flex; gap: 0; align-items: center; margin-left: calc((var(--disco) - var(--celda)) / 2); }
+  .escalones::before { left: calc(var(--celda) / 2); right: auto; top: 50%; bottom: auto; width: calc(5 * var(--celda)); height: 1.3px; translate: none; background: repeating-linear-gradient(90deg, currentColor 0 12px, transparent 12px 16px, currentColor 16px 19px, transparent 19px 23px); opacity: .5; }
+  .escalones::after { content: ""; position: absolute; left: calc(var(--celda) / 2); top: 50%; width: calc(5 * var(--celda)); height: 1.3px; background: var(--crema); transform: scaleX(calc(var(--n, 0) / 5)); transform-origin: 0 0; transition: transform .5s var(--sale); }
+  .escalones button:not(.escalones__sigue) { z-index: 1; flex: none; width: var(--celda); height: 48px; border: 0; background: none; font-size: 17px; -webkit-tap-highlight-color: transparent; }
+  .escalones button:not(.escalones__sigue)::before { content: ""; position: absolute; z-index: -1; left: calc(50% - var(--disco) / 2); top: calc(50% - var(--disco) / 2); width: var(--disco); height: var(--disco); border-radius: 50%; border: 1.3px solid rgb(243 238 226 / .55); background: var(--noche); transition: background-color .25s, border-color .25s, scale .4s var(--sale); }
+  .escalones button.antes::before { border-color: var(--crema); } .escalones button[aria-current]:not(.escalones__sigue)::before { background: var(--crema); border-color: var(--crema); scale: 1.14; }
+  .escalones .escalones__sigue { flex: none; width: 48px; height: 48px; margin: 0 0 0 auto; background: var(--noche); -webkit-tap-highlight-color: transparent; } .escalones .escalones__sigue:active { background: var(--luz); color: var(--noche); }
+  /* la flecha va para el costado, como los números; en el último paso, para abajo: sigue la página */
+  .escalones__sigue svg { rotate: -90deg; transition: rotate .45s var(--sale); } .escalones--fin .escalones__sigue svg { rotate: 0deg; }
+  .escalones--llama .escalones__sigue svg { animation-name: seguir-al-lado; } @keyframes seguir-al-lado { 50% { translate: 5px 0; } }
+}
+/* parados: la maqueta arriba y el texto abajo, pegado a los números. El lienzo va adentro de cada sección y viaja con ella: ni un cuadro por JavaScript */
+@media (max-width: 1023px) and (min-height: 501px), (max-width: 1023px) and (orientation: portrait) {
+  .va-3d body > .escena { display: none; }
+  .escena { position: absolute; inset: 0 0 auto; z-index: 0; height: 100%; } .escena canvas { height: 100vh; height: 100svh; }
+  .escena::before, .escena::after { content: ""; position: absolute; z-index: 1; inset: auto 0 0; height: 34px; background: linear-gradient(rgb(28 37 30 / 0), var(--noche)); } .escena::before { display: none; }
+  .escena__velo { bottom: auto; height: calc(var(--barra) + 56px); opacity: 1; background: linear-gradient(var(--noche) var(--barra), rgb(28 37 30 / 0)); }
+  .escena__foto { left: -4%; right: -4%; top: var(--barra); bottom: 0; -webkit-mask: none; mask: none; }
+  .portada__vista { position: relative; } .portada__vista > .escena { inset: auto 0 0; z-index: -1; height: 100vh; height: 100svh; } .portada__vista > .escena .escena__velo, .portada__vista > .escena .escena__foto { display: none; }
+  .cierre > .escena { height: var(--ventana, var(--banda)); } .cierre > .escena::after { display: none; }
+
+  /* --pantalla: la más alta, sin la barra del navegador; el contenido se acomoda en la más baja y así nada salta cuando la barra va y viene */
+  .va-3d .pasos { --pantalla: 100vh; --visible: 100vh; --recorrido: 72vh; }
+  @supports (height: 1svh) { .va-3d .pasos { --pantalla: 100lvh; --visible: 100svh; } }
   .va-3d .pasos__titulo { padding: 34px 0 20px; }
-  .va-3d .pasos__riel { --tramo: 44vh; margin-top: -40px; } .va-3d .pasos__fijo, .va-3d .pasos__riel { --alto: 100vh; }
-  @supports (height: 1svh) { .va-3d .pasos__fijo, .va-3d .pasos__riel { --alto: 100svh; } }
-  .va-3d .pasos__riel { height: calc(var(--alto) + 6 * var(--tramo)); } .va-3d .pasos__fijo { height: var(--alto); }
-  .va-3d .pasos ol { top: calc(var(--banda) + 16px); right: 0; }
-  .va-3d .escalones { left: auto; right: 0; top: calc(var(--banda) - 34px); z-index: 1; } .escalones::before, .escalones button:not(.escalones__sigue) { display: none; }
-  .escalones button { --lado: 48px; } .escalones .escalones__sigue { margin: 0; background: var(--noche); }
-  .va-3d .papeles { margin-top: calc(var(--banda) - 100vh); }
+  /* el papel que sigue sube por encima del escenario quieto */
+  .va-3d .pasos__riel { height: calc(var(--recorrido) + 2 * var(--pantalla)); margin-top: -20px; }
+  .va-3d .papeles { margin-top: -100vh; margin-top: -100lvh; }
+  .va-3d .pasos__fijo { height: var(--pantalla); display: grid; grid-template: minmax(0, 1fr) 48px auto / minmax(0, 1fr); padding-bottom: calc(var(--atajo) + 18px + var(--pantalla) - var(--visible)); }
+  .va-3d .pasos__casa { grid-area: 1 / 1; display: block; position: relative; margin-inline: calc(var(--margen) * -1); }
+  .va-3d .escalones { grid-area: 2 / 1; position: relative; top: auto; }
+  .va-3d .pasos ol { grid-area: 3 / 1; position: relative; top: auto; margin-top: 10px; }
+  /* justo antes de que el papel llegue a la casa, el texto se va y la casa se descubre hasta la vereda */
+  .va-3d .escalones, .va-3d .pasos ol { transition: opacity .25s; } .va-3d .abierto .escalones, .va-3d .abierto ol { opacity: 0; pointer-events: none; }
+  .abierto .escena { height: var(--abierta, 100%); } .abierto .escena::before { display: block; } .abierto .escena::after { display: none; }      /* son dos para que el borde no cuente como un salto */
+}
+@media (max-width: 350px) {
+  .cotas .es-alto { display: none; } .va-3d .paso h3 { font-size: 1.6rem; } .va-3d .paso p { margin-top: 7px; font-size: .97rem; line-height: 1.37; } .va-3d .paso .paso__dato strong { font-size: 2.5rem; }
+  .va-3d .paso .paso__dato { float: none; margin-top: 9px; } .va-3d .paso__dato span { max-width: none; } .va-3d .paso .paso__otra { margin-top: 5px; padding: 0; border: 0; }
+  .va-3d .escalones { --celda: calc((100vw - 2 * var(--margen) + 14px) / 6); } .escalones .escalones__sigue { position: absolute; right: 0; bottom: calc(100% + 2px); }
 }
 /* teléfono acostado: el texto a un lado y la maqueta al otro */
-@media (max-width: 1023px) and (max-height: 500px) {
+@media (max-width: 1023px) and (max-height: 500px) and (orientation: landscape) {
   .portada__vista { display: grid; grid-template: 1fr auto auto 1fr / 46% 1fr; } .portada__texto { grid-area: 2 / 1; } .portada h1 { font-size: clamp(1.7rem, 4vw, 2.7rem); } .portada__bajada { font-size: 1rem; }
   .cifras--telefono { grid-area: 3 / 1; justify-content: flex-start; } .cifras--telefono dd { font-size: 2.05rem; } .cifras--telefono dt { font-size: .9rem; }
   .folio h2 { font-size: 2.2rem; }
   .portada__marco { grid-area: 1 / 2 / -1; min-height: 0; margin: 0 calc(var(--margen) * -1) 0 0; }
   .va-3d .pasos__titulo { padding: 40px 0 10px; max-width: 42vw; } .va-3d .paso__texto { max-width: 42vw; }
-  .va-3d .pasos__riel { --tramo: 70vh; } .va-3d .pasos ol { top: 26vh; }
-  .va-3d .escalones { left: auto; right: 0; top: auto; bottom: 16px; } .escalones::before, .escalones button:not(.escalones__sigue) { display: none; } .escalones button { --lado: 44px; }
+  .va-3d .pasos__titulo h2 { font-size: 2.3rem; } .va-3d .pasos__titulo p { font-size: 1.03rem; }
+  .va-3d .pasos__riel { height: 220vh; } .va-3d .pasos ol { top: calc(var(--barra) + 56px); }
+  .va-3d .escalones { --celda: 44px; top: calc(var(--barra) + 4px); width: 330px; }
   .paso h3 { font-size: 1.75rem; } .paso p { font-size: 1rem; }
   .cotas span:last-child { display: none; }
   /* el botón fijo acompaña a la columna del texto y deja libre la maqueta */
@@ -841,7 +880,7 @@ html:not(.va-3d) .cierre[data-toma]::before { content: ""; position: absolute; z
 /* donde no hay botón fijo tampoco va su velo */
 @media (max-height: 300px), (scripting: none) { .velo { display: none; } }
 /* teléfono acostado: el texto a un lado y la casa al otro, como en los pasos */
-@media (max-width: 1023px) and (max-height: 500px) {
+@media (max-width: 1023px) and (max-height: 500px) and (orientation: landscape) {
   .va-3d .cierre { padding-top: 0; } .va-3d .cierre__in::before { content: none; }
   .portal { --ancho: 128px; }
   .cierre__in { justify-content: center; min-height: 100vh; min-height: 100svh; padding-top: var(--barra); } .cierre__in > :nth-child(n) { max-width: 42vw; } .va-3d .cierre__in { background: none; }

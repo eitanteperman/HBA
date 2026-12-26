@@ -6,8 +6,9 @@
 const raiz = document.documentElement;
 const uno = (s) => document.querySelector(s);
 const escena = uno('.escena');
-const angosto = matchMedia('(max-width: 1023px) and (min-height: 501px)');  // la maqueta arriba, en una banda
-const acostado = matchMedia('(max-width: 1023px) and (max-height: 500px)');
+const compacto = matchMedia('(max-width: 1023px)');                          // teléfono y tableta: los seis pasos son un escenario quieto
+const acostado = matchMedia('(max-width: 1023px) and (max-height: 500px) and (orientation: landscape)');
+const angosto = matchMedia('(max-width: 1023px) and (min-height: 501px), (max-width: 1023px) and (orientation: portrait)');  // la maqueta arriba, el texto abajo (parado, el teclado abierto no cuenta como acostado)
 const tactil = matchMedia('(pointer: coarse)').matches;
 const VERSION = '?v=4';                                                    // subirla al volver a exportar la maqueta: el navegador guarda estos archivos un año
 const banco = new URLSearchParams(location.search).has('banco');            // para las fotos del taller: dibuja aunque no haya placa de video
@@ -135,52 +136,85 @@ const FOTO = { lado: 1600, px: 29, cx: 800, cy: 850 };
 const LAMINA = { ancho: 38, arriba: 21.4 };
 
 /* ------------------------------------------------ dónde está cada toma en la página */
-const borde = uno('.escena-borde'), velo = uno('.escena__velo');
+const velo = uno('.escena__velo'), lienzo = escena && escena.querySelector('canvas');
 const datos = uno('.portada__datos'), riel = uno('.pasos__riel'), fijo = uno('.pasos__fijo'), titulo = uno('.pasos__titulo'), pasos = [...document.querySelectorAll('.paso')], ULTIMO = pasos.length - 1;
 const sonda = document.createElement('div');
 let W = 0, H = 0, puntos = [], tapado = [], v = null, alCambiar = () => {};
-let paradas = [], secciones = [], T = 1, hoja = 0, lamina = 0, notas = 0, final = 0, lectura = 0, leidos = 0;   // dónde descansa cada paso, cuánto hay entre uno y otro, y dónde empiezan la hoja, la lámina, las ventajas y el cierre; lectura y leidos, los datos de la portada
+let paradas = [], secciones = [], T = 1, hoja = 0, lamina = 0, notas = 0, final = 0, leidos = 0;   // dónde descansa cada paso, cuánto hay entre uno y otro, y dónde empiezan la hoja, la lámina, las ventajas y el cierre; leidos, cuando ya pasaron los datos de la portada
+
+/* En el teléfono la maqueta no se corre con el desplazamiento: vive adentro de la sección que se está viendo y viaja con ella, como una foto.
+   Es siempre el mismo lienzo; se muda de una sección a otra mientras las dos están fuera de la vista. */
+const casa = document.createElement('div'), casas = [uno('.portada__vista'), casa, uno('.cierre')];
+casa.className = 'pasos__casa';
+let mudanzas = [0, 0], salida = 1e9;                         // dónde se muda, y desde dónde se destapa entera en los pasos
+const suCasa = (y) => (angosto.matches ? casas[y < mudanzas[0] ? 0 : y < mudanzas[1] ? 1 : 2] : document.body);
+function mudar(a) {
+  if (escena.parentNode === a) return;
+  a === document.body ? uno('main').before(escena) : a.prepend(escena);
+}
+let modo = '';                                              // al girar el teléfono o cambiar el ancho, lo que había puesto el otro modo se borra
+function cambiarDeModo() {
+  const m = angosto.matches ? 'angosto' : compacto.matches ? 'acostado' : 'ancho';
+  if (m === modo) return;
+  modo = m; for (const k in previo) delete previo[k];
+  for (const x of [escena, velo, titulo, nav, ...pasos]) x.removeAttribute('style');
+  fijo.classList.remove('abierto');
+  if (angosto.matches !== (escena.parentNode !== document.body)) mudar(angosto.matches ? casas[0] : document.body);
+}
 
 function medir() {
+  cambiarDeModo();
   const chico = angosto.matches, y = scrollY;
   const caja = (e) => { const r = e.getBoundingClientRect(); return { x: r.left, y: r.top + y, w: r.width, h: r.height }; };
-  W = escena.offsetWidth; H = escena.offsetHeight;
-  const vh = H, banda = sonda.offsetHeight, barra = uno('.barra__in').offsetHeight;
-  const lado = chico ? { x: 4, y: barra + 12, w: W - 8, h: banda - barra - 38 } : acostado.matches ? { x: W * 0.45, y: barra + 6, w: W * 0.54, h: H - barra - 16 } : { x: W * 0.37, y: barra + 14, w: W * 0.61, h: H - barra - 40 };
+  W = lienzo.offsetWidth; H = lienzo.offsetHeight;
+  const vh = chico ? fijo.offsetHeight : H, banda = sonda.offsetHeight, barra = uno('.barra__in').offsetHeight;
+  const ventana = chico ? casa.offsetHeight : H;              // hasta dónde se ve la maqueta en los pasos
+  const lado = chico ? { x: 4, y: barra + 10, w: W - 8, h: ventana - barra - 32 } : acostado.matches ? { x: W * 0.45, y: barra + 6, w: W * 0.54, h: H - barra - 16 } : { x: W * 0.37, y: barra + 14, w: W * 0.61, h: H - barra - 40 };
   puntos = [];
   const poner = (id, desde, hasta, cam, corte = 0) => puntos.push({ id, desde, hasta: Math.max(desde, hasta), cam, corte });
-  const f = caja(uno('.portada__marco img')), k = f.w / FOTO.lado, r0 = caja(riel);
+  const f = caja(uno('.portada__marco img')), k = f.w / FOTO.lado, r0 = caja(riel), v0 = caja(casas[0]);
   hoja = caja(uno('#consultar')).y; lamina = caja(uno('.calco')).y; notas = caja(uno('#beneficios')).y; final = caja(uno('.cierre')).y;
-  // los datos de la portada: dónde se leen enteros en el teléfono, y desde dónde la mitad ya pasó por debajo de la barra
-  { const d = caja(datos); lectura = chico ? d.y - barra : 0; leidos = d.y + d.h / 2 - barra; }
-  T = (r0.h - fijo.offsetHeight) / (ULTIMO + 1); paradas = pasos.map((_, i) => r0.y + i * T);
-  const inicio = caja(uno('.pasos')).y - barra + 6;
-  topes = angosto.matches || acostado.matches ? [inicio, ...paradas, notas] : [...paradas, notas];
+  // desde dónde la mitad de los datos de la portada ya pasó por debajo de la barra
+  { const d = caja(datos); leidos = d.y + d.h / 2 - barra; }
+  // en el teléfono el escenario queda quieto un rato corto: los pasos se reparten en ese recorrido, que no se ve
+  T = compacto.matches ? (lamina - fijo.offsetHeight - r0.y) / ULTIMO : (r0.h - fijo.offsetHeight) / (ULTIMO + 1); paradas = pasos.map((_, i) => r0.y + i * T);
+  const inicio = caja(uno('.pasos')).y - barra + 6, fin = paradas[ULTIMO];
+  topes = compacto.matches ? [inicio, ...paradas, notas] : [...paradas, notas];
   // las secciones de después: dónde queda cada una justo en la pantalla, igual que si se llegara por su enlace
   const aire = parseFloat(getComputedStyle(raiz).scrollPaddingTop) || 0, fondo = raiz.scrollHeight - innerHeight;
   secciones = [notas, ...[...document.querySelectorAll('.papeles > section')].map((e) => Math.min(fondo, caja(e).y - aire - (parseFloat(getComputedStyle(e).scrollMarginTop) || 0))), Math.min(fondo, final)];
-  poner('portada', 0, chico ? hoja : 0, camara(TOMAS.portada, FOTO.px * k, f.x + FOTO.cx * k, f.y + FOTO.cy * k));
-  const corte = chico ? H - banda : 0;
-  if (chico) poner('inicio-pasos', hoja + 1, paradas[0] - vh * 0.24, encuadrar(TOMAS['inicio-pasos'], lado), corte);
+  const pie = v0.y + v0.h, corte = H - ventana, dibujo = uno('.calco__dibujo');
+  mudanzas = [(pie + paradas[0] - vh * 1.25) / 2, (lamina + final - vh * 1.25) / 2];
+  // el papel sube y tapa los pasos como están. Sólo si el dibujo que trae apoya más abajo que la ventana, un momento antes el texto se va y la maqueta se descubre hasta la vereda
+  const abierta = chico ? Math.min(H, Math.max(ventana, dibujo.offsetTop + dibujo.offsetHeight + 26)) : H, abre = abierta > ventana + 8;
+  salida = abre ? fin + Math.max(vh * 0.05, vh * 0.86 - abierta) : 1e9;
+  if (chico) casa.style.setProperty('--abierta', abierta + 'px');
+  poner('portada', 0, chico ? mudanzas[0] : 0, camara(TOMAS.portada, FOTO.px * k, f.x + FOTO.cx * k, f.y + FOTO.cy * k - (chico ? pie - H : 0)));
+  if (chico) poner('inicio-pasos', mudanzas[0] + 1, paradas[0] - vh * 0.24, encuadrar(TOMAS['inicio-pasos'], lado), corte);
   pasos.forEach((e, i) => {
-    const id = e.dataset.toma, t = TOMAS[id];
-    poner(id, i ? paradas[i] - T * 0.1 : paradas[0] - vh * 0.1, paradas[i] + T * 0.1, encuadrar(chico && t.chica ? { ...t, caja: t.chica } : t, lado), corte);
+    const id = e.dataset.toma, t = TOMAS[id], cam = encuadrar(chico && t.chica ? { ...t, caja: t.chica } : t, lado);
+    if (compacto.matches) poner(id, i ? paradas[i] : paradas[0] - vh * 0.1, i < ULTIMO ? paradas[i] : abre ? salida : fin + vh * 0.05, cam, corte);
+    else poner(id, i ? paradas[i] - T * 0.1 : paradas[0] - vh * 0.1, paradas[i] + T * 0.1, cam, corte);
   });
   for (const e of document.querySelectorAll('[data-toma]')) {
     const id = e.dataset.toma, T = TOMAS[id], r = caja(e);
     if (id === 'frente') {
-      const d = uno('.calco__dibujo'), px = d.offsetWidth / LAMINA.ancho;
-      const cam = camara(T, px, d.offsetLeft + d.offsetWidth / 2, d.offsetTop + LAMINA.arriba * px), abierto = Math.min(corte, Math.max(0, H - d.offsetTop - d.offsetHeight - 26));
-      if (!chico) poner(id, r.y - vh * 1.25, r.y + vh * 0.2, cam, corte);
-      // en el teléfono el dibujo apoya más abajo que la banda de los pasos: cuando el texto del último ya se fue, la maqueta se descubre hasta la vereda
-      else { poner(id, r.y - vh * 0.9, r.y - vh * 0.82, cam, corte); poner(id, r.y - vh * 0.68, r.y + vh * 0.2, cam, abierto); }
-    // teléfono: la casa empieza justo debajo de la barra (--casa, en sitio.css, hace la misma cuenta). Computadora: la madera se apoya en la raya del pie
-    } else if (id === 'cierre') poner(id, r.y - vh, 1e7, encuadrar(T, { ...lado, h: chico ? Math.min(banda, lado.w * 0.866) : H - lado.y - uno('.cierre__pie').offsetHeight + 14 }));
+      const d = dibujo, px = d.offsetWidth / LAMINA.ancho, cam = camara(T, px, d.offsetLeft + d.offsetWidth / 2, d.offsetTop + LAMINA.arriba * px);
+      if (chico) poner(id, fin + Math.max(vh * 0.2, vh - abierta), mudanzas[1], cam, H - abierta);
+      else poner(id, compacto.matches ? fin + vh * 0.2 : r.y - vh * 1.25, r.y + vh * 0.2, cam);
+    } else if (id === 'cierre') {
+      // teléfono: la casa empieza justo debajo de la barra (--casa, en sitio.css, hace la misma cuenta) y su ventana llega hasta donde empieza el texto. Computadora: la madera se apoya en la raya del pie
+      const alto = Math.min(H, uno('.cierre__in').offsetTop > 180 ? uno('.cierre__in').offsetTop + 8 : banda);
+      if (chico) casas[2].style.setProperty('--ventana', alto + 'px');
+      poner(id, chico ? mudanzas[1] + 1 : r.y - vh, 1e7, encuadrar(T, chico ? { ...lado, y: barra + 12, h: Math.min(banda, lado.w * 0.866) } : acostado.matches ? lado : { ...lado, h: H - lado.y - uno('.cierre__pie').offsetHeight + 14 }), chico ? H - alto : 0);
+    }
   }
-  tapado = chico ? [[hoja - vh * 0.05, paradas[0] - vh], [lamina, final - vh]] : [[lamina, final - vh]];
+  // fuera de la vista no se dibuja; en el teléfono se retoma un poco antes de que asome, así nunca aparece con el dibujo viejo
+  tapado = chico ? [[pie, paradas[0] - vh * 1.25], [lamina, final - vh * 1.25]] : [[lamina, final - vh]];
 }
 
 function tramo(y) {
+  if (enEscena(y) || fijado >= 0) y = paradas[pasoEn(y)];
   let i = 0; while (i < puntos.length - 1 && y > puntos[i].hasta) i++;
   const b = puntos[i];
   if (y >= b.desde || !i) return [b, b, 0];
@@ -189,32 +223,34 @@ function tramo(y) {
 }
 const oculta = (y) => tapado.some(([a, b]) => y >= a && y <= b);
 
-/* lo que tiene que acompañar al dedo sin retraso: el recorte del teléfono, el velo detrás del texto y el texto de cada paso */
+/* qué paso toca. En el teléfono lo decide el gesto (fijado) y, si no hubo gesto, el lugar del recorrido */
+let paso = 0, fijado = -1;
+const enEscena = (y) => compacto.matches && y >= paradas[0] - 1 && y <= paradas[ULTIMO] + 1;
+const pasoEn = (y) => (compacto.matches && fijado >= 0 ? fijado : tope(Math.round((y - paradas[0]) / T), 0, ULTIMO));
+
+/* lo que cambia con el desplazamiento: el velo detrás del texto y el texto de cada paso. En el teléfono no se toca nada por cuadro: sólo al cambiar de paso */
 const previo = {};
 const estilo = (clave, valor, poner) => { if (previo[clave] !== valor) { previo[clave] = valor; poner(valor); } };
+function marcar(n) {
+  paso = n;
+  pasos.forEach((e, i) => { e.classList.toggle('activo', i === n); e.classList.toggle('antes', i < n); });
+  escalones.forEach((b, i) => { i === n ? b.setAttribute('aria-current', 'step') : b.removeAttribute('aria-current'); });
+  nav.classList.toggle('escalones--fin', n === ULTIMO); nav.style.setProperty('--n', n);
+  if (n) for (const i of document.querySelectorAll(n < 3 ? '.calco img' : '.papeles img')) i.loading = 'eager';      // el alzado en tinta ya tiene que estar cuando la maqueta le deja el lugar
+}
 function acomodar(y) {
-  const [a, b, t] = tramo(y), chico = angosto.matches;
-  const c = Math.round(mezclar(a.corte, b.corte, t));
-  // en el teléfono la maqueta entra con su sección, como un renglón más de la página, y recién arriba queda quieta
-  const baja = chico && y > hoja ? tope(Math.round((y < lamina ? paradas[0] : final) - y), 0, H + 60) : 0;
-  estilo('corte', c, (x) => { escena.style.clipPath = x ? `inset(0 0 ${x}px 0)` : 'none'; });
-  estilo('baja', baja, (x) => { escena.style.transform = x ? `translateY(${x}px)` : 'none'; });
-  estilo('borde', H - c - 30 + baja, (x) => { borde.style.transform = `translateY(${x}px)`; });
-  estilo('borde-o', c > 4 && baja <= H ? 1 : 0, (x) => { borde.style.opacity = x; });
-  estilo('escena', chico && y <= hoja ? +tope((hoja - y - H * 0.05) / (H * 0.35)).toFixed(3) : 1, (x) => { escena.style.opacity = x; });
-  estilo('velo', chico ? +(c > 4) : +mezclar(TOMAS[a.id].velo || 0, TOMAS[b.id].velo || 0, t).toFixed(2), (x) => { velo.style.opacity = x; });
-
-  const n = tope(Math.round((y - paradas[0]) / T), 0, ULTIMO), sale = 1 - suave(tope(((y - paradas[ULTIMO]) / T - 0.16) / 0.42)), alto = chico ? 34 : 60;
+  estilo('n', pasoEn(y), marcar);
+  estilo('enPasos', enEscena(y), (x) => raiz.classList.toggle('en-pasos', x));      // sitio.js: mientras el escenario está quieto, la barra también
+  if (angosto.matches) { mudar(suCasa(y)); estilo('abierta', y > salida && fijado < 0, (x) => fijo.classList.toggle('abierto', x)); return; }
+  const [a, b, t] = tramo(y);
+  estilo('velo', +mezclar(TOMAS[a.id].velo || 0, TOMAS[b.id].velo || 0, t).toFixed(2), (x) => { velo.style.opacity = x; });
+  if (compacto.matches) return;
+  const sale = 1 - suave(tope(((y - paradas[ULTIMO]) / T - 0.16) / 0.42)), alto = 60;
   pasos.forEach((e, i) => {
     const d = (y - paradas[i]) / T, q = i ? d : Math.max(0, d), o = i === ULTIMO && d > 0 ? sale : 1 - suave(tope((Math.abs(q) - 0.12) / 0.3));
     estilo('paso' + i, o <= 0 ? '0' : `${o.toFixed(3)} ${(-q * alto).toFixed(1)}`, (x) => { const [op, dy] = x.split(' '); e.style.opacity = op; e.style.transform = dy && +dy ? `translateY(${dy}px)` : 'none'; });
   });
-  estilo('n', n, (x) => {
-    pasos.forEach((e, i) => { e.classList.toggle('activo', i === x); i === x ? escalones[i].setAttribute('aria-current', 'step') : escalones[i].removeAttribute('aria-current'); });
-    if (x) for (const i of document.querySelectorAll(x < 3 ? '.calco img' : '.papeles img')) i.loading = 'eager';      // el alzado en tinta ya tiene que estar cuando la maqueta le deja el lugar
-  });
-  estilo('sale', +sale.toFixed(3), (x) => { nav.style.opacity = x; nav.style.visibility = x ? '' : 'hidden'; });
-  estilo('titulo', chico ? 1 : +sale.toFixed(3), (x) => { titulo.style.opacity = x; });
+  estilo('sale', +sale.toFixed(3), (x) => { nav.style.opacity = x; nav.style.visibility = x ? '' : 'hidden'; titulo.style.opacity = x; });
 }
 
 /* ------------------------------------------------ desplazamiento asistido: con un gesto se pasa al paso siguiente
@@ -222,11 +258,14 @@ function acomodar(y) {
 const nav = document.createElement('nav'), escalones = [];
 let topes = [];                                          // dónde se detiene: el título (hasta 1023 px), los seis pasos y las ventajas
 let viaje = 0, rumbo = 0, meta = 0, dedo = false, suelto = false, lugar = scrollY, rodada = 0, quieta = () => {};   // rodada: cuándo llegó el último giro de rueda
-const soltarse = () => { cancelAnimationFrame(viaje); viaje = 0; raiz.classList.remove('viajando', 'frenando'); };
+const soltarse = () => { cancelAnimationFrame(viaje); viaje = 0; raiz.classList.remove('viajando'); };
+const enElLugar = (destino) => enEscena(destino) && enEscena(scrollY);      // en el teléfono, de un paso a otro no hay viaje: cambia el escenario
 /* velocidad, en px por ms: si la página ya venía andando, no arranca de cero, sólo frena */
 function viajar(destino, velocidad = 0) {
   if (!tactil) return deslizar(destino, velocidad);
-  soltarse(); raiz.classList.add('viajando');
+  soltarse();
+  if (enElLugar(destino)) return pasar(paradas.indexOf(destino));
+  raiz.classList.add('viajando');
   const y0 = scrollY, d = destino - y0, ms = velocidad ? tope((3 * d) / velocidad, 260, 900) : tope(480 + Math.abs(d) * 0.8, 520, 1700); let t0 = 0;
   meta = destino; rumbo = Math.sign(d);
   const cuadro = (t) => {
@@ -240,7 +279,9 @@ function viajar(destino, velocidad = 0) {
    La meta también se corre de a poco: por eso arranca suave */
 const RESORTE = { y: 0, v: 0, meta: 0, w: 12, t: 0 };
 function deslizar(destino, velocidad = 0) {
-  const r = RESORTE, sigue = viaje && r.t;
+  const r = RESORTE;
+  if (enElLugar(destino)) { soltarse(); r.t = 0; return pasar(paradas.indexOf(destino)); }
+  const sigue = viaje && r.t;
   if (!sigue) { soltarse(); r.y = scrollY; r.v = velocidad * 1000; r.meta = velocidad ? destino : r.y; r.t = 0; }
   const d = Math.abs(destino - r.y);
   meta = destino; rumbo = Math.sign(destino - r.y) || 1; r.w = Math.max(tope(13.6 - (5 * d) / H, 7, 11.6), velocidad ? tope((1100 * velocidad) / Math.max(1, d), 0, 30) : 0);
@@ -260,7 +301,84 @@ function deslizar(destino, velocidad = 0) {
 }
 const enPasos = (y) => y > topes[0] - 2 && y < notas - 2;
 const proxima = (dir, y) => (dir > 0 ? topes.find((t) => t > y + 4) : topes.filter((t) => t < y - 4).pop());
-const irAlPaso = (i) => viajar(i > ULTIMO ? notas : paradas[i]);
+const irAlPaso = (i) => (compacto.matches ? llevar(i) : viajar(i > ULTIMO ? notas : paradas[i]));
+
+/* ------------------------------------------------ teléfono: los seis pasos en un escenario quieto
+   El escenario se pega arriba (sticky) durante un recorrido corto que no se ve: ataja la inercia de quien llega y nada más. El paso lo cambia el gesto,
+   no los píxeles: apenas el dedo se mueve, para arriba, para abajo o al costado, el texto y la casa pasan solos al siguiente.
+   Antes del primero y después del último no se toca nada: la página sigue con el dedo. Y un envión fuerte se va de los pasos desde cualquiera de ellos. */
+let mano = null, llevando = false, reposo = 0;
+const existe = (i) => i >= 0 && i <= ULTIMO;
+/* la posición vuelve, sin que se vea, al lugar de su paso: así el gesto que viene siempre tiene recorrido */
+function asentar() {
+  if (!vivo || (mano && mano.abajo) || viaje) return;
+  llevando = false; mano = null;
+  if (fijado < 0) return;
+  const y = paradas[fijado];
+  if (enEscena(scrollY) && Math.abs(scrollY - y) > 1) scrollTo({ top: y, behavior: 'instant' });
+  fijado = -1;
+}
+const reposar = (ms = 150) => { clearTimeout(reposo); reposo = setTimeout(asentar, ms); };
+function pasar(i) { fijado = i; acomodar(scrollY); alCambiar(false, scrollY); reposar(mano && mano.abajo ? 150 : 0); }
+/* la flecha y los números: si el escenario ya está en su lugar, cambia en el acto; si no, la página lo trae */
+function llevar(i) {
+  soltarse(); llevando = true;
+  if (existe(i)) { fijado = i; acomodar(scrollY); alCambiar(false, scrollY); }
+  if (existe(i) && enEscena(scrollY)) return reposar(0);
+  scrollTo({ top: existe(i) ? paradas[i] : notas, behavior: 'smooth' }); reposar(400);
+}
+/* lo que queda del recorrido no se ve: el envión arranca desde el borde, a la velocidad del dedo */
+function salir(dir, v) {
+  fijado = -1; scrollTo({ top: dir > 0 ? paradas[ULTIMO] : paradas[0], behavior: 'instant' });
+  viajar(dir > 0 ? notas : Math.max(0, Math.min(topes[0], paradas[0] - v * 420)), v);
+}
+function escenario() {
+  addEventListener('touchstart', (e) => {
+    if (!compacto.matches || !vivo) return;
+    const [t] = e.touches, y = scrollY, cerca = H * 0.15;
+    if (viaje || llevando) { soltarse(); llevando = false; }
+    if (e.touches.length > 1) return void (mano && (mano.toma = mano.gastado = true, mano.eje = ''));
+    mano = { abajo: true, x: t.clientX, y: t.clientY, desde: tope(y, paradas[0], paradas[ULTIMO]), cerca: y > paradas[0] - cerca && y < paradas[ULTIMO] + cerca, toma: !(enEscena(y) && fijo.contains(e.target)), eje: '', dir: 0, gastado: false, marcas: [] };
+  }, { passive: true });
+  fijo.addEventListener('touchmove', (e) => {
+    const g = mano;
+    if (!g || g.toma || !compacto.matches) return;
+    if (!e.cancelable || e.touches.length > 1) return void (g.toma = true);              // la página ya se está moviendo: sigue ella
+    const [t] = e.touches, dx = g.x - t.clientX, dy = g.y - t.clientY, ax = Math.abs(dx), ay = Math.abs(dy);
+    if (!ax && !ay) return;
+    if (!g.eje) {                                        // el primer movimiento decide si es un cambio de paso o si la página sigue sola
+      if (ay >= ax && !existe(paso + Math.sign(dy))) return void (g.toma = true);
+      if (Math.max(ax, ay) > 9) { g.eje = ax > ay ? 'x' : 'y'; g.dir = Math.sign(ax > ay ? dx : dy); }
+      else if (ax > ay && !(existe(paso - 1) && existe(paso + 1))) return;                 // en las puntas todavía puede ser para irse
+    }
+    e.preventDefault();
+    if (g.eje === 'y') { g.marcas.push([e.timeStamp, dy]); if (g.marcas.length > 12) g.marcas.shift(); }
+    if (g.eje && !g.gastado && (g.eje === 'x' ? dx : dy) * g.dir > 16) { g.gastado = true; if (existe(paso + g.dir)) pasar(paso + g.dir); }
+  }, { passive: false });
+  const levantar = (e) => {
+    const g = mano; if (!g || !g.abajo || e.touches.length) return;
+    g.abajo = false;
+    if (g.eje === 'y' && !g.toma) {
+      const fin = g.marcas[g.marcas.length - 1], ini = g.marcas.find((m) => fin[0] - m[0] < 90), v = ini && fin[0] > ini[0] && e.timeStamp - fin[0] < 60 ? (fin[1] - ini[1]) / (fin[0] - ini[0]) : 0;
+      if (e.type === 'touchend' && Math.abs(v) > 2.2 && Math.abs(fin[1]) > innerHeight * 0.24 && Math.sign(v) === g.dir) return salir(g.dir, Math.abs(v));
+    }
+    reposar(enEscena(scrollY) && !g.toma ? 0 : 150);
+  };
+  addEventListener('touchend', levantar, { passive: true }); addEventListener('touchcancel', levantar, { passive: true });
+}
+/* cuando la que se mueve es la página: el paso no cambia por la inercia de quien llega, sólo por un gesto hecho sobre el escenario (o si el dedo sigue y sigue) */
+function rodar(y) {
+  if (!compacto.matches) return;
+  reposar();
+  if (viaje || llevando) return;
+  const g = mano;
+  if (g && g.abajo) g.rodo = true;
+  if (!enEscena(y)) { fijado = -1; return; }
+  if (!g || !g.rodo) return;                             // la barra, el teclado, un enlace: manda el lugar
+  if (fijado < 0) fijado = paso;
+  const d = y - g.desde, dir = Math.sign(d);
+  if (g.toma && !g.gastado && (g.cerca ? Math.abs(d) > 50 : g.abajo && Math.abs(d) > 110) && existe(paso + dir)) { g.gastado = true; fijado = paso + dir; }
+}
 
 function asistir() {
   nav.className = 'escalones'; nav.setAttribute('aria-label', 'Pasos');
@@ -268,17 +386,18 @@ function asistir() {
   const sigue = document.createElement('button');
   sigue.type = 'button'; sigue.className = 'escalones__sigue'; sigue.setAttribute('aria-label', 'Siguiente');
   sigue.innerHTML = '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 3.5V20M5 13.5l7 7 7-7"/></svg>';
-  sigue.addEventListener('click', () => viajar(proxima(1, viaje ? meta : scrollY) || notas));
-  nav.append(...escalones, sigue); fijo.append(nav);
+  sigue.addEventListener('click', () => (compacto.matches ? llevar(paso + 1) : viajar(proxima(1, viaje ? meta : scrollY) || notas)));
+  nav.append(...escalones, sigue); fijo.prepend(casa); fijo.append(nav);
   new IntersectionObserver((es, io) => { if (es.some((e) => e.isIntersecting)) { nav.classList.add('escalones--llama'); io.disconnect(); } }, { threshold: 1 }).observe(sigue);
   const seccion = uno('.pasos');
+  escenario();
 
-  // con el dedo: un gesto, un paso. (Sin scroll-snap: en Safari devuelve la página a la parada anterior al terminar el viaje)
+  // en una pantalla ancha con el dedo (una tableta acostada): un gesto, un paso. (Sin scroll-snap: en Safari devuelve la página a la parada anterior al terminar el viaje)
   const enParada = (y) => topes.some((t) => t !== notas && Math.abs(t - y) < 4);
-  let toque = null, envion = false;                      // envion: el desplazamiento empezó con el dedo apoyado (el de un enlace, no)
-  addEventListener('touchstart', (e) => { dedo = true; envion = false; if (viaje && !seccion.contains(e.target)) soltarse(); }, { passive: true });
+  let toque = null, conDedo = false;                     // conDedo: lo último que movió la página fue el dedo, y con el dedo nada la acomoda
+  addEventListener('touchstart', (e) => { dedo = conDedo = true; if (viaje && !seccion.contains(e.target)) soltarse(); }, { passive: true });
   for (const f of ['touchend', 'touchcancel']) addEventListener(f, (e) => { dedo = e.touches.length > 0; toque = null; quieta(); }, { passive: true });
-  seccion.addEventListener('touchstart', (e) => { const [t] = e.touches; toque = vivo && e.touches.length === 1 && (viaje || enParada(scrollY)) ? { x: t.clientX, y: t.clientY, dir: 0, a: 0 } : null; }, { passive: true });
+  seccion.addEventListener('touchstart', (e) => { const [t] = e.touches; toque = vivo && !compacto.matches && e.touches.length === 1 && (viaje || enParada(scrollY)) ? { x: t.clientX, y: t.clientY, dir: 0, a: 0 } : null; }, { passive: true });
   seccion.addEventListener('touchmove', (e) => {
     if (!toque || e.touches.length > 1) return void (toque = null);
     const dx = toque.x - e.touches[0].clientX, dy = toque.y - e.touches[0].clientY;
@@ -346,23 +465,22 @@ function asistir() {
   });
 
   // si el desplazamiento quedó a mitad de camino, se completa solo hacia donde iba
-  let espera = 0, ref = scrollY, cuando = 0, veloz = 0, sentido = 1;
+  let espera = 0, ref = scrollY, sentido = 1;
   /* entre las demás secciones la ayuda es más suave: si al soltar quedó cerca del comienzo de una, la página se acomoda.
      Sólo hacia donde se venía, así nunca devuelve a nadie al lugar del que se quiere ir */
   let gesto = false, origen = scrollY;                      // lugar: la última posición quieta (cuando avisa la rueda, la página ya se movió)
   const partir = () => { if (!gesto) { gesto = true; origen = lugar; } };
-  addEventListener('wheel', (e) => { if (viaje && !enPasos(scrollY) && (!enPasos(meta) || e.deltaY * rumbo < 0)) soltarse(); if (!e.ctrlKey && e.deltaY) partir(); }, { passive: true });
-  addEventListener('touchmove', partir, { passive: true });
-  addEventListener('keydown', (e) => { if (/^(Arrow(Up|Down)|Page(Up|Down)| )$/.test(e.key)) partir(); });
-  addEventListener('pointerdown', () => { gesto = false; });
+  addEventListener('wheel', (e) => { conDedo = false; if (viaje && !enPasos(scrollY) && (!enPasos(meta) || e.deltaY * rumbo < 0)) soltarse(); if (!e.ctrlKey && e.deltaY) partir(); }, { passive: true });
+  addEventListener('keydown', (e) => { conDedo = false; if (/^(Arrow(Up|Down)|Page(Up|Down)| )$/.test(e.key)) partir(); });
+  addEventListener('pointerdown', (e) => { gesto = false; if (e.pointerType === 'mouse') conDedo = false; });
   const arrimar = (y) => {
-    const cerca = H * (tactil ? 0.2 : 0.27), s = secciones.find((s) => Math.abs(s - y) < cerca && Math.abs(origen - s) > Math.abs(y - s) + 2);
+    const cerca = H * 0.27, s = secciones.find((s) => Math.abs(s - y) < cerca && Math.abs(origen - s) > Math.abs(y - s) + 2);
     if (gesto && s !== undefined && Math.abs(s - y) > 1.5) viajar(s);
     gesto = false;
   };
   const completar = (y) => {
     if (!dedo && scrollY === y) lugar = y;
-    if (viaje || dedo || !vivo || suelto || scrollY !== y) return;                         // si todavía se mueve (un enlace, una máquina lenta), se espera
+    if (viaje || dedo || !vivo || suelto || scrollY !== y || (conDedo && (compacto.matches || !enPasos(y)))) return;                         // si todavía se mueve (un enlace, una máquina lenta), se espera
     const k = topes.findIndex((t) => t > y);
     if (!k) { if (sentido > 0 && topes[0] - y > 1 && y > Math.max(topes[0] - H * 0.3, leidos)) viajar(topes[0]); return; }      // mientras se puedan leer los datos, no se los lleva
     if (k < 0) return arrimar(y);
@@ -372,16 +490,12 @@ function asistir() {
   quieta = () => {
     clearTimeout(espera);
     // si nadie giró la rueda, puede ser la barra de desplazamiento agarrada con el mouse: se espera a que la suelten
-    espera = setTimeout(() => { const y = scrollY; requestAnimationFrame(() => requestAnimationFrame(() => completar(y))); }, tactil ? 240 : performance.now() - rodada < 900 || gesto ? 110 : 520);
+    espera = setTimeout(() => { const y = scrollY; requestAnimationFrame(() => requestAnimationFrame(() => completar(y))); }, conDedo ? 240 : performance.now() - rodada < 900 || gesto ? 110 : 520);
   };
-  addEventListener('scroll', (e) => {
-    const y = scrollY, dt = e.timeStamp - cuando, antes = ref;
-    if (y !== ref) { sentido = y > ref ? 1 : -1; veloz = dt > 0 && dt < 100 ? (veloz + (y - ref) / dt) / 2 : 0; ref = y; cuando = e.timeStamp; }
-    if (dedo) envion = true;
-    if (viaje) return;
-    // un envión del dedo que viene del formulario no se saltea los datos ni los pasos: frena en el comienzo
-    if (envion && tactil && !dedo && !suelto && vivo && veloz > 0.7 && antes < topes[0] && y > (lectura ? lectura - H * 0.2 : Math.max(topes[0] - H * 0.7, leidos))) { viajar([lectura, topes[0]].find((t) => y < t - 60) || paradas[0], veloz); raiz.classList.add('frenando'); return; }
-    quieta();
+  addEventListener('scroll', () => {
+    const y = scrollY;
+    if (y !== ref) { sentido = y > ref ? 1 : -1; ref = y; }
+    if (!viaje) quieta();
   }, { passive: true });
 }
 let vivo = true;
@@ -683,7 +797,7 @@ async function empezar() {
   if (!v || perdido) throw new Error('sin placa de video');
   raiz.classList.add('con-3d');
   tocada = performance.now(); if (viva) { pedir(); setTimeout(() => hueco().then(mejorar).catch(() => {}), 3000); }
-  alCambiar = (nuevo, y) => { if (nuevo) tamano(); pedir(y); };
+  alCambiar = (nuevo, y, salto) => { if (nuevo) tamano(); if (salto) { est = null; pedir(y); } pedir(y); };   // salto: se mudó de sección, no hay de dónde venir
 
   document.addEventListener('visibilitychange', () => { visto = performance.now(); if (!document.hidden) pedir(); });
   document.addEventListener('hba:respuestas', (e) => { respuestas = e.detail; pedir(); });
@@ -701,28 +815,41 @@ if (escena && raiz.classList.contains('va-3d')) {
   sonda.style.cssText = 'position:absolute;visibility:hidden;width:0;height:var(--banda,0)';
   escena.append(sonda);
   asistir();
-  const seguir = () => { if (!vivo) return; const y = scrollY; acomodar(y); alCambiar(false, y); };
-  const reacomodar = () => { if (!vivo) return; if (innerWidth < 1024 && innerHeight < 600 && matchMedia('(pointer: fine)').matches) return rendirse({ message: 'mucho aumento' }); medir(); acomodar(scrollY); alCambiar(true, scrollY); };
+  let tapada = false, visto = scrollY, recuerdo = null;
+  const seguir = () => {
+    if (!vivo) return;
+    const y = visto = scrollY, antes = escena.parentNode; rodar(y); acomodar(y);
+    const seMudo = escena.parentNode !== antes, t = angosto.matches && oculta(y);
+    if (!t || !tapada || seMudo) alCambiar(false, y, seMudo);         // mientras no se ve, no hay nada que calcular
+    tapada = t;
+  };
+  const reacomodar = () => {
+    if (!vivo) return;
+    if (innerWidth < 1024 && innerHeight < 600 && matchMedia('(pointer: fine)').matches) return rendirse({ message: 'mucho aumento' });
+    const n = recuerdo ?? (enEscena(visto) && !viaje ? paso : -1); recuerdo = null;       // girar el teléfono en medio de los pasos no cambia de paso
+    medir(); if (n >= 0 && Math.abs(scrollY - paradas[n]) > 1 && !(mano && mano.abajo)) scrollTo({ top: paradas[n], behavior: 'instant' });
+    acomodar(scrollY); alCambiar(true, scrollY);
+  };
   medir(); acomodar(scrollY);
   addEventListener('scroll', seguir, { passive: true });
-  let espera = 0, ancho = innerWidth, alto = innerHeight;
+  let espera = 0, ancho = innerWidth;
   const luego = () => { clearTimeout(espera); espera = setTimeout(reacomodar, 90); };
   new ResizeObserver(luego).observe(document.body);
-  // en el teléfono la barra del navegador aparece y desaparece todo el tiempo: eso no cambia la escena
-  addEventListener('resize', () => { if (angosto.matches && innerWidth === ancho && Math.abs(innerHeight - alto) < 140) return; ancho = innerWidth; alto = innerHeight; luego(); });
+  // en el teléfono la barra del navegador y el teclado aparecen y desaparecen todo el tiempo: eso no cambia la escena
+  addEventListener('resize', () => { if (angosto.matches && innerWidth === ancho) return; ancho = innerWidth; recuerdo ??= enEscena(visto) && !viaje ? paso : -1; luego(); });
   if (document.fonts && document.fonts.ready) document.fonts.ready.then(luego);
 
   // si el 3D no puede, quedan las fotos. La página cambia de alto: lo que se estaba leyendo se queda donde estaba
   const rendirse = (e) => {
     console.info('Maqueta fija:', e && (e.message || e.type));
-    const leido = document.elementsFromPoint(innerWidth / 3, innerHeight * 0.6).find((x) => x.closest('main, footer') && x.textContent.trim() && !x.closest('.escena')), y = leido && leido.getBoundingClientRect().top;
-    vivo = false; soltarse(); nav.remove();
+    const enPaso = enEscena(scrollY), leido = enPaso ? pasos[paso] : document.elementsFromPoint(innerWidth / 3, innerHeight * 0.6).find((x) => x.closest('main, footer') && x.textContent.trim() && !x.closest('.escena, .escalones')), y = enPaso ? uno('.barra__in').offsetHeight + 16 : leido && leido.getBoundingClientRect().top;
+    vivo = false; soltarse(); mudar(document.body); nav.remove(); casa.remove(); fijo.classList.remove('abierto');
     // arriba de todo nada se mueve, pero Chrome cuenta como salto lo que cambia más abajo: por un cuadro, eso no se dibuja
     const lejos = scrollY < 2 ? document.querySelectorAll('.pasos, .pliego') : [];
     for (const x of lejos) x.style.visibility = 'hidden';
     requestAnimationFrame(() => requestAnimationFrame(() => { for (const x of lejos) x.style.visibility = ''; }));
-    raiz.classList.remove('va-3d', 'con-3d');
-    for (const x of [escena, borde, titulo, ...pasos]) x.removeAttribute('style');
+    raiz.classList.remove('va-3d', 'con-3d', 'en-pasos');
+    for (const x of [escena, velo, titulo, ...pasos]) x.removeAttribute('style');
     if (leido && scrollY > 0) scrollBy({ top: leido.getBoundingClientRect().top - y, behavior: 'instant' });
   };
   const arrancar = () => empezar().catch(rendirse);
