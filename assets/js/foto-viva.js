@@ -5,7 +5,9 @@
  * corren unos píxeles sobre un fondo sin copas, y la gente son las siluetas de la maqueta vistas con la misma cámara.
  * Las capas (assets/img/viva-*) salen de taller/viva.py. Sin WebGL, o si se pidió menos movimiento, queda la foto.
  */
-const VERSION = 1, RITMO = 31;
+const VERSION = 1;
+// milisegundos entre cuadros y densidad: un equipo lento baja de escalón, pero la foto nunca queda quieta
+const ESCALONES = [[31, 2], [50, 1.5], [83, 1], [150, 0.75]];
 const parametros = new URLSearchParams(location.search), banco = parametros.has('banco'), aMano = banco && parametros.get('banco') !== 'vivo';
 const FOTOS = /\/(dinero-ancha|dinero|guia-esquina-telefono|guia-esquina|guia-noche)(-\d+)?\.(avif|webp)/;
 
@@ -173,11 +175,11 @@ async function revivir(img) {
   gl.enableVertexAttribArray(0); gl.vertexAttribPointer(0, 4, gl.FLOAT, false, 0, 0);
 
   // ---- el lienzo calza sobre la foto, píxel a píxel, con el mismo object-fit y object-position
-  let ancho = 0, alto = 0, brio = 1;
+  let ancho = 0, alto = 0, brio = 1, escalon = 0;
   function calzar() {
     const caja = img.parentElement, c = caja.getBoundingClientRect(), r = img.getBoundingClientRect(), s = getComputedStyle(img);
     if (!r.width || !r.height) return;
-    const cubre = s.objectFit === 'cover' ? Math.max(r.width / D.w, r.height / D.h) : r.width / D.w, dpr = Math.min(devicePixelRatio || 1, 2);
+    const cubre = s.objectFit === 'cover' ? Math.max(r.width / D.w, r.height / D.h) : r.width / D.w, dpr = Math.min(devicePixelRatio || 1, ESCALONES[escalon][1]);
     const [px, py] = s.objectPosition.split(' ').map((x) => parseFloat(x) / 100);
     const x0 = r.left - c.left + (r.width - D.w * cubre) * px, y0 = r.top - c.top + (r.height - D.h * cubre) * py;       // la punta de la foto entera, en la caja
     // solo lo que se ve de la franja, llevado a píxeles enteros
@@ -249,14 +251,14 @@ async function revivir(img) {
     }
   }
 
-  // ---- reloj: 30 cuadros por segundo, solo a la vista. Si el equipo no llega ni a 14, la foto queda quieta
+  // ---- reloj: 30 cuadros por segundo, solo a la vista. Si el equipo no llega, menos cuadros y menos nitidez
   let pedido = 0, ult = 0, visible = false, muerta = false, medidos = 0, tardo = 0;
   function cuadro(ahora) {
     pedido = requestAnimationFrame(cuadro);
-    const dt = ahora - ult; if (dt < RITMO - 6) return;
+    const dt = ahora - ult; if (dt < ESCALONES[escalon][0] - 6) return;
     ult = ahora;
-    if (dt < 1000) { tardo += dt; if (++medidos >= 45) { if (tardo / medidos > 72) return soltar(); medidos = tardo = 0; } }
-    reloj += Math.min(dt, 80) / 1000;
+    if (dt < 1000) { tardo += dt; if (++medidos >= 30) { if (escalon < ESCALONES.length - 1 && tardo / medidos > ESCALONES[escalon][0] * 1.7) { escalon++; calzar(); } medidos = tardo = 0; } }
+    reloj += Math.min(dt, 170) / 1000;
     dibujar();
   }
   function seguir() {
