@@ -243,20 +243,35 @@
       CHIMENEAS.forEach(([u, z], c) => { if (!seVe(u - 1, z, u + 3, z + 4.5)) return; const vivo = .62 + .38 * sin(t * .11 + c * 2.4), v = .55 + .4 * viento(u, t * .6); for (let h = 0; h < 3; h++) { const N = 22, pt = (i) => { const s = i / N, l = s * (3.6 + .7 * h); return [u + (h - 1) * .05 + v * 1.7 * s ** 1.7 + (.05 + .42 * s) * sin(s * 7.5 - t * 1.15 + h * 1.3 + c * 2) * s ** .6 + (h - 1) * .22 * s, -(z + l)]; };
         for (let b = 0; b < 5; b++) { x.beginPath(); for (let i = floor(b * N / 5); i <= floor((b + 1) * N / 5); i++) x[i === floor(b * N / 5) ? 'moveTo' : 'lineTo'](...pt(i)); x.strokeStyle = tinta(((.55 - .1 * b) * vivo * (h === 1 ? 1 : .7)).toFixed(3)); x.lineWidth = max(.035 + .012 * b, .85 * K.f); x.stroke(); } } });
     }
+    // el borde de la cúpula y su aguja, medido sobre el dibujo: medio ancho y altura, de arriba abajo; después, las chimeneas que asoman del techo
+    const BORDE = [[.02, 29.42], [.06, 28.5], [.17, 28.3], [.17, 28.06], [.1, 28], [.34, 27.9], [.6, 27.6], [.66, 27.4], [.78, 27.3], [.78, 27.16], [.61, 26.95], [.6, 26.2], [.8, 26], [1.17, 25.8], [1.47, 25.5], [1.85, 25], [2.08, 24.6], [2.24, 24.2], [2.4, 23.7], [2.5, 23.2], [2.5, 22]];
+    const mole = new Path2D(); BORDE.forEach(([u, z], i) => mole[i ? 'lineTo' : 'moveTo'](u, -z)); for (const [u, z] of [...BORDE].reverse()) mole.lineTo(-u, -z); mole.closePath(); for (const [u, z] of [[-5.13, 23.48], [5.36, 23.48], [-8.62, 23.35], [8.62, 23.35]]) mole.rect(u - .27, -z, .54, 1.5);
+    const borde = (z) => { let i = 0; while (i < BORDE.length - 1 && BORDE[i][1] > z) i++; return z > 29.42 ? 0 : BORDE[i][0]; };
     const palomas = Array.from({ length: 6 }, (_, i) => ({ f: i * .17 + azar(0, .09), r: azar(-.5, .6), z: azar(-.55, .6), a: azar(0, 6), v: azar(7.5, 9.5) }));
-    const cupula = (z) => z > 29.5 ? 0 : z > 28 ? .2 : z > 26.1 ? .8 : z > 22 ? 2.5 * Math.sqrt(1 - ((z - 22) / 4.8) ** 2) : 3;
-    function pajaros() {
-      const t = V.t, techo = min(L.z, vista.z1); if (techo < 25) return; const abre = max(1, 6.8 / k); x.lineCap = x.lineJoin = 'round'; x.strokeStyle = tinta(.85); // en chico van más separadas, que si no se empastan
-      for (const p of k < 6 ? palomas.slice(0, 4) : palomas) { const w = t * .36 + .5 * sin(t * .09) - p.f * abre, R = cerca ? 2.05 : 4.6 + 1.5 * sin(t * .071), u = (R + p.r * abre) * cos(w) + .8 * sin(t * .13), z = (cerca ? 26.7 + p.z : min(29.7, techo - 1.7) + p.z * .8 * min(abre, 1.6)) + (cerca ? 1.15 : .8) * sin(w * 1.7 + t * .05) + .1 * sin(t * 2 + p.a); if (sin(w) > 0 && abs(u) < cupula(z)) continue;
-        const plane = sin(t * .7 + p.a) > .45, ala = plane ? .16 + .05 * sin(t * 2 + p.a) : .1 + .75 * sin(t * p.v + p.a), giro = -sin(w), lado = .55 + .45 * abs(sin(w)), l = max(.34, 3.2 / k) * (1 + .12 * sin(w)); // de frente se abre, de costado se angosta
-        x.lineWidth = max(.05, 1.05 * K.f); x.beginPath(); x.moveTo(u - l * lado, -z - l * ala); x.quadraticCurveTo(u - l * .4 * lado, -z - l * (.12 + ala * .55), u, -z); x.quadraticCurveTo(u + l * .4 * lado, -z - l * (.12 + ala * .55), u + l * lado, -z - l * ala); x.stroke(); x.beginPath(); x.moveTo(u - giro * l * .22, -z + l * .02); x.lineTo(u + giro * l * .24, -z - l * .03); x.lineWidth = max(.085, 1.6 * K.f); x.stroke(); }
+    /* Las que van por detrás se dibujan primero y el edificio las tapa con su silueta, así salen de a poco por el otro lado; después, el humo y las que van por delante.
+       Una paloma cambia de lado solo cuando está en cielo abierto, y las que sobran o se quedan sin lugar arriba se van borrando: nunca aparecen ni desaparecen de golpe */
+    function cielo() {
+      const t = V.t, techo = min(L.z, vista.z1), abre = max(1, 6.8 / k), queda = entre((techo - 25.2) / 1.6, 0, 1), l0 = max(.34, 3.2 / k), van = []; // en chico van más separadas, que si no se empastan
+      if (queda) palomas.forEach((p, i) => {
+        const o = queda * (i < 4 ? 1 : entre(k - 5.5, 0, 1)); if (!o) return;
+        const w = t * .36 + .5 * sin(t * .09) - p.f * abre, s = sin(w), R = cerca ? 1.95 : 4.6 + 1.5 * sin(t * .071), u = (R + p.r * (cerca ? .5 : abre)) * cos(w) + (cerca ? .22 : .8) * sin(t * .13), l = l0 * (1 + .12 * s), lado = .55 + .45 * abs(s); // de frente se abre, de costado se angosta
+        const z = (cerca ? 26.7 + p.z : min(29.7 - .9 * entre((16 - k) / 5, 0, 1), techo - .9 - .48 * min(abre, 1.6) - l0 * .85) + p.z * .8 * min(abre, 1.6)) + (cerca ? 1.15 : .8) * sin(w * 1.7 + t * .05) + .1 * sin(t * 2 + p.a), atras = s > 0;
+        if (p.atras === undefined || (p.atras !== atras && abs(u) - l * lado - .15 > max(borde(z), borde(z - .3)))) p.atras = atras;
+        const plane = suave(entre((sin(t * .7 + p.a) - .3) * 3.3, 0, 1)), ala = (.1 + .75 * sin(t * p.v + p.a)) * (1 - plane) + (.16 + .05 * sin(t * 2 + p.a)) * plane; van.push([p.atras, u, z, l, lado, ala, -s, o]);
+      });
+      if (van.some((v) => v[0])) { for (const v of van) if (v[0]) paloma(...v); x.globalAlpha = 1; x.globalCompositeOperation = 'destination-out'; x.fillStyle = '#000'; x.fill(mole); x.globalCompositeOperation = 'source-over'; }
+      if (!cerca) humo(); for (const v of van) if (!v[0]) paloma(...v); x.globalAlpha = 1;
+    }
+    function paloma(_, u, z, l, lado, ala, giro, o) {
+      x.globalAlpha = o; x.lineCap = x.lineJoin = 'round'; x.strokeStyle = tinta(.85); x.lineWidth = max(.05, 1.05 * K.f); x.beginPath(); x.moveTo(u - l * lado, -z - l * ala); x.quadraticCurveTo(u - l * .4 * lado, -z - l * (.12 + ala * .55), u, -z); x.quadraticCurveTo(u + l * .4 * lado, -z - l * (.12 + ala * .55), u + l * lado, -z - l * ala); x.stroke();
+      x.beginPath(); x.moveTo(u - giro * l * .22, -z + l * .02); x.lineTo(u + giro * l * .24, -z - l * .03); x.lineWidth = max(.085, 1.6 * K.f); x.stroke();
     }
 
     function dibujar(dt) {
       if (!V.armado) return; V.t += dt; color = noche ? NOCHE : DIA; papel = fondo;
       if (camara) { mirar(); const f = k / kFranja; if (f < .8 || f > 1.25) { esc = k * L.ancho / img.offsetWidth; franjear(); } else for (const n in franjas) franjas[n].K.f = (dpr > 1 ? dpr ** -.42 : 1) / k; ramear(); }
       else if ((revisado += dt) > 2) { revisado = 0; const antes = k; medir(); if (abs(k / antes - 1) > .12) { franjear(); if (k / arbolado > 1.35 || k / arbolado < .6) replantar(); } }
-      const C = franjas.cielo; if (C && !C.vacia && seVe(-8, 23.4, 12, 32)) { usar(C); if (!cerca) humo(); pajaros(); } if (cerca) return;
+      const C = franjas.cielo; if (C && !C.vacia && seVe(-8, 23.4, 12, 32)) { usar(C); cielo(); } if (cerca) return;
       if (!portal && !franjas.fachada.vacia) persianas(dt); if (noche) prender(dt); if (seVe(0, .3, 1, 2.7)) abrir(dt); const S = franjas.vereda; if (!S.vacia && seVe(-18, 0, 18, 2)) { usar(S); caminar(dt); }
     }
 

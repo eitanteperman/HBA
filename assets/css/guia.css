@@ -11,7 +11,7 @@
 .entrada__texto p { margin-top: clamp(16px, 3vh, 32px); font-size: clamp(1.08rem, 1.36vw, 1.5rem); line-height: 1.46; color: #e2e6d9; max-width: 25em; }
 .entrada .boton { margin-top: clamp(20px, 3.8vh, 42px); min-height: 56px; padding-inline: 1.7em; font-size: 1.1rem; }
 /* el rótulo de la lámina, al pie */
-.entrada__rotulo { font-family: var(--rotulo); font-size: clamp(1.05rem, 1.2vw, 1.3rem); line-height: 1.3; color: var(--crema); padding: 15px 0 20px; border-top: 1px solid var(--raya-noche); }
+.entrada__rotulo { font-size: clamp(1rem, 1.1vw, 1.2rem); line-height: 1.3; color: var(--crema); padding: 15px 0 20px; border-top: 1px solid var(--raya-noche); }
 
 /* ------------------------------------------------------------ la lectura */
 .lectura { display: grid; grid-template-columns: clamp(150px, 13.8vw, 270px) minmax(0, clamp(480px, 39vw, 720px)) minmax(0, 1fr); column-gap: clamp(32px, 4vw, 90px); padding-block: 0; padding-right: 0; }
@@ -38,7 +38,7 @@
 
 .ejes { margin-top: clamp(26px, 4.6vh, 50px); counter-reset: eje; }
 .ejes li { counter-increment: eje; position: relative; padding: 8px 0 clamp(26px, 4.4vh, 46px) 76px; font-size: clamp(1.14rem, 1.32vw, 1.4rem); line-height: 1.5; }
-.ejes li::before { content: counter(eje); position: absolute; left: 0; top: 0; width: 46px; height: 46px; border-radius: 50%; border: 1.3px solid var(--tinta); display: grid; place-items: center; font-family: var(--rotulo); font-size: 25px; line-height: 1; padding-top: 1px; }
+.ejes li::before { content: counter(eje); position: absolute; left: 0; top: 0; width: 46px; height: 46px; border-radius: 50%; border: 1.3px solid var(--tinta); display: grid; place-items: center; font-family: var(--titulo); font-size: 26px; line-height: 1; }
 .ejes li:not(:last-child)::after { content: ""; position: absolute; left: 22.4px; top: 48px; bottom: 0; width: 1.3px; background: repeating-linear-gradient(var(--tinta) 0 18px, transparent 18px 23px, var(--tinta) 23px 26px, transparent 26px 31px); opacity: .6; }
 .ejes li:last-child { padding-bottom: 0; }
 
@@ -56,9 +56,12 @@
 .lamina__agua { transition: opacity .4s; opacity: .8; }
 .lamina__cotas { position: absolute; inset: 0; opacity: var(--cotas, 0); }
 .lamina__cotas > * { position: absolute; left: 0; top: 0; }
-.cota-t, .vineta__t { font-family: var(--rotulo); line-height: 1; white-space: nowrap; color: var(--tinta); font-size: 17px; }
-.cota-t[data-c="t-mitad"] { font-size: 15px; }
-.cota-t--por, .vineta__t--por { color: var(--ladrillo); font-size: clamp(16px, 1.5vw, 32px); text-shadow: 0 0 3px var(--papel), 0 0 3px var(--papel), 0 0 5px var(--papel), 0 0 7px var(--papel); }
+.cota-t, .vineta__t { font-size: 15px; font-weight: 500; line-height: 1; white-space: nowrap; color: var(--tinta); font-variant-numeric: tabular-nums; }
+.cota-t[data-c="t-mitad"] { font-size: 14px; }
+/* los porcentajes, con las mismas cifras de los títulos: derechas y sobre su línea */
+.cota-t[data-c="t-por"], .cota-t[data-c="t-otra"], .vineta__t--por, .vineta__t--otra { font-family: var(--titulo); font-weight: 400; font-size: clamp(20px, 1.75vw, 34px); }
+.cota-t[data-c="t-por"], .vineta__t--por { font-size: clamp(27px, 2.4vw, 46px); }
+.cota-t--por, .vineta__t--por { color: var(--ladrillo); text-shadow: 0 0 3px var(--papel), 0 0 3px var(--papel), 0 0 5px var(--papel), 0 0 7px var(--papel); }
 /* cota vertical: línea con sus marcas a 45° en los extremos */
 .cota-v { width: 1px; background: var(--tinta); transform-origin: 0 0; }
 .cota-v::before, .cota-v::after { content: ""; position: absolute; left: -6px; width: 13px; height: 1.5px; background: var(--tinta); transform: rotate(-45deg); }
@@ -83,7 +86,7 @@
   .entrada__foto::after { background: linear-gradient(rgb(18 24 20 / .86), rgb(18 24 20 / .66) 9%, transparent 25%), linear-gradient(0deg, rgb(18 24 20 / .8), transparent 22%), linear-gradient(90deg, rgb(20 28 23 / .97) 6%, rgb(20 28 23 / .86) 34%, rgb(20 28 23 / .6) 47%, transparent 66%); }
   .lectura { grid-template-columns: 138px minmax(0, 430px) minmax(0, 1fr); column-gap: 34px; }
   .planilla li { grid-template-columns: 9.4rem minmax(0, 1fr); column-gap: 20px; }
-  .cota-t[data-c]:not(.cota-t--por) { font-size: 12px; }  /* «USD 35.000» tiene que entrar en su cota */
+  .cota-t[data-c="t-total"], .cota-t[data-c="t-mitad"] { font-size: 12px; }  /* «USD 35.000» tiene que entrar en su cota */
 }
 
 /* pantallas grandes: lo que estaba en píxeles crece con la letra, y la cabecera y el cierre siguen ocupando la pantalla */
@@ -132,9 +135,9 @@
   .vineta__marco > * { position: absolute; }
   .vineta--nivel .vineta__agua { --n: 1; opacity: .8; }
   .vineta__linea { left: 11.2%; right: calc(11.2% - 6px); top: 73.41%; height: 1.6px; background: var(--ladrillo); }
-  .vineta__marco .vineta__linea--otra { top: 66.82%; right: calc(11.2% - 34px); }
+  .vineta__marco .vineta__linea--otra { top: 66.82%; right: calc(11.2% + 4px); }
   .vineta .cota-v { top: 30.59%; bottom: 3.53%; left: calc(88.8% + 42px); } .vineta .cota-v--nivel { top: 73.41%; left: calc(88.8% + 6px); }
-  .vineta__t { font-size: 15px; } .vineta__t--mitad { font-size: 13px; } .vineta__t--por { font-size: 18px; right: calc(11.2% - 37px); bottom: calc(26.59% + 5px); } .vineta__t--otra { right: calc(11.2% - 34px); bottom: calc(33.18% + 4px); }
+  .vineta__t { font-size: 15px; } .vineta__t--mitad { font-size: min(15px, 1.25 * var(--m)); } .vineta__t--por { font-size: calc(2.05 * var(--m)); right: calc(11.2% - 36px); bottom: calc(26.59% + 1px); } .vineta__t--otra { font-size: calc(1.55 * var(--m)); right: calc(11.2% - 36px); bottom: 33.18%; }
   .vineta__t--total, .vineta__t--mitad { writing-mode: vertical-rl; rotate: 180deg; }
   .vineta__t--total { left: calc(88.8% + 48px); top: 63.53%; translate: 0 -50%; } .vineta__t--mitad { left: calc(88.8% + 12px); top: 84.94%; translate: 0 -50%; }
 

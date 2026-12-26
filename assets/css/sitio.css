@@ -4,7 +4,6 @@
 @font-face { font-family: "Caslon HBA"; src: url("/assets/fuentes/caslon-condensada.woff2") format("woff2"); font-weight: 400; font-display: swap; }
 @font-face { font-family: "Caslon HBA Cursiva"; src: url("/assets/fuentes/caslon-italica.woff2") format("woff2"); font-weight: 400; font-style: normal; font-display: swap; }
 @font-face { font-family: "Franklin HBA"; src: url("/assets/fuentes/franklin.woff2") format("woff2"); font-weight: 400 650; font-display: swap; }
-@font-face { font-family: "Rotulado HBA"; src: url("/assets/fuentes/rotulado.woff2") format("woff2"); font-weight: 400; font-display: swap; }
 /* medidas de reemplazo para que el texto no salte cuando llega la letra definitiva */
 @font-face { font-family: "Caslon previa"; src: local("Times New Roman"), local("Liberation Serif"), local("Tinos"); size-adjust: 88%; ascent-override: 105%; descent-override: 31%; line-gap-override: 0%; }
 @font-face { font-family: "Franklin previa"; src: local("Arial"), local("Liberation Sans"), local("Roboto"); size-adjust: 101%; ascent-override: 96%; descent-override: 25%; line-gap-override: 0%; }
@@ -30,7 +29,6 @@
   --raya-noche: rgb(243 238 226 / .24);
   --titulo: "Caslon HBA", "Caslon previa", "Times New Roman", serif;
   --texto: "Franklin HBA", "Franklin previa", Arial, sans-serif;
-  --rotulo: "Rotulado HBA", "Franklin HBA", "Franklin previa", Arial, sans-serif;
   --cursiva: "Caslon HBA Cursiva", "Caslon previa", Georgia, serif;
   --margen: clamp(20px, 3.4vw, 72px);
   --barra: 68px;
@@ -127,12 +125,9 @@ p a:active, nav a:active, .pregunta button:active { opacity: .6; }
 .va-3d:not(.con-3d) .cotas { display: none; }
 .escena__velo { position: absolute; inset: 0; opacity: 0; background: linear-gradient(90deg, rgb(18 24 20 / .97) 6%, rgb(18 24 20 / .86) 30%, rgb(18 24 20 / .3) 46%, transparent 58%); }
 .cotas span { position: absolute; left: 0; top: 0; transform-origin: 0 0; font-size: 16px; font-weight: 500; line-height: 1; letter-spacing: .02em; color: var(--crema); white-space: nowrap; opacity: 0; }
-.cotas .es-muro { font-family: var(--titulo); font-weight: 400; font-size: 100px; letter-spacing: 0; color: var(--luz); }
-.cotas .es-lado { padding-right: 9px; white-space: pre-line; width: max-content; text-align: right; line-height: 1.2; }
-.cotas .es-muro.es-chico { color: var(--crema); }
-/* el rótulo entero va al lado de la regla cuando entra; si no, queda solo la cifra en la medianera */
-.cotas .es-lado { display: none; }
-@media (min-width: 1280px) and (min-height: 700px) { .cotas .es-chico { display: none; } .cotas .es-lado { display: block; } }
+/* 35 % y 45 %: las mismas cifras de los títulos, derechas, junto a su marca */
+.cotas .es-cifra { font-family: var(--titulo); font-weight: 400; font-size: clamp(23px, 3.1vw, 58px); letter-spacing: 0; color: var(--luz); }
+.cotas .es-chico { font-size: clamp(17px, 2vw, 38px); color: var(--crema); }
 
 /* ------------------------------------------------------------ portada */
 .portada { position: relative; z-index: 3; overflow: hidden; overflow: clip visible; min-height: 100vh; min-height: 100svh; padding: calc(var(--barra) + 10px) var(--margen) clamp(14px, 2.6vh, 30px); display: grid; grid-template-columns: minmax(290px, 27.5vw) minmax(0, 1fr) clamp(392px, 29.5vw, 476px); grid-template-rows: minmax(0, 1fr) auto; color: var(--crema); }
@@ -468,7 +463,7 @@ html:not(.va-3d) .cierre[data-toma]::before { content: ""; position: absolute; z
 @media (min-width: 1680px) and (min-height: 860px) {
   :root { font-size: clamp(112.5%, min(.98vw, 1.74vh), 200%); --margen: clamp(57px, 3.4vw, 130px); --barra: max(68px, 3.5rem); }
   .marca { gap: .7rem; } .marca__sello { width: 2.75rem; height: 2.1rem; border-radius: .5rem; } .marca__sello svg { width: 1.87rem; height: 1.32rem; } .barra .boton { min-height: 2.35rem; }
-  .cotas span:not(.es-muro) { font-size: .92rem; }
+  .cotas span:not(.es-cifra) { font-size: .92rem; }
   .portada { grid-template-columns: minmax(290px, 27.5vw) minmax(0, 1fr) clamp(27.7rem, 28vw, 34rem); }
   .portada__datos { margin-right: max(62px, 3.3rem); }
   /* las medidas que estaban en píxeles crecen con la letra: si no, en un monitor grande el formulario queda de juguete */
@@ -524,7 +519,7 @@ html:not(.va-3d) .cierre[data-toma]::before { content: ""; position: absolute; z
 
   /* la misma foto de la portada del teléfono: ya está bajada */
   .va-3d:not(.con-3d).bajo .escena__foto { background-image: image-set(url("/assets/img/maqueta-portada-telefono-1000.avif") 2x type("image/avif"), url("/assets/img/maqueta-portada-telefono.avif") 3x type("image/avif"), url("/assets/img/maqueta-portada.webp?v=3") 2x type("image/webp")); }
-  .cotas span:not(.es-muro) { font-size: 13px; }
+  .cotas span:not(.es-cifra) { font-size: 13px; }
 
   .portada { display: block; padding: 0; min-height: 0; }
   .portada__vista { display: flex; flex-direction: column; min-height: 100vh; min-height: 100svh; padding: calc(var(--barra) + clamp(6px, 1.6vh, 26px)) var(--margen) var(--atajo); }
