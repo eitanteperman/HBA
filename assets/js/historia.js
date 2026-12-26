@@ -174,7 +174,8 @@ function medir() {
       if (!chico) poner(id, r.y - vh * 1.25, r.y + vh * 0.2, cam, corte);
       // en el teléfono el dibujo apoya más abajo que la banda de los pasos: cuando el texto del último ya se fue, la maqueta se descubre hasta la vereda
       else { poner(id, r.y - vh * 0.9, r.y - vh * 0.82, cam, corte); poner(id, r.y - vh * 0.68, r.y + vh * 0.2, cam, abierto); }
-    } else if (id === 'cierre') poner(id, r.y - vh, 1e7, encuadrar(T, chico ? { ...lado, h: banda } : lado));
+    // teléfono: la casa empieza justo debajo de la barra (--casa, en sitio.css, hace la misma cuenta). Computadora: la madera se apoya en la raya del pie
+    } else if (id === 'cierre') poner(id, r.y - vh, 1e7, encuadrar(T, { ...lado, h: chico ? Math.min(banda, lado.w * 0.866) : H - lado.y - uno('.cierre__pie').offsetHeight + 14 }));
   }
   tapado = chico ? [[hoja - vh * 0.05, paradas[0] - vh], [lamina, final - vh]] : [[lamina, final - vh]];
 }
@@ -220,10 +221,11 @@ function acomodar(y) {
    La página sigue siendo la que se desplaza (barra, dedo, teclado y lector andan como siempre); acá sólo se completa el tramo. */
 const nav = document.createElement('nav'), escalones = [];
 let topes = [];                                          // dónde se detiene: el título (hasta 1023 px), los seis pasos y las ventajas
-let viaje = 0, rumbo = 0, meta = 0, dedo = false, suelto = false, lugar = scrollY;
+let viaje = 0, rumbo = 0, meta = 0, dedo = false, suelto = false, lugar = scrollY, rodada = 0, quieta = () => {};   // rodada: cuándo llegó el último giro de rueda
 const soltarse = () => { cancelAnimationFrame(viaje); viaje = 0; raiz.classList.remove('viajando', 'frenando'); };
 /* velocidad, en px por ms: si la página ya venía andando, no arranca de cero, sólo frena */
 function viajar(destino, velocidad = 0) {
+  if (!tactil) return deslizar(destino, velocidad);
   soltarse(); raiz.classList.add('viajando');
   const y0 = scrollY, d = destino - y0, ms = velocidad ? tope((3 * d) / velocidad, 260, 900) : tope(480 + Math.abs(d) * 0.8, 520, 1700); let t0 = 0;
   meta = destino; rumbo = Math.sign(d);
@@ -231,6 +233,28 @@ function viajar(destino, velocidad = 0) {
     t0 ||= t; const k = Math.min(1, (t - t0) / ms);
     scrollTo({ top: y0 + d * (velocidad ? 1 - (1 - k) ** 3 : 0.5 - 0.5 * Math.cos(Math.PI * k)), behavior: 'instant' });
     if (k < 1) viaje = requestAnimationFrame(cuadro); else { soltarse(); lugar = scrollY; }
+  };
+  viaje = requestAnimationFrame(cuadro);
+}
+/* con rueda, panel táctil o teclado: un resorte que no rebota. Responde en el momento y, si a mitad de camino se pide otro paso, sigue de largo sin frenar.
+   La meta también se corre de a poco: por eso arranca suave */
+const RESORTE = { y: 0, v: 0, meta: 0, w: 12, t: 0 };
+function deslizar(destino, velocidad = 0) {
+  const r = RESORTE, sigue = viaje && r.t;
+  if (!sigue) { soltarse(); r.y = scrollY; r.v = velocidad * 1000; r.meta = velocidad ? destino : r.y; r.t = 0; }
+  const d = Math.abs(destino - r.y);
+  meta = destino; rumbo = Math.sign(destino - r.y) || 1; r.w = Math.max(tope(13.6 - (5 * d) / H, 7, 11.6), velocidad ? tope((1100 * velocidad) / Math.max(1, d), 0, 30) : 0);
+  if (sigue) return;
+  raiz.classList.add('viajando');
+  const cuadro = (t) => {
+    // si alguien arrastra la barra de desplazamiento, manda él
+    if (r.t && Math.abs(scrollY - r.puesto) > 4 && t - rodada > 300) { r.t = 0; soltarse(); return quieta(); }
+    const dt = tope((t - (r.t || t - 16)) / 1000, 0.001, 0.1); r.t = t;
+    r.meta += (meta - r.meta) * (1 - Math.exp(-dt * 26));
+    const x = r.y - r.meta, k = (r.v + r.w * x) * dt, e = Math.exp(-r.w * dt);
+    r.v = (r.v - r.w * k) * e; r.y = r.meta + (x + k) * e;
+    if (Math.abs(meta - r.y) < 1.2 && Math.abs(r.v) < 30) { scrollTo({ top: meta, behavior: 'instant' }); r.t = 0; soltarse(); lugar = scrollY; return; }
+    scrollTo({ top: r.y, behavior: 'instant' }); r.puesto = scrollY; viaje = requestAnimationFrame(cuadro);
   };
   viaje = requestAnimationFrame(cuadro);
 }
@@ -267,18 +291,51 @@ function asistir() {
     if (toque.a && dy * toque.dir > 16) { viajar(toque.a); toque.a = 0; }
   }, { passive: false });
 
-  // rueda y panel táctil: un gesto, un paso. La inercia del gesto anterior no cuenta como uno nuevo
-  let ultima = 0, fuerza = 0, media = 0, desde = 0;
-  seccion.addEventListener('wheel', (e) => {
-    if (!vivo || e.ctrlKey || Math.abs(e.deltaX) > Math.abs(e.deltaY) || !e.deltaY) return;
-    const dir = Math.sign(e.deltaY), pausa = e.timeStamp - ultima, f = Math.abs(e.deltaY) * (e.deltaMode ? 34 : 1), dientes = e.deltaMode === 1 || (f >= 60 && f === fuerza);
-    const hace = e.timeStamp - desde, nuevo = pausa > 140 || (hace > 760 && (dientes || f > fuerza * 1.4 + 6)) || (hace > 1000 && f > 10 && f > media * 0.9);
-    media = pausa > 140 ? f : media * 0.8 + f * 0.2; ultima = e.timeStamp; fuerza = f;
-    if (!e.cancelable || !enPasos(scrollY)) return;
-    if (viaje ? dir === rumbo || hace < 250 : !nuevo) return e.preventDefault();
-    const a = proxima(dir, scrollY);
-    if (a) { e.preventDefault(); desde = e.timeStamp; viajar(a); }
-  }, { passive: false });
+  /* rueda y panel táctil: un gesto, un paso.
+     Se miran a la vez la velocidad (rapida, lenta) y el tamaño de cada aviso (chico, medio): con la página ocupada, algunos navegadores juntan varios en uno solo
+     y otros los sueltan todos de golpe, y cada cosa engaña a una sola de las dos medidas. Es un gesto nuevo:
+     el que llega después de una pausa, el que vuelve a acelerar encima de la inercia del anterior, o el que sigue empujando sin aflojar, que pasa un paso atrás de otro.
+     La inercia sola afloja todo el tiempo: esa nunca cuenta */
+  let fuerza = 0, desde = -1e4, rapida = 0, lenta = 0, pico = 0, valle = 0, chico = 0, medio = 0, hondo = 0, junto = 0, minimo = 3, seguidos = 0, hacia = 0, pide = '', afuera = false;
+  const leer = (e) => {
+    const f = Math.abs(e.deltaY) * (e.deltaMode ? 34 : 1), dir = Math.sign(e.deltaY), pausa = e.timeStamp - rodada, v = f / tope(pausa, 8, 140), hace = e.timeStamp - desde;
+    const dientes = e.deltaMode === 1 || (f >= 60 && f === fuerza);
+    // apoyar los dedos en el panel mueve un píxel o dos, y al levantarlos puede volver un poquito: eso no es un gesto
+    if (pausa > 140 || dir !== hacia) { rapida = lenta = v; chico = medio = f; junto = seguidos = 0; minimo = pausa > 140 ? 3 : 14; afuera = !viaje && !enPasos(scrollY) && Math.abs(scrollY - notas) > 3; }
+    rodada = e.timeStamp; fuerza = f; hacia = dir;
+    rapida += (v - rapida) * (1 - Math.exp(-pausa / 45)); lenta += (v - lenta) * (1 - Math.exp(-pausa / 260));
+    chico += (f - chico) * 0.3; medio += (f - medio) * 0.08;
+    if (hace < 180 || rapida > pico) { pico = valle = rapida; hondo = chico; } else { valle = Math.min(valle, rapida); hondo = Math.min(hondo, chico); }
+    const antes = junto; junto += f;
+    if (antes < minimo) return junto >= minimo && hace > (dientes ? 380 : 230) ? 'nuevo' : '';
+    if (hace > 300 && valle < pico * 0.6 && rapida > valle * 2 + 0.5 && chico > hondo * 1.3 + 1) return 'otro';
+    return hace > (dientes ? (seguidos ? 300 : 460) : seguidos ? 480 : 820) && rapida > 0.4 && rapida > lenta * 0.86 && chico > medio * 0.88 ? 'empuja' : '';
+  };
+  const vertical = (e) => !e.ctrlKey && e.deltaY && Math.abs(e.deltaX) <= Math.abs(e.deltaY);
+  addEventListener('wheel', (e) => { if (vertical(e)) { pide = leer(e); frenar(e); } }, { passive: true, capture: true });
+  const rueda = (e) => {
+    const y = scrollY, dir = Math.sign(e.deltaY);
+    if (!vivo || !e.cancelable || !vertical(e)) return;
+    // a las ventajas se llega con la inercia todavía andando: se gasta ahí. Y desde ahí, para arriba, se vuelve al último paso
+    if (!enPasos(y) && !(Math.abs(y - notas) < 3 && (dir < 0 || (rumbo > 0 && meta === notas && !pide)))) return;
+    if (afuera) { afuera = false; pide = ''; desde = e.timeStamp; }                                 // el que venía rodando desde la portada para en el primero
+    const a = proxima(dir, viaje ? meta : y);
+    if (viaje && !a && pide && Math.abs(meta - y) < H * 0.08) return soltarse();                   // ya está casi en las ventajas y quiere seguir: que siga
+    if (viaje || a || (dir > 0 && !enPasos(y))) e.preventDefault();                                 // antes del primero y después del último, la página sigue sola
+    if (a && pide) { desde = e.timeStamp; seguidos = pide === 'empuja' ? seguidos + 1 : 0; pico = valle = rapida; hondo = chico; deslizar(a); }
+  };
+  for (const s of [seccion, uno('.pliego')]) s.addEventListener('wheel', rueda, { passive: false });
+  /* un envión del panel que viene de la portada no se saltea los pasos: frena en el primero, y ahí muere su inercia.
+     Sólo donde la barra de desplazamiento no ocupa lugar: si no, al taparla se correría la página */
+  let frena = 0;
+  const libre = () => { clearInterval(frena); frena = 0; raiz.classList.remove('parada'); };
+  function frenar(e) {
+    if (frena) { if (pide && e.timeStamp - desde > 300) libre(); return; }
+    const y = scrollY, falta = topes[0] - y;
+    if (tactil || !vivo || suelto || viaje || e.deltaY < 0 || rapida < 0.9 || !afuera || falta < 1 || falta > Math.max(H * 0.12, rapida * 110) || innerWidth > raiz.clientWidth) return;
+    desde = e.timeStamp; afuera = false; pide = ''; raiz.classList.add('parada'); deslizar(topes[0], rapida);
+    frena = setInterval(() => { if (!viaje && performance.now() - rodada > 110) libre(); }, 50);
+  }
 
   addEventListener('keydown', (e) => {
     if (!vivo || e.defaultPrevented || e.ctrlKey || e.metaKey || e.altKey || !enPasos(scrollY)) return;
@@ -294,7 +351,7 @@ function asistir() {
      Sólo hacia donde se venía, así nunca devuelve a nadie al lugar del que se quiere ir */
   let gesto = false, origen = scrollY;                      // lugar: la última posición quieta (cuando avisa la rueda, la página ya se movió)
   const partir = () => { if (!gesto) { gesto = true; origen = lugar; } };
-  addEventListener('wheel', (e) => { if (viaje && !enPasos(scrollY) && !enPasos(meta)) soltarse(); if (!e.ctrlKey && e.deltaY) partir(); }, { passive: true });
+  addEventListener('wheel', (e) => { if (viaje && !enPasos(scrollY) && (!enPasos(meta) || e.deltaY * rumbo < 0)) soltarse(); if (!e.ctrlKey && e.deltaY) partir(); }, { passive: true });
   addEventListener('touchmove', partir, { passive: true });
   addEventListener('keydown', (e) => { if (/^(Arrow(Up|Down)|Page(Up|Down)| )$/.test(e.key)) partir(); });
   addEventListener('pointerdown', () => { gesto = false; });
@@ -312,9 +369,10 @@ function asistir() {
     const a = topes[k - 1], b = topes[k], poco = Math.min(40, (b - a) * 0.12);            // con moverse un poquito alcanza para pasar
     if (y - a > 1.5 && b - y > 1.5) viajar(sentido > 0 ? (y - a > poco ? b : a) : b - y > poco ? a : b);
   };
-  const quieta = () => {
+  quieta = () => {
     clearTimeout(espera);
-    espera = setTimeout(() => { const y = scrollY; requestAnimationFrame(() => requestAnimationFrame(() => completar(y))); }, tactil ? 240 : 110);
+    // si nadie giró la rueda, puede ser la barra de desplazamiento agarrada con el mouse: se espera a que la suelten
+    espera = setTimeout(() => { const y = scrollY; requestAnimationFrame(() => requestAnimationFrame(() => completar(y))); }, tactil ? 240 : performance.now() - rodada < 900 || gesto ? 110 : 520);
   };
   addEventListener('scroll', (e) => {
     const y = scrollY, dt = e.timeStamp - cuando, antes = ref;

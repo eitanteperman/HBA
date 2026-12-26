@@ -78,6 +78,15 @@
 .legales__pie .cierre__pie { border-top: 0; padding: 40px 0 44px; }
 
 
+/* pantallas grandes: el margen de la hoja y su numeración crecen con la letra */
+@media (min-width: 1680px) and (min-height: 860px) {
+  .legales { --renglon: 6.4rem; --sangria: 2.8rem; --aire: min(7vh, 4.4rem); --tapa: 46vh; }
+  .legales__mesa { grid-template-columns: minmax(220px, 24vw) minmax(0, 56rem); }
+  .protocolo { padding-right: 5rem; }
+  .documento h2::before { right: calc(100% + var(--sangria) + var(--renglon) / 2 - 1.35rem); width: 2.7rem; height: 2.7rem; font-size: 1.6rem; } .documento h3::before { font-size: .9rem; }
+  .documento:first-of-type h2::after, .membrete { --p: min(1.2vw, 1.25rem); }
+}
+
 /* ============================================================ teléfono y tableta */
 @media (max-width: 1023px) {
   .legales { --renglon: clamp(20px, 5vw, 44px); --sangria: clamp(22px, 5.4vw, 56px); --aire: 58px; --monta: 44px; --pie: clamp(56px, 10vh, 96px); }
