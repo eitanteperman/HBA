@@ -722,7 +722,7 @@ html:not(.va-3d) .cierre[data-toma]::before { content: ""; position: absolute; z
   .marcas i.elegida { opacity: 1; } .marcas .elegida b, .js .nota.elegida .nota__letra { background: var(--ladrillo); color: var(--papel); }
   /* la ventana elegida se prende, con su resplandor sobre la fachada */
   .luz.prendida::before { opacity: .3; } .luz--c.prendida::before { opacity: .1; } .luz.elegida::before { opacity: 1; }
-  .luz::after { content: ""; position: absolute; left: 50%; top: calc((var(--g) - (var(--z0) + var(--z1)) / 2) * var(--m)); width: calc(var(--m) * 9); height: calc(var(--m) * 9); translate: -50% -50%; background: radial-gradient(closest-side, rgb(243 178 84 / .75), rgb(243 178 84 / .3) 45%, transparent); mix-blend-mode: multiply; opacity: 0; transition: opacity .6s ease; }
+  .luz::after { content: ""; position: absolute; z-index: -1; left: 50%; top: calc((var(--g) - (var(--z0) + var(--z1)) / 2) * var(--m)); width: calc(var(--m) * 9); height: calc(var(--m) * 9); translate: -50% -50%; background: radial-gradient(closest-side, rgb(243 178 84 / .75), rgb(243 178 84 / .3) 45%, transparent); opacity: 0; transition: opacity .6s ease; }
   .luz.elegida::after { opacity: 1; }
   .js .marcas b { opacity: 0; scale: .5; } .js .marcas i { clip-path: inset(-4px 0 -4px 100%); } .js .marcas i:is([data-abertura="a"], [data-abertura="b"]) { clip-path: inset(-4px 100% -4px 0); }
   .js .marcas.prendida b { opacity: 1; scale: 1; transition: opacity .35s, scale .45s var(--sale), background-color .3s, color .3s; } .js .marcas.prendida i:nth-child(n) { clip-path: inset(-4px); transition: clip-path .5s .2s var(--sale), opacity .3s; }
@@ -803,8 +803,8 @@ html:not(.va-3d) .cierre[data-toma]::before { content: ""; position: absolute; z
   /* el portal se para al lado del título, sobre la línea de tierra donde empieza la lista: así se ve prenderse al abrir una pregunta */
   .preguntas { grid-template-columns: minmax(0, 1fr) auto; gap: 0; min-height: 0; padding-block: 28px 26px; border-bottom: 0; }
   .preguntas__cabeza { align-self: end; padding-bottom: 18px; } .preguntas__cabeza p { margin-top: 8px; }
-  .portal { --ancho: clamp(110px, 34.4vw, 210px); --m: calc(var(--ancho) / 1000); grid-area: 1 / 2; align-self: end; position: relative; width: var(--ancho); height: calc(var(--ancho) * 1.24); margin-right: calc(var(--margen) * -1); overflow: hidden;
-    -webkit-mask-image: linear-gradient(90deg, transparent, #000 20%), linear-gradient(transparent, #000 34%); mask-image: linear-gradient(90deg, transparent, #000 20%), linear-gradient(transparent, #000 34%); }
+  .portal { --ancho: clamp(110px, 34.4vw, 210px); --m: calc(var(--ancho) / 1000); grid-area: 1 / 2; align-self: end; position: relative; width: var(--ancho); height: calc(var(--ancho) * 1.24); margin-right: calc(var(--margen) * -1); overflow: hidden; }
+  .portal::after { content: ""; position: absolute; inset: 0 0 3px; z-index: 2; background: linear-gradient(90deg, var(--papel), rgb(245 242 237 / 0) 20%), linear-gradient(var(--papel), rgb(245 242 237 / 0) 34%); }      /* el dibujo se esfuma en el papel; sin máscara, que se rehace en cada cuadro */
   .portal img, .portal svg { inset: auto auto 0 calc(var(--m) * -562); width: calc(var(--m) * 1770); height: calc(var(--m) * 1455); max-width: none; }
   .preguntas__lista { grid-area: 2 / 1 / auto / -1; margin-bottom: 0; }
   .preguntas__lista::before { content: ""; display: block; height: 3px; margin-right: calc(var(--margen) * -1); background: var(--tinta); }
