@@ -920,7 +920,7 @@ export async function crearVisor(canvas, { archivos, movil = false, conservar = 
       previas[i] = on[i];
     }
     const corrida = distancia(ahora, anterior); let sirve = T.guardado && distancia(ahora, T.estado) <= 1;
-    if (movil && sirve && T.cuenta === 15 && T.w * T.hb < 0.8 * T.W * T.H) { superficie(w, h, T.y0, true); sirve = false; }     // hace medio segundo que está quieta y le sobra lugar
+    if (movil && sirve && T.cuenta === 15 && T.w * T.hb < 0.4 * T.W * T.H) { superficie(w, h, T.y0, true); sirve = false; }     // hace medio segundo que está quieta y le sobra mucho lugar (por menos no vale: pedir memoria de video corta el movimiento, y al salir de los pasos habría que pedirla de nuevo)
     if (corrida > 0 || elegida !== T) { elegir(M.L.quieto); elegir(M.L.vivo); elegir(M.V.quieto); elegir(M.V.vivo); elegir(M.V.firme); elegir(M.H.vivo); }
     if (elegida !== T) { elegida = T; T.entero = false; }   // en ésta quedó un cuadro viejo
     if (!sirve && corrida > 0.15) { T.guardado = false; T.cuenta = 0; entera(e, escala); }

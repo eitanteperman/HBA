@@ -5,7 +5,7 @@
  * corren unos píxeles sobre un fondo sin copas, y la gente son las siluetas de la maqueta vistas con la misma cámara.
  * Las capas (assets/img/viva-*) salen de taller/viva.py. Sin WebGL, o si se pidió menos movimiento, queda la foto.
  */
-const VERSION = 1;
+const VERSION = 1, DATOS = 2;                             // de las láminas y de los .json
 // milisegundos entre cuadros, densidad y cuántos píxeles como mucho: un equipo lento baja de escalón, pero la foto nunca queda quieta
 const ESCALONES = [[34, 3, devicePixelRatio > 2.5 ? 9e5 : 3.2e6], [50, 2, 1.2e6], [84, 1.25, 7e5], [100, 1, 4e5]];
 const parametros = new URLSearchParams(location.search), banco = parametros.has('banco'), aMano = banco && parametros.get('banco') !== 'vivo';
@@ -63,6 +63,8 @@ const PLANO = COMUN + `
 uniform vec4 u_caja; uniform float u_suelo;
 out vec2 v;
 void main() { v = mix(u_caja.xy, u_caja.zw, vec2(gl_VertexID & 1, gl_VertexID >> 1)); vec2 q = v * u_encuadre.x - u_encuadre.yz; gl_Position = vec4(q.x / u_encuadre.w * 2. - 1., 1. - q.y / u_suelo * 2., 0., 1.); }`;
+// lo mismo, con los rectángulos donde hay hojas (taller/hojas.py): el resto de la franja es la foto tal cual y no hace falta recorrerlo
+const HOJAS = PLANO.replace('out vec2 v;', 'layout(location=0) in vec2 a_p; out vec2 v;').replace(/v = mix\(.*?\)\); /, 'v = a_p; ');
 
 const F_COPAS = MIRAR + `
 in vec2 v; out vec4 o;
@@ -138,7 +140,7 @@ const respiro = () => new Promise((r) => setTimeout(r, 0));                     
 async function revivir(img, perdida) {
   const nombre = (FOTOS.exec(img.currentSrc) || [])[1];
   if (!nombre) return null;
-  const [D, capas, archivo] = await Promise.all([pedir(`/assets/img/viva-${nombre}.json?v=${VERSION}`, 'json'), pedir(`/assets/img/viva-${nombre}.webp?v=${VERSION}`, 'blob'), pedir(img.currentSrc, 'blob')]);
+  const [D, capas, archivo] = await Promise.all([pedir(`/assets/img/viva-${nombre}.json?v=${DATOS}`, 'json'), pedir(`/assets/img/viva-${nombre}.webp?v=${VERSION}`, 'blob'), pedir(img.currentSrc, 'blob')]);
 
   // ---- qué parte de la foto hace falta: las copas, las ventanas y por donde camina la gente
   const [ox, oy, oz, ex, ey, f, cx, cy] = D.cam;
@@ -164,7 +166,7 @@ async function revivir(img, perdida) {
     gl.linkProgram(p);
     return { p, u: {} };
   };
-  const P = { copas: armar(PLANO, F_COPAS), ventana: armar(PLANO, F_VENTANA), gente: armar(V_GENTE, F_GENTE) };
+  const P = { copas: armar(HOJAS, F_COPAS), ventana: armar(PLANO, F_VENTANA), gente: armar(V_GENTE, F_GENTE) };
   for (const k in P) {
     const { p, u } = P[k];
     if (par) while (!gl.isContextLost() && !gl.getProgramParameter(p, par.COMPLETION_STATUS_KHR)) await new Promise((r) => setTimeout(r, 16));
@@ -191,7 +193,10 @@ async function revivir(img, perdida) {
     formas[n] = { i0, base, caras, n: t.length };
   }
   const raya = v.length / 4; v.push(0, -1, 0, 0, 0, 1, 0, 0, 1, -1, 0, 0, 1, 1, 0, 0);
-  const va = gl.createVertexArray(), vacio = gl.createVertexArray();
+  const va = gl.createVertexArray(), vacio = gl.createVertexArray(), vh = gl.createVertexArray();
+  const hojas = new Float32Array(D.hojas.flatMap(([a, b, c, d]) => [a, b, c, b, a, d, a, d, c, b, c, d]));
+  gl.bindVertexArray(vh); gl.bindBuffer(gl.ARRAY_BUFFER, gl.createBuffer()); gl.bufferData(gl.ARRAY_BUFFER, hojas, gl.STATIC_DRAW);
+  gl.enableVertexAttribArray(0); gl.vertexAttribPointer(0, 2, gl.FLOAT, false, 0, 0);
   gl.bindVertexArray(va); gl.bindBuffer(gl.ARRAY_BUFFER, gl.createBuffer()); gl.bufferData(gl.ARRAY_BUFFER, new Float32Array(v), gl.STATIC_DRAW);
   gl.enableVertexAttribArray(0); gl.vertexAttribPointer(0, 4, gl.FLOAT, false, 0, 0);
 
@@ -238,11 +243,11 @@ async function revivir(img, perdida) {
   function dibujar() {
     if (!ancho) return;
     gl.viewport(0, 0, ancho, alto); gl.clearColor(0, 0, 0, 0); gl.clear(gl.COLOR_BUFFER_BIT);
-    gl.enable(gl.BLEND); gl.blendFunc(gl.ONE, gl.ONE_MINUS_SRC_ALPHA); gl.bindVertexArray(vacio);
+    gl.enable(gl.BLEND); gl.blendFunc(gl.ONE, gl.ONE_MINUS_SRC_ALPHA); gl.bindVertexArray(vh);
     const fuerza = suave(tope(reloj / 4)) * brio, tiempo = reloj;
     let { p, u } = P.copas; gl.useProgram(p);
-    gl.uniform2f(u.u_viento, tiempo, fuerza); gl.uniform4fv(u.u_caja, D.corte); gl.drawArrays(gl.TRIANGLE_STRIP, 0, 4);
-    ({ p, u } = P.ventana); gl.useProgram(p);
+    gl.uniform2f(u.u_viento, tiempo, fuerza); gl.drawArrays(gl.TRIANGLES, 0, hojas.length / 2);
+    ({ p, u } = P.ventana); gl.useProgram(p); gl.bindVertexArray(vacio);
     D.ventanas.forEach(([persiana, r, lugar, xa, ya, xb, yb, suba], i) => {
       const k = persiana ? ciclo(i, 9 + 7 * azar(i, 0), 3.2, (x) => tope(x * 1.5 - 0.25)) : ciclo(i, 10 + 12 * azar(i, 0), 1.3, (x) => +(x > 0.5));
       if (k < 0.004) return;
@@ -283,7 +288,7 @@ async function revivir(img, perdida) {
     dibujar();
   } };
   function seguir() { if (visible && !document.hidden && !muerta && !aMano) { medidos = tardo = 0; latido.poner(vida); } else latido.sacar(vida); }
-  const io = new IntersectionObserver((es) => { visible = es[es.length - 1].isIntersecting; if (visible) calzar(); if (visible && !muerta) dibujar(); seguir(); }, { rootMargin: '60px' });
+  const io = new IntersectionObserver((es) => { visible = es[es.length - 1].isIntersecting; if (visible) calzar(); if (visible && !muerta) dibujar(); seguir(); }, { rootMargin: '-1px 0px' });      // apoyada justo en el borde no se ve
   const ro = new ResizeObserver(() => { if (muerta) return; calzar(); dibujar(); });
   const oculta = () => seguir();
   function soltar(conSuavidad = true) {
@@ -317,8 +322,10 @@ function cuidar(img) {
   }
   img.addEventListener('load', poner);                                                    // al girar el teléfono cambia de foto
   quieto.addEventListener('change', poner);
+  const acercar = () => { if (!cerca) { cerca = true; poner(); } };
+  if (img.closest('.requisitos')) document.addEventListener('hba:sigue', acercar);         // historia.js: en los últimos pasos se arma con la página quieta
   // se arma con una pantalla de margen; lejos suelta la placa y la memoria
-  new IntersectionObserver((es) => { if (es.some((q) => q.isIntersecting) && !cerca) { cerca = true; poner(); } }, { rootMargin: '100% 0px' }).observe(img);
+  new IntersectionObserver((es) => { if (es.some((q) => q.isIntersecting)) acercar(); }, { rootMargin: '100% 0px' }).observe(img);
   new IntersectionObserver((es) => { if (!es[es.length - 1].isIntersecting && cerca) { cerca = false; turno++; quitar(false); } }, { rootMargin: '130% 0px' }).observe(img);
 }
 

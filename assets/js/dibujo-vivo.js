@@ -283,14 +283,18 @@
     V.otraVez = () => { if (V.armado) { V.soltar(); V.armar(); } };
     const cargo = () => { V.listo = true; V.armar(); }; if (!img.src || (img.complete && img.naturalWidth)) cargo(); else img.addEventListener('load', cargo, { once: true });
     let espera = 0; new ResizeObserver(() => { if (!V.armado) { V.armar(); return; } if (!medir()) { V.soltar(); return; } if (camara) return; franjear(); dibujar(0); clearTimeout(espera); espera = setTimeout(() => { if (V.armado && abs(k / arbolado - 1) > .06) replantar(); }, 200); }).observe(img);
-    const foco = img.closest?.('.lamina') || img; foco.vivo = V; for (const o of [mira, asoma, llega_, seVa]) o.observe(foco); vivos.push(V);
+    const foco = img.closest?.('.lamina') || img; foco.vivo = V; V.primero = !!foco.closest('.calco'); for (const o of [mira, asoma, llega_, seVa]) o.observe(foco); vivos.push(V);
   }
 
-  const mira = new IntersectionObserver((es) => { for (const e of es) { e.target.vivo.visible = e.isIntersecting; e.target.vivo.andar(); } }, { rootMargin: '40px' });
+  const mira = new IntersectionObserver((es) => { for (const e of es) { e.target.vivo.visible = e.isIntersecting; e.target.vivo.andar(); } }, { rootMargin: '-1px 0px' });
   // lo que está armado pero lejos ni se compone: cada capa cuenta
   const asoma = new IntersectionObserver((es) => { for (const e of es) e.target.vivo.asomar(e.isIntersecting); }, { rootMargin: '40% 0px' });
+  // de a uno por vez y en un hueco: armar un dibujo son unos cuantos milisegundos, y suele tocar con el dedo en movimiento
+  const porArmar = [], enUnHueco = window.requestIdleCallback ? (f) => requestIdleCallback(f, { timeout: 350 }) : (f) => setTimeout(f, 40);
+  const vaciar = () => { if (porArmar.length) enUnHueco(() => { porArmar.shift().armar(); vaciar(); }); }, armarLuego = (V) => { if (V.armado || porArmar.includes(V)) return; if (V.visible) V.armar(); else if (porArmar.push(V) === 1) vaciar(); };
+  document.addEventListener('hba:sigue', () => { for (const V of vivos) if (V.primero) { V.cerca = true; armarLuego(V); } });
   // se arma con una pantalla de margen y se suelta a las dos: así no se arma y desarma en el borde
-  const llega_ = new IntersectionObserver((es) => { for (const e of es) if (e.isIntersecting) { e.target.vivo.cerca = true; e.target.vivo.armar(); } }, { rootMargin: '100% 0px' });
+  const llega_ = new IntersectionObserver((es) => { for (const e of es) if (e.isIntersecting) { e.target.vivo.cerca = true; armarLuego(e.target.vivo); } }, { rootMargin: '100% 0px' });
   const seVa = new IntersectionObserver((es) => { for (const e of es) if (!e.isIntersecting) { e.target.vivo.cerca = false; e.target.vivo.soltar(); } }, { rootMargin: '200% 0px' });
   document.addEventListener('visibilitychange', () => { for (const v of vivos) v.andar(); }); quieto.addEventListener('change', () => { for (const v of vivos) { v.andar(); v.otraVez(); } });
 
