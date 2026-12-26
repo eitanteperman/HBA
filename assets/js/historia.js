@@ -285,22 +285,24 @@ function asistir() {
   }, { passive: false });
 
   /* rueda y panel táctil: un gesto, un paso.
-     Se mira la velocidad y no el tamaño de cada aviso, que cambia según el navegador y se junta de a varios cuando la página está ocupada. Es un gesto nuevo:
+     Se miran a la vez la velocidad (rapida, lenta) y el tamaño de cada aviso (chico, medio): con la página ocupada, algunos navegadores juntan varios en uno solo
+     y otros los sueltan todos de golpe, y cada cosa engaña a una sola de las dos medidas. Es un gesto nuevo:
      el que llega después de una pausa, el que vuelve a acelerar encima de la inercia del anterior, o el que sigue empujando sin aflojar, que pasa un paso atrás de otro.
      La inercia sola afloja todo el tiempo: esa nunca cuenta */
-  let fuerza = 0, desde = -1e4, rapida = 0, lenta = 0, pico = 0, valle = 0, junto = 0, minimo = 3, seguidos = 0, hacia = 0, pide = '', afuera = false;
+  let fuerza = 0, desde = -1e4, rapida = 0, lenta = 0, pico = 0, valle = 0, chico = 0, medio = 0, hondo = 0, junto = 0, minimo = 3, seguidos = 0, hacia = 0, pide = '', afuera = false;
   const leer = (e) => {
     const f = Math.abs(e.deltaY) * (e.deltaMode ? 34 : 1), dir = Math.sign(e.deltaY), pausa = e.timeStamp - rodada, v = f / tope(pausa, 8, 140), hace = e.timeStamp - desde;
     const dientes = e.deltaMode === 1 || (f >= 60 && f === fuerza);
     // apoyar los dedos en el panel mueve un píxel o dos, y al levantarlos puede volver un poquito: eso no es un gesto
-    if (pausa > 140 || dir !== hacia) { rapida = lenta = v; junto = seguidos = 0; minimo = pausa > 140 ? 3 : 14; afuera = !viaje && !enPasos(scrollY) && Math.abs(scrollY - notas) > 3; }
+    if (pausa > 140 || dir !== hacia) { rapida = lenta = v; chico = medio = f; junto = seguidos = 0; minimo = pausa > 140 ? 3 : 14; afuera = !viaje && !enPasos(scrollY) && Math.abs(scrollY - notas) > 3; }
     rodada = e.timeStamp; fuerza = f; hacia = dir;
     rapida += (v - rapida) * (1 - Math.exp(-pausa / 45)); lenta += (v - lenta) * (1 - Math.exp(-pausa / 260));
-    if (hace < 180) pico = valle = rapida; else if (rapida > pico) pico = valle = rapida; else valle = Math.min(valle, rapida);
+    chico += (f - chico) * 0.3; medio += (f - medio) * 0.08;
+    if (hace < 180 || rapida > pico) { pico = valle = rapida; hondo = chico; } else { valle = Math.min(valle, rapida); hondo = Math.min(hondo, chico); }
     const antes = junto; junto += f;
     if (antes < minimo) return junto >= minimo && hace > (dientes ? 380 : 230) ? 'nuevo' : '';
-    if (hace > 300 && valle < pico * 0.6 && rapida > valle * 2 + 0.5) return 'otro';
-    return hace > (dientes ? (seguidos ? 300 : 460) : seguidos ? 480 : 820) && rapida > 0.4 && rapida > lenta * 0.86 ? 'empuja' : '';
+    if (hace > 300 && valle < pico * 0.6 && rapida > valle * 2 + 0.5 && chico > hondo * 1.5 + 1) return 'otro';
+    return hace > (dientes ? (seguidos ? 300 : 460) : seguidos ? 480 : 820) && rapida > 0.4 && rapida > lenta * 0.86 && chico > medio * 0.88 ? 'empuja' : '';
   };
   const vertical = (e) => !e.ctrlKey && e.deltaY && Math.abs(e.deltaX) <= Math.abs(e.deltaY);
   addEventListener('wheel', (e) => { if (vertical(e)) { pide = leer(e); frenar(e); } }, { passive: true, capture: true });
@@ -313,7 +315,7 @@ function asistir() {
     const a = proxima(dir, viaje ? meta : y);
     if (viaje && !a && pide && Math.abs(meta - y) < H * 0.08) return soltarse();                   // ya está casi en las ventajas y quiere seguir: que siga
     if (viaje || a || (dir > 0 && !enPasos(y))) e.preventDefault();                                 // antes del primero y después del último, la página sigue sola
-    if (a && pide) { desde = e.timeStamp; seguidos = pide === 'empuja' ? seguidos + 1 : 0; pico = valle = rapida; deslizar(a); }
+    if (a && pide) { desde = e.timeStamp; seguidos = pide === 'empuja' ? seguidos + 1 : 0; pico = valle = rapida; hondo = chico; deslizar(a); }
   };
   for (const s of [seccion, uno('.pliego')]) s.addEventListener('wheel', rueda, { passive: false });
   /* un envión del panel que viene de la portada no se saltea los pasos: frena en el primero, y ahí muere su inercia.
