@@ -14,6 +14,7 @@ En la web no se calcula ninguna luz: el visor (`assets/js/visor.js`) solo suma l
 | `billete.py` | El billete del sitio: un grabado propio con aire de dólar y la cúpula de la esquina por retrato; y la variante con el centro limpio, donde la calculadora escribe el monto. No copia ningún billete real: sin próceres, firmas, sellos ni textos oficiales. |
 | `dinero.py` | La foto de «Requisitos»: la maqueta al atardecer con unos fajos de esos billetes a los costados, con su faja mostaza. |
 | `viva.py`, `viva.js` | Las capas con que se mueven las fotos de «Requisitos» y de la guía: `assets/img/viva-*`. |
+| `vivo.py` | Las medidas de lo que se mueve en esos dos dibujos (ramas de los árboles, persianas), para `assets/js/dibujo-vivo.js`. |
 | `fotos.js`, `fotos.json` | Las fotos fijas del sitio y la imagen para compartir, sacadas con el visor de la página. |
 
 ## Rehacerla
@@ -21,7 +22,7 @@ En la web no se calcula ninguna luz: el visor (`assets/js/visor.js`) solo suma l
 ```sh
 SIN_GENTE=1 python hornear.py /tmp/luz 2048 128 384 SAW LV
 python exportar.py /tmp/luz ../assets/maqueta 2048 1024
-python plano.py /tmp/plano /tmp/plano.png 88
+QUIETO=1 python plano.py /tmp/plano /tmp/plano.png 88   # assets/img/plano-1100.* y plano-1880.* (AVIF 46 y 44, WebP 70)
 # el alzado grande de la guía, assets/img/guia-plano.avif, es ese mismo dibujo a 88 px por metro (AVIF, calidad 38)
 python portal.py /tmp/portal /tmp/portal.png    # assets/img/portal.* (AVIF, calidad 46)
 python billete.py /tmp/cupula /tmp/billete.png  # la primera vez calcula las pasadas de la cúpula, un minuto
@@ -37,6 +38,10 @@ El viento también es del visor: rachas que cruzan la cuadra y mueven árboles, 
 El humo de las dos chimeneas lo dibuja el visor, sin modelo. Las ventanas que se prenden y se apagan solas salen del mismo reloj, en `animar()`.
 Mientras la maqueta esté a la vista nunca queda quieta: si el equipo no llega, o si nadie toca la página en unos minutos, baja de 30 a 20 y a 12 cuadros por segundo (`MARCHAS`). Solo se detiene con la pestaña oculta o fuera de la vista; con «reducir movimiento» se ven las fotos.
 Con `?banco=vivo` se la ve moverse aunque no haya placa de video, y con `?banco`, `HBA.vivir(41)` dibuja el segundo 41.
+
+En los dibujos en tinta pasa lo mismo: `plano.py` con `QUIETO=1` y `portal.py` dejan afuera la gente, los árboles y las persianas,
+y `assets/js/dibujo-vivo.js` los dibuja encima, en metros del alzado, en cada lugar donde aparece la imagen (también el humo, las palomas y la puerta).
+Se engancha solo por el nombre del archivo (`plano-…`, `portal.…`). Si cambia el edificio, los árboles o la cámara, corré `python vivo.py` y pegá sus dos listas en el módulo.
 
 Después de exportar, subí el número de `VERSION` en `assets/js/historia.js`: el navegador guarda los archivos de `assets/maqueta/` durante un año.
 Las fotos y los dibujos de `assets/img/` se guardan una semana: si reemplazás uno con el mismo nombre, subí también el `?v=` con que lo piden las páginas.

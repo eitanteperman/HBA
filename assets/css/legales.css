@@ -72,8 +72,9 @@
 .documento p::after, .documento li::after { content: ""; display: inline-block; width: 100%; height: 1px; margin: 0 calc(-100% - .55em) 0 .55em; vertical-align: .3em; background: linear-gradient(90deg, rgb(119 136 115 / 0), rgb(119 136 115 / .55) 30px); }
 
 /* membrete: la cúpula de la esquina, en tinta, apoyada en el renglón del primer título */
-.documento:first-of-type h2::after { --p: clamp(13px, 1.2vw, 18.5px); content: ""; position: absolute; right: calc(var(--p) * .8); bottom: 0; width: calc(var(--p) * 5.7); height: calc(var(--p) * 7.42); mix-blend-mode: multiply;
-  background: url("/assets/img/plano-1100.webp?v=3") calc(var(--p) * -16.15) calc(var(--p) * -3.2) / calc(var(--p) * 38) auto no-repeat; background-image: image-set(url("/assets/img/plano-1100.avif?v=3") type("image/avif"), url("/assets/img/plano-1100.webp?v=3") type("image/webp")); }
+.documento:first-of-type h2::after, .membrete { --p: clamp(13px, 1.2vw, 18.5px); position: absolute; right: calc(var(--p) * .8); bottom: 0; width: calc(var(--p) * 5.7); height: calc(var(--p) * 7.42); }
+.documento:first-of-type h2::after { content: ""; mix-blend-mode: multiply;
+  background: url("/assets/img/plano-1100.webp?v=4") calc(var(--p) * -16.15) calc(var(--p) * -3.2) / calc(var(--p) * 38) auto no-repeat; background-image: image-set(url("/assets/img/plano-1100.avif?v=4") type("image/avif"), url("/assets/img/plano-1100.webp?v=4") type("image/webp")); }
 
 /* ------------------------------------------------------------ pie */
 .legales__pie { background: var(--noche-honda); }
@@ -104,7 +105,7 @@
   #privacidad { scroll-margin-top: calc(var(--aire) - 4px); } /* que asome el borde de la hoja */
   .documento + .documento { margin-top: 92px; }
   .documento h2 { font-size: clamp(1.75rem, 8.7vw, 3.4rem); padding-bottom: 13px; }
-  .documento h2 { max-width: none; } .documento h2::before, .documento:first-of-type h2::after { display: none; }
+  .documento h2 { max-width: none; } .documento h2::before, .documento:first-of-type h2::after, .membrete { display: none; }
   .documento h3 { --n: 2.05em; font-size: clamp(1.35rem, 6vw, 2.1rem); margin-top: 38px; padding-left: calc(var(--n) * .7); }
   .documento h3::before { width: auto; margin: 0; position: absolute; left: 0; top: .52em; font-size: .64em; }
   .documento p, .documento li { line-height: 1.66; }
@@ -112,14 +113,14 @@
 }
 @media (min-width: 700px) and (max-width: 1023px) {
   .documento p, .documento li { font-size: 1.125rem; }
-  .documento:first-of-type h2::after { display: block; --p: 14.5px; }
+  .documento:first-of-type h2::after, .membrete { display: block; --p: 14.5px; }
 }
 
 /* ============================================================ impresión: queda un documento limpio */
 @media print {
   @page { margin: 18mm 18mm 20mm; }
   html, body, .legales { background: #fff; }
-  .indice, .saltar, .legales__tapa .cota, .cierre__pie nav, .protocolo::after, .legales__testigo, .documento:first-of-type h2::after { display: none !important; }
+  .indice, .saltar, .legales__tapa .cota, .cierre__pie nav, .protocolo::after, .legales__testigo, .documento:first-of-type h2::after, .membrete { display: none !important; }
   .legales__tapa { min-height: 0; padding: 0; background: none; color: #000; } .legales__tapa p { color: #333; max-width: none; }
   .legales h1 { font-size: 40pt; }
   .legales__mesa { display: block; padding: 0; }
