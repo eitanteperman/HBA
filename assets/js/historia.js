@@ -301,7 +301,7 @@ function asistir() {
     if (hace < 180 || rapida > pico) { pico = valle = rapida; hondo = chico; } else { valle = Math.min(valle, rapida); hondo = Math.min(hondo, chico); }
     const antes = junto; junto += f;
     if (antes < minimo) return junto >= minimo && hace > (dientes ? 380 : 230) ? 'nuevo' : '';
-    if (hace > 300 && valle < pico * 0.6 && rapida > valle * 2 + 0.5 && chico > hondo * 1.5 + 1) return 'otro';
+    if (hace > 300 && valle < pico * 0.6 && rapida > valle * 2 + 0.5 && chico > hondo * 1.3 + 1) return 'otro';
     return hace > (dientes ? (seguidos ? 300 : 460) : seguidos ? 480 : 820) && rapida > 0.4 && rapida > lenta * 0.86 && chico > medio * 0.88 ? 'empuja' : '';
   };
   const vertical = (e) => !e.ctrlKey && e.deltaY && Math.abs(e.deltaX) <= Math.abs(e.deltaY);
