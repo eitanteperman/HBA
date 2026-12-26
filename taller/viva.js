@@ -18,12 +18,12 @@ function conCapas(js) {
   cambiar('v_d = dot(v_p - u_ojo, u_eje);\n}`;\n\nconst F_V', 'v_d = dot(v_p - u_ojo, u_eje);\n  bool tronco = m == 13; if (u_capa == 1 && tronco) gl_Position = vec4(3., 3., 3., 1.); if (u_capa == 2) v_e = tronco ? 2. : -1.;\n}`;\n\nconst F_V');
   cambiar('out vec3 v_alb; out float v_on, v_e;', 'out vec3 v_alb; out float v_on, v_e; uniform int u_capa;');
   cambiar('+ v_e * vec3(5.5, 3.5, 1.7);\n  o_c = vec4(agx(c * u_exp), coc(v_d));', '+ v_e * vec3(5.5, 3.5, 1.7);\n  o_c = vec4(agx(c * u_exp), coc(v_d)); if (v_e < -.5) o_c.rgb = vec3(0); if (v_e > 1.5) o_c.rgb = vec3(1);');
-  cambiar('vec3 c = luz(v_alb, gl_FrontFacing ? v_f : v_r, v_on, v_p);\n  o_c = vec4(agx(c * u_exp), coc(v_d));', 'vec3 c = luz(v_alb, gl_FrontFacing ? v_f : v_r, v_on, v_p);\n  o_c = vec4(agx(c * u_exp), coc(v_d)); if (u_capa == 2) o_c.rgb = vec3(1);');
-  cambiar('in vec3 v_f, v_r, v_alb; in float v_on;', 'in vec3 v_f, v_r, v_alb; in float v_on; uniform int u_capa;');
-  cambiar('const usar = (P) => {', 'const capa = window.__capa | 0; if (window.__antes) window.__antes(vida, on, D.info);\n    if (capa === 2) { gl.clearColor(0, 0, 0, 1); gl.clear(gl.COLOR_BUFFER_BIT); e = { ...e, brillo: 0, grano: 0, vin: 0 }; }\n    const usar = (P) => {');
-  cambiar('if (u.u_viento)', 'if (u.u_capa) gl.uniform1i(u.u_capa, capa);\n      if (u.u_viento)');
-  cambiar("usar(prog.H); gl.bindVertexArray(M.H.a);", "usar(prog.H); gl.bindVertexArray(M.H.a); if (capa !== 1)");
-  cambiar("usar(prog.G); gl.bindVertexArray(M.G.a);", "usar(prog.G); gl.bindVertexArray(M.G.a); if (capa !== 2)");
+  cambiar('out vec4 o_c;\nvoid main() { o_c = vec4(gl_FrontFacing ? v_f.rgb : v_r, v_f.a); }', 'out vec4 o_c; uniform int u_capa;\nvoid main() { o_c = vec4(gl_FrontFacing ? v_f.rgb : v_r, v_f.a); if (u_capa == 2) o_c.rgb = vec3(1); }');
+  // siempre la escena entera, nunca un cuadro de vida
+  cambiar('anotar(e); puestos = 0; pisar(e);', 'const capa = window.__capa | 0; if (window.__antes) window.__antes(vida, on, D.info); T.guardado = false; anterior.fill(9);\n    if (capa === 2) { F = [0, 0, 0]; de[0] = NaN; e = { ...e, brillo: 0, grano: 0, vin: 0 }; }\n    anotar(e); puestos = 0; pisar(e);');
+  cambiar('gl.uniform4fv(u.u_e, uE);', 'gl.uniform4fv(u.u_e, uE); if (u.u_capa) gl.uniform1i(u.u_capa, window.__capa | 0);');
+  cambiar("abrir(e); atar(0, luz);\n    usar('H'); gl.bindVertexArray(M.H.a); pintar(M.H.vivo);", "abrir(e); atar(0, luz);\n    usar('H'); gl.bindVertexArray(M.H.a); if ((window.__capa | 0) !== 1) pintar(M.H.vivo);");
+  cambiar("usar('G'); gl.bindVertexArray(M.G.a);", "usar('G'); gl.bindVertexArray(M.G.a); if ((window.__capa | 0) !== 2)");
   js = antes + js;
   const n = js.indexOf('const F_L'), m = js.indexOf('const V_V'); let l = js.slice(n, m);
   l = l.replace('void main() {\n  int mt', 'uniform int u_capa;\nvoid main() {\n  if (u_capa == 2) { o_c = vec4(vec3(0.), coc(v_d)); return; }\n  int mt');

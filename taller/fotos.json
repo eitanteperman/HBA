@@ -1,5 +1,6 @@
 [
 {"nombre": "portada", "toma": "portada", "w": 1600, "h": 1600, "cam": {"px": 29, "cx": 800, "cy": 850}, "esc": 2, "sale": [{"f": "assets/img/maqueta-portada.webp", "q": 80}, {"f": "assets/img/maqueta-portada.avif", "q": 52}, {"f": "assets/img/maqueta-portada-900.avif", "q": 54, "ancho": 900}]},
+{"nombre": "portada-telefono", "toma": "portada", "ajuste": {"foco": 0, "luz": {"vin": 0.08}}, "w": 1600, "h": 1600, "cam": {"px": 29, "cx": 800, "cy": 850}, "esc": 2, "sale": [{"f": "assets/img/maqueta-portada-telefono.avif", "q": 52}, {"f": "assets/img/maqueta-portada-telefono-1000.avif", "q": 56, "ancho": 1000}]},
 {"nombre": "paso-1", "toma": "esquina", "w": 1200, "h": 1200, "cam": {"x": 110, "y": 120, "w": 980, "h": 960}, "esc": 2, "sale": [{"f": "assets/img/paso-1.webp", "q": 78}]},
 {"nombre": "paso-2", "toma": "lote", "w": 1200, "h": 1200, "cam": {"x": 130, "y": 110, "w": 940, "h": 980}, "esc": 2, "sale": [{"f": "assets/img/paso-2.webp", "q": 78}]},
 {"nombre": "paso-3", "toma": "medidas", "w": 1200, "h": 1200, "cam": {"x": 120, "y": 110, "w": 980, "h": 980}, "esc": 2, "sale": [{"f": "assets/img/paso-3.webp", "q": 78}], "rotulos": 34},
