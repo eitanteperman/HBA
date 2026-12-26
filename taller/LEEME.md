@@ -13,6 +13,9 @@ En la web no se calcula ninguna luz: el visor (`assets/js/visor.js`) solo suma l
 | `portal.py` | El portal en tinta de «Preguntas»: el mismo dibujo, más cerca y sin árboles. |
 | `billete.py` | El billete del sitio: un grabado propio con aire de dólar y la cúpula de la esquina por retrato; y la variante con el centro limpio, donde la calculadora escribe el monto. No copia ningún billete real: sin próceres, firmas, sellos ni textos oficiales. |
 | `dinero.py` | La foto de «Requisitos»: la maqueta al atardecer con unos fajos de esos billetes a los costados, con su faja mostaza. |
+| `billete.py` | El billete del sitio, un grabado propio con el edificio; y el mismo en blanco, donde la calculadora escribe el monto. |
+| `dinero.py` | La foto de «Requisitos»: la maqueta al atardecer con unos fajos de esos billetes a los costados. |
+| `viva.py`, `viva.js` | Las capas con que se mueven las fotos de «Requisitos» y de la guía: `assets/img/viva-*`. |
 | `fotos.js`, `fotos.json` | Las fotos fijas del sitio y la imagen para compartir, sacadas con el visor de la página. |
 
 ## Rehacerla
@@ -36,6 +39,21 @@ Con `?banco=vivo` se la ve moverse aunque no haya placa de video.
 
 Después de exportar, subí el número de `VERSION` en `assets/js/historia.js`: el navegador guarda los archivos de `assets/maqueta/` durante un año.
 Las fotos y los dibujos de `assets/img/` se guardan una semana: si reemplazás uno con el mismo nombre, subí también el `?v=` con que lo piden las páginas.
+
+## Las fotos que se mueven
+
+`assets/js/foto-viva.js` pone un lienzo transparente encima de cada foto y la redibuja solo donde algo se mueve: viento en las copas, gente que camina, luces que se prenden y se apagan, persianas.
+La foto de la página es la textura; las capas traen lo que en ella no se ve: el fondo detrás de las copas y de la gente, la silueta de las hojas y las ventanas al revés.
+
+```sh
+python viva.py capas dinero /tmp/billete.png /tmp/viva                                     # con Blender, unos 7 minutos
+CAPAS=limpia,copas,ventanas python viva.py capas dinero-ancha /tmp/billete.png /tmp/viva    # las figuras se miden una sola vez
+node viva.js http://localhost:8000/ /tmp/viva                                              # las de la guía, con el visor
+for f in dinero dinero-ancha guia-noche guia-esquina guia-esquina-telefono; do python viva.py armar $f /tmp/viva; done
+```
+
+Si cambia la cámara, la luz o el edificio de una foto, hay que rehacer sus capas (primero la foto, después las capas) y subir `VERSION` en `foto-viva.js`. Si solo cambian los billetes, no.
+Con `?banco` el reloj queda detenido y `VIVAS.forEach((v) => v.poner(12))` muestra el segundo 12; con `?banco=vivo` corre.
 
 La dirección con `?banco` dibuja la maqueta aunque la computadora no tenga placa de video y deja a mano las tomas en `window.HBA`; así trabaja `fotos.js`.
 Sin eso, una máquina sin placa muestra las fotos fijas.
