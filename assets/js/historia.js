@@ -13,8 +13,9 @@ const VERSION = '?v=3';                                                    // su
 const banco = new URLSearchParams(location.search).has('banco');            // para las fotos del taller: dibuja aunque no haya placa de video
 
 /* ------------------------------------------------ medidas del edificio (las mismas de taller/edificio.py) */
-/* el valor de la propiedad se mide hasta la crestería del techo; la cúpula sobresale, como en el código urbanístico */
-const C = 4.4, L = 18.84, ALTO = 29.4, TECHO = 22.4, NIVEL = 0.45 * TECHO, PISOS = [5.15, 9.72, 13.42, 16.9, 18.5, 21.75], EJES = [5.02, 8.32, 11.62, 14.92, 18.22];
+/* el valor de la propiedad se mide hasta la crestería del techo; la cúpula sobresale, como en el código urbanístico.
+   Se presta hasta el 35 %, y hasta el 45 % si es para comprar otra propiedad */
+const C = 4.4, L = 18.84, ALTO = 29.4, TECHO = 22.4, NIVEL = 0.35 * TECHO, NIVEL_OTRA = 0.45 * TECHO, PISOS = [5.15, 9.72, 13.42, 16.9, 18.5, 21.75], EJES = [5.02, 8.32, 11.62, 14.92, 18.22];
 const BLANCO = [4, 4, 11.4];
 const TODO = [[-7.75, -7.75, -1.55], [-7.75, 24.79, -1.55], [25.59, -7.75, -1.55], [-7.75, -7.75, -0.2], [4.36, 4.36, ALTO]];
 const REGLA = [-0.4, 25.05];                      // la regla de alturas, por fuera de la medianera vecina
@@ -69,10 +70,11 @@ function plano() {
     if (nz !== ALTO) linea([-0.1, L, nz], [h[0], h[1] + 0.35, nz], 2, t, t + 0.12, 0.7);
   }
   linea([4.36, 4.36, ALTO], [h[0], h[1] + 0.35, ALTO], 2, 0.8, 1, 0.7);
-  // 3 · el 45 %
+  // 3 · el 35 % y, más fina, la marca del 45 %
   linea([...h, 0], [...h, TECHO], 3, 0, 0.8, 0.8);
   linea([...h, 0], [...h, NIVEL], 3, 0, 1, 3.4);
   linea([-0.1, L, TECHO], [h[0], h[1] + 0.35, TECHO], 3, 0.7, 0.9, 0.8);
+  linea([-0.1, L, NIVEL_OTRA], [h[0], h[1] + 0.35, NIVEL_OTRA], 3, 0.6, 0.8, 0.8);
   linea([h[0], h[1] - 0.45, 0], [h[0], h[1] + 0.45, 0], 3, 0, 0.1, 1);
   // 4 · la maqueta apoyada sobre el catastro: las otras tres esquinas y el resto de la manzana, dibujados en la mesa
   const M = -1.53, R = 17.32, V = 2.9;
@@ -93,10 +95,13 @@ function plano() {
   return s;
 }
 /* rótulos: texto, dónde, grupo de líneas, cuándo aparece y cómo se apoya.
-   linea: acompaña la cota por abajo · alto: de pie, junto a la regla · muro: pintado en la medianera (metros por renglón) */
+   linea: acompaña la cota por abajo · alto: de pie, junto a la regla · lado: colgado de su marca, a la izquierda de la regla · muro: pintado en la medianera (metros por renglón) */
 const ROTULOS = [
   ['Frente', [-4.7, 11.6, 0], 1, 0.4, 'linea', [0, -1, 0]], ['Frente', [11.6, -4.7, 0], 1, 0.4, 'linea', [1, 0, 0]], ['Ochava', [-1.12, -1.12, 0], 1, 0.75, 'linea', [0.7, -0.7, 0]],
-  ['Altura', [...REGLA, 13], 2, 0.6, 'alto'], ['45%', [0.1, 23.9, NIVEL + 3.25], 3, 0.6, 'muro', 3.1], ['Valor de la propiedad', [...REGLA, (NIVEL + TECHO) / 2], 3, 0.8, 'alto'],
+  ['Altura', [...REGLA, 13], 2, 0.6, 'alto'], ['35%', [0.1, 23.75, NIVEL + 2.45], 3, 0.6, 'muro', 2.65],
+  // donde no hay lugar al lado de la regla, solo la cifra sobre la medianera: el resto lo dice el texto del paso
+  ['45% para\ncomprar otra\npropiedad', [REGLA[0], REGLA[1] + 0.35, NIVEL_OTRA], 3, 0.8, 'lado'], ['45%', [0.1, 23.75, NIVEL_OTRA + 1.95], 3, 0.8, 'muro es-chico', 1.8],
+  ['Valor de la propiedad', [...REGLA, (NIVEL_OTRA + TECHO) / 2 + 0.4], 3, 0.8, 'alto'],
 ];
 
 /* ------------------------------------------------ utilidades */
@@ -355,6 +360,7 @@ async function empezar() {
     const [x, y] = v.proyectar(p), f = (n) => n.toFixed(4), va = (q) => { const [a, b] = v.proyectar(p.map((c, i) => c + q[i])); return [a - x, b - y]; };
     if (modo === 'linea') { const [a, b] = va(dato); return `matrix(1,${f(b / a)},0,1,${x.toFixed(1)},${y.toFixed(1)}) translate(-50%,8px)`; }
     if (modo === 'alto') return `translate(${x.toFixed(1)}px,${y.toFixed(1)}px) rotate(-90deg) translate(-50%,-150%)`;
+    if (modo === 'lado') return `translate(${x.toFixed(1)}px,${y.toFixed(1)}px) translate(-100%,-11px)`;
     const u = va([0, -1, 0]), w = va([0, 0, -1]), k = dato / 100;
     return `matrix(${f(u[0] * k)},${f(u[1] * k)},${f(w[0] * k)},${f(w[1] * k)},${x.toFixed(1)},${y.toFixed(1)})`;
   };
