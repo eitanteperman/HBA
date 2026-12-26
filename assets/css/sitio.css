@@ -329,7 +329,7 @@ html.viajando { scroll-behavior: auto; } html.frenando { overflow: hidden; }
 @media (hover: hover) { .destino .opcion:hover .casilla { background: rgb(243 197 129 / .16); } }
 .calculadora__hasta { margin-top: clamp(6px, 1.7vh, 18px); }
 .calculadora .billete { margin-top: 7px; width: var(--ancho); }
-.billete { position: relative; margin-top: clamp(14px, 2.8vh, 32px); width: min(100%, 62vh); container-type: inline-size; box-shadow: 0 1px 0 #cfcbb6, 0 3px 0 -1px #bdb9a3, 0 18px 34px -14px rgb(0 0 0 / .6); }
+.billete { position: relative; background: #e7e5d5; margin-top: clamp(14px, 2.8vh, 32px); width: min(100%, 62vh); container-type: inline-size; box-shadow: 0 1px 0 #cfcbb6, 0 3px 0 -1px #bdb9a3, 0 18px 34px -14px rgb(0 0 0 / .6); }
 .billete img { width: 100%; height: auto; }
 /* el monto va en el campo limpio del billete: a la derecha de la cúpula, entre el número de serie y la cinta */
 .billete output { position: absolute; inset: 14.5% 14.4% 0 28.6%; display: grid; place-items: center; font: 400 9.6cqw/1 var(--titulo); color: #1b261f; white-space: nowrap; }
