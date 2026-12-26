@@ -416,7 +416,7 @@ html.viajando { scroll-behavior: auto; } html.frenando { overflow: hidden; }
 /* ------------------------------------------------------------ cierre de noche */
 .cierre { position: relative; z-index: 3; color: var(--crema); padding-inline: var(--margen); }
 html:not(.va-3d) .cierre { background: var(--noche-honda); }
-html:not(.va-3d) .cierre[data-toma]::before { content: ""; position: absolute; z-index: -1; right: 0; top: 0; height: 100%; aspect-ratio: 1; max-width: 62%; background: url("/assets/img/paso-6.webp?v=3") 50% 50% / contain no-repeat; }
+html:not(.va-3d) .cierre[data-toma]::before { content: ""; position: absolute; z-index: -1; right: 0; top: 0; height: 100%; aspect-ratio: 1; max-width: 62%; background: url("/assets/img/paso-6.webp?v=4") 50% 50% / contain no-repeat; }
 .cierre__in { min-height: 86vh; display: flex; flex-direction: column; justify-content: center; align-items: flex-start; gap: 24px; max-width: 460px; }
 .cierre__in h2 { font-size: clamp(3rem, 5.6vw, 5.6rem); }
 .cierre__bajada { font-size: clamp(1.15rem, 1.4vw, 1.4rem); line-height: 1.45; color: #dfe3d6; }
