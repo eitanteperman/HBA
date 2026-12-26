@@ -70,8 +70,8 @@
 
 /* membrete: la cúpula de la esquina, en tinta, apoyada en el renglón del primer título */
 .documento:first-of-type h2::after, .membrete { --p: clamp(13px, 1.2vw, 18.5px); position: absolute; right: calc(var(--p) * .8); bottom: 0; width: calc(var(--p) * 5.7); height: calc(var(--p) * 7.42); }
-.documento:first-of-type h2::after { content: ""; mix-blend-mode: multiply;
-  background: url("/assets/img/plano-1100.webp?v=4") calc(var(--p) * -16.15) calc(var(--p) * -3.2) / calc(var(--p) * 38) auto no-repeat; background-image: image-set(url("/assets/img/plano-1100.avif?v=4") type("image/avif"), url("/assets/img/plano-1100.webp?v=4") type("image/webp")); }
+.documento:first-of-type h2::after { content: "";
+  background: url("/assets/img/plano-1100.webp?v=5") calc(var(--p) * -16.15) calc(var(--p) * -3.2) / calc(var(--p) * 38) auto no-repeat; background-image: image-set(url("/assets/img/plano-1100.avif?v=5") type("image/avif"), url("/assets/img/plano-1100.webp?v=5") type("image/webp")); }
 
 /* ------------------------------------------------------------ pie */
 .legales__pie { background: var(--noche-honda); }

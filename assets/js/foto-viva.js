@@ -6,13 +6,30 @@
  * Las capas (assets/img/viva-*) salen de taller/viva.py. Sin WebGL, o si se pidió menos movimiento, queda la foto.
  */
 const VERSION = 1;
-// milisegundos entre cuadros y densidad: un equipo lento baja de escalón, pero la foto nunca queda quieta
-const ESCALONES = [[31, 2], [50, 1.5], [83, 1], [150, 0.75]];
+// milisegundos entre cuadros, densidad y cuántos píxeles como mucho: un equipo lento baja de escalón, pero la foto nunca queda quieta
+const ESCALONES = [[34, 3, devicePixelRatio > 2.5 ? 9e5 : 3.2e6], [50, 2, 1.2e6], [84, 1.25, 7e5], [100, 1, 4e5]];
 const parametros = new URLSearchParams(location.search), banco = parametros.has('banco'), aMano = banco && parametros.get('banco') !== 'vivo';
 const FOTOS = /\/(dinero-ancha|dinero|guia-esquina-telefono|guia-esquina|guia-noche)(-\d+)?\.(avif|webp)/;
 
 const tope = (x, a = 0, b = 1) => Math.min(b, Math.max(a, x)), suave = (t) => t * t * (3 - 2 * t);
 const azar = (a, b) => { const x = Math.sin(a * 127.1 + b * 311.7) * 43758.5453; return x - Math.floor(x); };
+
+/* ------------------------------------------------ un reloj por página, compartido con dibujo-vivo.js: el que llega primero lo pone: todos dibujan en el mismo cuadro, unas 30 veces por segundo, y hay pausa mientras el dedo pasa rápido */
+const latido = window.latido || (window.latido = (() => {
+  const quienes = new Set(); let pedido = 0, espera = 0, antes = 13, citado = false, apuro = 0, y = scrollY, ty = 0;
+  addEventListener('scroll', () => { const t = performance.now(), dt = t - ty; if (dt < 12) return; if (dt < 160 && Math.abs(scrollY - y) / dt > 1.2) apuro = t + 110; y = scrollY; ty = t; }, { passive: true });
+  const falta = (q, t) => q.ult + (t < apuro ? 260 : q.cada) - t;
+  // entre dibujo y dibujo no se piden cuadros: el navegador descansa
+  function seguir() { if (pedido || !quienes.size) return; clearTimeout(espera); const t = performance.now(); let m = 1e9; for (const q of quienes) m = Math.min(m, falta(q, t)); if (m > 9) espera = setTimeout(() => { citado = true; pedir(); }, Math.max(0, m - antes)); else pedir(); }
+  function pedir() { if (!pedido && quienes.size) pedido = requestAnimationFrame(cuadro); }
+  function cuadro() {
+    pedido = 0; const t = performance.now(); let caben = 3, menos = 5; while (caben--) { let toca = null; for (const q of quienes) { const f = falta(q, t); if (f < menos) { toca = q; menos = f; } } if (!toca) { if (menos === 5 && citado && t > apuro) antes = 3; break; } // después de un rato libre, Chrome da el cuadro en el acto y Safari en el refresco siguiente: se pide con lo justo para cada uno
+      menos = 16; const dt = t - toca.ult; // los que están por tocar van en el mismo cuadro: una sola pasada para todos
+      toca.ult = t; toca.dibujar(Math.min(.12, dt / 1000), dt); }
+    citado = false; seguir();
+  }
+  return { poner(q) { if (!quienes.has(q)) { q.ult = performance.now() - q.cada; quienes.add(q); } clearTimeout(espera); pedir(); }, sacar(q) { quienes.delete(q); } };
+})());
 
 const COMUN = `#version 300 es
 precision highp float;
@@ -113,12 +130,15 @@ const pasa = document.createElement.bind(document);
 const quieto = matchMedia('(prefers-reduced-motion: reduce)');
 const vivas = [];
 
-async function revivir(img) {
+// lo que llegó queda guardado comprimido: al volver a la sección no hay que pedirlo de nuevo
+const guardado = new Map();
+const pedir = (url, como) => guardado.get(url) || guardado.set(url, fetch(url).then((r) => { if (!r.ok) throw new Error(url); return r[como](); }).catch((x) => { guardado.delete(url); throw x; })).get(url);
+const respiro = () => new Promise((r) => setTimeout(r, 0));                               // un paso por vez, para no trabar el dedo
+
+async function revivir(img, perdida) {
   const nombre = (FOTOS.exec(img.currentSrc) || [])[1];
   if (!nombre) return null;
-  const pedir = async (url) => { const r = await fetch(url); if (!r.ok) throw new Error(url); return r; };
-  const [D, lamina, archivo] = await Promise.all([pedir(`/assets/img/viva-${nombre}.json?v=${VERSION}`).then((r) => r.json()),
-    pedir(`/assets/img/viva-${nombre}.webp?v=${VERSION}`).then((r) => r.blob()).then((b) => createImageBitmap(b)), pedir(img.currentSrc).then((r) => r.blob())]);
+  const [D, capas, archivo] = await Promise.all([pedir(`/assets/img/viva-${nombre}.json?v=${VERSION}`, 'json'), pedir(`/assets/img/viva-${nombre}.webp?v=${VERSION}`, 'blob'), pedir(img.currentSrc, 'blob')]);
 
   // ---- qué parte de la foto hace falta: las copas, las ventanas y por donde camina la gente
   const [ox, oy, oz, ex, ey, f, cx, cy] = D.cam;
@@ -129,7 +149,7 @@ async function revivir(img) {
   for (const g of D.gente) for (const s of [-g.ruta[1] - 0.6, g.ruta[0] + 0.6]) for (const z of [-0.3, 2]) sumar(...ver(g.x + s * g.mira * Math.cos(g.a), g.y + s * g.mira * Math.sin(g.a), z));
   R[0] = Math.max(0, Math.floor(R[0])); R[1] = Math.max(0, Math.floor(R[1])); R[2] = Math.min(D.w, Math.ceil(R[2])); R[3] = Math.min(D.h, Math.ceil(R[3]));
   const e = img.naturalWidth && /-\d+\./.test(img.currentSrc) ? +/-(\d+)\./.exec(img.currentSrc)[1] / D.w : 1, F = [Math.floor(R[0] * e), Math.floor(R[1] * e)];
-  const recorte = await createImageBitmap(archivo, F[0], F[1], Math.ceil(R[2] * e) - F[0], Math.ceil(R[3] * e) - F[1]);
+  const [lamina, recorte] = await Promise.all([createImageBitmap(capas), createImageBitmap(archivo, F[0], F[1], Math.ceil(R[2] * e) - F[0], Math.ceil(R[3] * e) - F[1])]);
 
   const lienzo = pasa('canvas');
   lienzo.setAttribute('aria-hidden', 'true');
@@ -151,14 +171,15 @@ async function revivir(img) {
     if (!gl.getProgramParameter(p, gl.LINK_STATUS)) throw new Error(k + ': ' + gl.getProgramInfoLog(p) + gl.getAttachedShaders(p).map((s) => gl.getShaderInfoLog(s)).join('\n'));
     for (let i = gl.getProgramParameter(p, gl.ACTIVE_UNIFORMS); i--;) { const n = gl.getActiveUniform(p, i).name; u[n] = gl.getUniformLocation(p, n); }
   }
-  [recorte, lamina].forEach((im, i) => {
+  for (const [i, im] of [recorte, lamina].entries()) {
+    await respiro();
     gl.activeTexture(gl.TEXTURE0 + i); gl.bindTexture(gl.TEXTURE_2D, gl.createTexture());
-    gl.texImage2D(gl.TEXTURE_2D, 0, gl.RGB8, gl.RGB, gl.UNSIGNED_BYTE, im);
+    gl.texImage2D(gl.TEXTURE_2D, 0, gl.RGBA8, gl.RGBA, gl.UNSIGNED_BYTE, im);
     if (i) gl.texParameteri(gl.TEXTURE_2D, gl.TEXTURE_MAX_LEVEL, 2);                      // las capas comparten la lámina: pocos niveles, para que no se mezclen
     gl.generateMipmap(gl.TEXTURE_2D);
     gl.texParameteri(gl.TEXTURE_2D, gl.TEXTURE_MIN_FILTER, gl.LINEAR_MIPMAP_LINEAR); gl.texParameteri(gl.TEXTURE_2D, gl.TEXTURE_WRAP_S, gl.CLAMP_TO_EDGE); gl.texParameteri(gl.TEXTURE_2D, gl.TEXTURE_WRAP_T, gl.CLAMP_TO_EDGE);
-  });
-  const TF = [recorte.width, recorte.height]; recorte.close(); lamina.close();
+  }
+  const TF = [recorte.width, recorte.height]; recorte.close(); lamina.close(); await respiro();
 
   // ---- siluetas: base, cara de atrás (algo más oscura: es el canto) y cara de adelante
   const v = [], formas = {};
@@ -175,24 +196,24 @@ async function revivir(img) {
   gl.enableVertexAttribArray(0); gl.vertexAttribPointer(0, 4, gl.FLOAT, false, 0, 0);
 
   // ---- el lienzo calza sobre la foto, píxel a píxel, con el mismo object-fit y object-position
-  let ancho = 0, alto = 0, brio = 1, escalon = 0;
+  let ancho = 0, alto = 0, brio = 1, escalon = 0, lugar = '';
   function calzar() {
     const caja = img.parentElement, c = caja.getBoundingClientRect(), r = img.getBoundingClientRect(), s = getComputedStyle(img);
     if (!r.width || !r.height) return;
-    const cubre = s.objectFit === 'cover' ? Math.max(r.width / D.w, r.height / D.h) : r.width / D.w, dpr = Math.min(devicePixelRatio || 1, ESCALONES[escalon][1]);
-    const [px, py] = s.objectPosition.split(' ').map((x) => parseFloat(x) / 100);
-    const x0 = r.left - c.left + (r.width - D.w * cubre) * px, y0 = r.top - c.top + (r.height - D.h * cubre) * py;       // la punta de la foto entera, en la caja
+    const cubre = s.objectFit === 'cover' ? Math.max(r.width / D.w, r.height / D.h) : s.objectFit === 'contain' ? Math.min(r.width / D.w, r.height / D.h) : r.width / D.w;
+    const sobra = [r.width - D.w * cubre, r.height - D.h * cubre], [px, py] = s.objectPosition.split(' ').map((x, i) => (x.endsWith('%') ? sobra[i] * parseFloat(x) / 100 : parseFloat(x)));
+    const x0 = r.left - c.left + px, y0 = r.top - c.top + py;                              // la punta de la foto entera, en la caja
     // solo lo que se ve de la franja, llevado a píxeles enteros
     const izq = Math.max(x0 + R[0] * cubre, r.left - c.left), arr = Math.max(y0 + R[1] * cubre, r.top - c.top);
     const der = Math.min(x0 + R[2] * cubre, r.right - c.left), aba = Math.min(y0 + R[3] * cubre, r.bottom - c.top);
     if (der - izq < 4 || aba - arr < 4) { lienzo.style.display = 'none'; ancho = 0; return; }
-    const real = devicePixelRatio || 1, entero = (x, d) => Math.floor((x + d) * real) / real - d;
+    const real = devicePixelRatio || 1, dpr = Math.min(real, ESCALONES[escalon][1], Math.sqrt(ESCALONES[escalon][2] / ((der - izq) * (aba - arr)))), entero = (x, d) => Math.floor((x + d) * real) / real - d;
     const l = entero(izq, c.left), t = entero(arr, c.top + scrollY), w = Math.ceil((der - l) * dpr), h = Math.ceil((aba - t) * dpr);
     lienzo.style.display = ''; lienzo.style.left = l - caja.clientLeft + 'px'; lienzo.style.top = t - caja.clientTop + 'px'; lienzo.style.width = w / dpr + 'px'; lienzo.style.height = h / dpr + 'px';
     if (lienzo.width !== w || lienzo.height !== h) { lienzo.width = w; lienzo.height = h; }
-    ancho = w; alto = h;
+    ancho = w; alto = h; { const a = img.getBoundingClientRect(), b = lienzo.getBoundingClientRect(); lugar = `${(b.left - a.left).toFixed(1)} ${(b.top - a.top).toFixed(1)}`; }
     const k = cubre * dpr;
-    brio = tope(13 / (D.metro * cubre), 1, 1.7);                                          // en una foto chica el mismo viento no se vería
+    brio = tope(16 / (D.metro * cubre), 1, 2.3);                                          // en una foto chica el mismo viento no se vería
     for (const { p, u } of Object.values(P)) {
       gl.useProgram(p);
       gl.uniform1i(u.u_foto, 0); gl.uniform1i(u.u_capas, 1);
@@ -252,30 +273,26 @@ async function revivir(img) {
   }
 
   // ---- reloj: 30 cuadros por segundo, solo a la vista. Si el equipo no llega, menos cuadros y menos nitidez
-  let pedido = 0, ult = 0, visible = false, muerta = false, medidos = 0, tardo = 0;
-  function cuadro(ahora) {
-    pedido = requestAnimationFrame(cuadro);
-    const dt = ahora - ult; if (dt < ESCALONES[escalon][0] - 6) return;
-    ult = ahora;
-    if (dt < 1000) { tardo += dt; if (++medidos >= 30) { if (escalon < ESCALONES.length - 1 && tardo / medidos > ESCALONES[escalon][0] * 1.7) { escalon++; calzar(); } medidos = tardo = 0; } }
-    reloj += Math.min(dt, 170) / 1000;
+  let visible = false, muerta = false, medidos = 0, tardo = 0, bien = 0, otraVez = 2, cuando = 0;
+  const vida = { cada: ESCALONES[0][0], ult: 0, dibujar(dt, tarda) {
+    if (tarda < 220) { tardo += tarda; if (++medidos >= 30) { const v = tardo / medidos / ESCALONES[escalon][0], era = escalon; medidos = tardo = 0; bien = v < 1.25 ? bien + 1 : 0;
+      // un tropezón al cargar no lo deja lento para siempre: si después anda holgado, vuelve a subir, dos veces a lo sumo
+      if (v > 1.7 && escalon < ESCALONES.length - 1) escalon++; else if (bien > 2 && escalon && otraVez-- > 0) escalon--;
+      if (era !== escalon) { bien = 0; vida.cada = ESCALONES[escalon][0]; calzar(); } } }
+    reloj += dt; if ((cuando += dt) > 2) { cuando = 0; const r = img.getBoundingClientRect(), l = lienzo.getBoundingClientRect(), n = `${(l.left - r.left).toFixed(1)} ${(l.top - r.top).toFixed(1)}`; if (n !== lugar) calzar(); }   // por si la foto se mudó
     dibujar();
-  }
-  function seguir() {
-    const va_ = visible && !document.hidden && !muerta && !aMano;
-    if (va_ && !pedido) { ult = performance.now(); medidos = tardo = 0; pedido = requestAnimationFrame(cuadro); }
-    else if (!va_ && pedido) { cancelAnimationFrame(pedido); pedido = 0; }
-  }
+  } };
+  function seguir() { if (visible && !document.hidden && !muerta && !aMano) { medidos = tardo = 0; latido.poner(vida); } else latido.sacar(vida); }
   const io = new IntersectionObserver((es) => { visible = es[es.length - 1].isIntersecting; if (visible) calzar(); if (visible && !muerta) dibujar(); seguir(); }, { rootMargin: '60px' });
   const ro = new ResizeObserver(() => { if (muerta) return; calzar(); dibujar(); });
   const oculta = () => seguir();
   function soltar(conSuavidad = true) {
     if (muerta) return; muerta = true; seguir(); io.disconnect(); ro.disconnect(); document.removeEventListener('visibilitychange', oculta);
     lienzo.style.opacity = 0;
-    const fin = () => { lienzo.remove(); const x = gl.getExtension('WEBGL_lose_context'); if (x && !gl.isContextLost()) x.loseContext(); };
+    const fin = () => { lienzo.remove(); lienzo.width = lienzo.height = 0; const x = gl.getExtension('WEBGL_lose_context'); if (x && !gl.isContextLost()) x.loseContext(); };
     conSuavidad ? setTimeout(fin, 650) : fin();
   }
-  lienzo.addEventListener('webglcontextlost', () => soltar(false));
+  lienzo.addEventListener('webglcontextlost', () => { if (!muerta) { soltar(false); perdida(); } });
   document.addEventListener('visibilitychange', oculta);
 
   calzar(); dibujar(); img.after(lienzo); ro.observe(img); io.observe(img);
@@ -284,21 +301,25 @@ async function revivir(img) {
 }
 
 function cuidar(img) {
-  let viva = null, turno = 0, cerca = false, fallo = false;
+  let viva = null, turno = 0, cerca = false, fallas = 0;
+  function quitar(suave_) { if (viva) { viva.soltar(suave_); vivas.splice(vivas.indexOf(viva), 1); viva = null; } }
   async function poner() {
     const n = ++turno;
-    if (viva) { viva.soltar(false); vivas.splice(vivas.indexOf(viva), 1); viva = null; }
-    if (!cerca || fallo || quieto.matches || !img.complete || !img.naturalWidth) return;
+    quitar(false);
+    if (!cerca || fallas > 2 || quieto.matches || !img.complete || !img.naturalWidth) return;
     try {
-      const otra = await revivir(img);
+      // el teléfono puede quedarse con la placa: se vuelve a armar más tarde
+      const otra = await revivir(img, () => { fallas++; quitar(false); setTimeout(() => { if (!viva) poner(); }, 1500); });
       if (!otra) return;
       if (n !== turno) return otra.soltar(false);
       viva = otra; vivas.push(viva);
-    } catch (x) { fallo = true; if (banco) console.warn('foto viva', x); }                 // queda la foto
+    } catch (x) { fallas = 9; if (banco) console.warn('foto viva', x); }                    // queda la foto
   }
   img.addEventListener('load', poner);                                                    // al girar el teléfono cambia de foto
   quieto.addEventListener('change', poner);
-  new IntersectionObserver((es, io) => { if (es.some((q) => q.isIntersecting)) { io.disconnect(); cerca = true; poner(); } }, { rootMargin: '70% 0px' }).observe(img);
+  // se arma con una pantalla de margen; lejos suelta la placa y la memoria
+  new IntersectionObserver((es) => { if (es.some((q) => q.isIntersecting) && !cerca) { cerca = true; poner(); } }, { rootMargin: '100% 0px' }).observe(img);
+  new IntersectionObserver((es) => { if (!es[es.length - 1].isIntersecting && cerca) { cerca = false; turno++; quitar(false); } }, { rootMargin: '130% 0px' }).observe(img);
 }
 
 const empezar = () => document.querySelectorAll('.requisitos__foto img, .entrada__foto img, .salida__foto img').forEach(cuidar);

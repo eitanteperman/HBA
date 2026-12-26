@@ -12,6 +12,7 @@ En la web no se calcula ninguna luz: el visor (`assets/js/visor.js`) solo suma l
 | `afinar.py` | Redondea la luz de cada vértice para que `maqueta.bin` pese un cuarto menos. `exportar.py` ya lo usa; sirve también para un archivo ya exportado. |
 | `plano.py`, `entintar.py` | El alzado en tinta de «Ventajas», con la misma cámara que la toma `frente`. |
 | `portal.py` | El portal en tinta de «Preguntas»: el mismo dibujo, más cerca y sin árboles. |
+| `tinta.py` | Pasa esos dibujos a tinta sobre transparente, de día y de noche, y a los formatos de la página. |
 | `billete.py` | El billete del sitio: un grabado propio con aire de dólar y la cúpula de la esquina por retrato; y la variante con el centro limpio, donde la calculadora escribe el monto. No copia ningún billete real: sin próceres, firmas, sellos ni textos oficiales. |
 | `dinero.py` | La foto de «Requisitos»: la maqueta al atardecer con unos fajos de esos billetes a los costados, con su faja mostaza. |
 | `viva.py`, `viva.js` | Las capas con que se mueven las fotos de «Requisitos» y de la guía: `assets/img/viva-*`. |
@@ -23,9 +24,10 @@ En la web no se calcula ninguna luz: el visor (`assets/js/visor.js`) solo suma l
 ```sh
 SIN_GENTE=1 python hornear.py /tmp/luz 2048 128 384 SAW LV
 python exportar.py /tmp/luz ../assets/maqueta 2048 1024
-QUIETO=1 python plano.py /tmp/plano /tmp/plano.png 88   # assets/img/plano-1100.* y plano-1880.* (AVIF 46 y 44, WebP 70)
-# el alzado grande de la guía, assets/img/guia-plano.avif, es ese mismo dibujo a 88 px por metro (AVIF, calidad 38)
-python portal.py /tmp/portal /tmp/portal.png    # assets/img/portal.* (AVIF, calidad 46)
+QUIETO=1 python plano.py /tmp/plano /tmp/plano.png 88
+python -c "import entintar; entintar.entintar('/tmp/plano', '/tmp/guia.png', 88, 2992)"      # el mismo dibujo, grande, para la guía
+python portal.py /tmp/portal /tmp/portal.png
+python tinta.py /tmp/plano.png /tmp/guia.png /tmp/portal.png    # assets/img/plano-*, guia-plano, portal* y puerta-viva: tinta sobre transparente
 python billete.py /tmp/cupula /tmp/billete.png  # la primera vez calcula las pasadas de la cúpula, un minuto
 python billete.py /tmp/cupula /tmp/monto.png monto        # assets/img/billete.*, a 1200 px de ancho (AVIF 52, WebP 70)
 python dinero.py /tmp/billete.png               # assets/img/dinero*, unos 10 minutos
@@ -43,8 +45,10 @@ El teléfono arranca con la luz de 1024 y, si la conexión anduvo bien, pide la 
 Con `?banco=vivo` se la ve moverse aunque no haya placa de video, y con `?banco`, `HBA.vivir(41)` dibuja el segundo 41.
 
 En los dibujos en tinta pasa lo mismo: `plano.py` con `QUIETO=1` y `portal.py` dejan afuera la gente, los árboles y las persianas,
-y `assets/js/dibujo-vivo.js` los dibuja encima, en metros del alzado, en cada lugar donde aparece la imagen (también el humo, las palomas y la puerta).
-Se engancha solo por el nombre del archivo (`plano-…`, `portal.…`). Si cambia el edificio, los árboles o la cámara, corré `python vivo.py` y pegá sus dos listas en el módulo.
+y `assets/js/dibujo-vivo.js` los dibuja encima, en metros del alzado, en cada lugar donde aparece la imagen (también el humo, las palomas y la puerta; en el dibujo de noche, además, ventanas que se prenden).
+El viento son recortes que mueve el compositor del navegador con un lazo de 36 segundos; la gente, el humo y las persianas se dibujan en franjas.
+Los dibujos no se mezclan ni se filtran con CSS: si hace falta otro color, se saca otro archivo con `tinta.py`.
+Se engancha solo por el nombre del archivo (`plano-…`, `portal.…`), y arma lo suyo al acercarse y lo suelta al alejarse. Si cambia el edificio, los árboles o la cámara, corré `python vivo.py` y pegá sus dos listas en el módulo.
 
 Después de exportar, subí el número de `VERSION` en `assets/js/historia.js`: el navegador guarda los archivos de `assets/maqueta/` durante un año.
 Las fotos y los dibujos de `assets/img/` se guardan una semana: si reemplazás uno con el mismo nombre, subí también el `?v=` con que lo piden las páginas.
@@ -52,6 +56,7 @@ Las fotos y los dibujos de `assets/img/` se guardan una semana: si reemplazás u
 ## Las fotos que se mueven
 
 `assets/js/foto-viva.js` pone un lienzo transparente encima de cada foto y la redibuja solo donde algo se mueve: viento en las copas, gente que camina, luces que se prenden y se apagan, persianas.
+Comparte el reloj con los dibujos (`latido`, copiado igual en los dos módulos) y suelta la placa de video cuando la foto queda a más de dos pantallas.
 La foto de la página es la textura; las capas traen lo que en ella no se ve: el fondo detrás de las copas y de la gente, la silueta de las hojas y las ventanas al revés.
 
 ```sh
