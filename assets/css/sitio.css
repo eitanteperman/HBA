@@ -336,9 +336,10 @@ html.viajando { scroll-behavior: auto; } html.frenando { overflow: hidden; }
 @media (hover: hover) { .destino .opcion:hover .casilla { background: rgb(243 197 129 / .16); } }
 .calculadora__hasta { margin-top: clamp(6px, 1.7vh, 18px); }
 .calculadora .billete { margin-top: 7px; width: var(--ancho); }
-.billete { position: relative; margin-top: clamp(14px, 2.8vh, 32px); width: min(100%, 62vh); container-type: inline-size; box-shadow: 0 1px 0 #cfcbb6, 0 3px 0 -1px #bdb9a3, 0 18px 34px -14px rgb(0 0 0 / .6); }
+.billete { position: relative; background: #e7e5d5; margin-top: clamp(14px, 2.8vh, 32px); width: min(100%, 62vh); container-type: inline-size; box-shadow: 0 1px 0 #cfcbb6, 0 3px 0 -1px #bdb9a3, 0 18px 34px -14px rgb(0 0 0 / .6); }
 .billete img { width: 100%; height: auto; }
-.billete output { position: absolute; inset: 0; display: grid; place-items: center; padding-bottom: .06em; font: 400 10.2cqw/1 var(--titulo); color: #2c4431; white-space: nowrap; }
+/* el monto va en el campo limpio del billete: a la derecha de la cúpula, entre el número de serie y la cinta */
+.billete output { position: absolute; inset: 14.5% 14.4% 0 28.6%; display: grid; place-items: center; font: 400 9.6cqw/1 var(--titulo); color: #1b261f; white-space: nowrap; }
 /* la barra: un riel fino con el tramo recorrido en la luz de la maqueta */
 .calculadora [type="range"] { -webkit-appearance: none; appearance: none; display: block; width: var(--ancho); height: 44px; margin: clamp(0px, .5vh, 6px) 0 0; background: none; cursor: grab; touch-action: pan-y; --lleno: calc(15px + var(--p, .21) * (100% - 30px)); }
 .calculadora [type="range"]:active { cursor: grabbing; }
@@ -364,7 +365,7 @@ html.viajando { scroll-behavior: auto; } html.frenando { overflow: hidden; }
 .obra img { width: 100%; height: 100%; filter: invert(1) sepia(.32) brightness(.98); }
 .obra__nivel, .obra__pila { position: absolute; bottom: calc(var(--m) * 1.2); height: calc(var(--m) * 22.4 * var(--tope) * var(--e)); }
 .obra__nivel { left: calc(50% - var(--m) * 14.2 * var(--e)); right: calc(50% - var(--m) * 15.6 * var(--e)); width: auto; background: linear-gradient(90deg, transparent 2.9%, rgb(243 197 129 / .26) 2.9% 92.2%, transparent 92.2%); border-top: 1.5px dashed var(--luz); }
-.obra__pila { right: calc(50% + var(--m) * 14.2 * var(--e)); width: calc(var(--m) * 9.4); border-top: 1.5px dashed var(--luz); background: url("/assets/img/fajo.svg") 0 100% / 100% calc(var(--m) * 1.12) repeat-y; background-size: 100% calc(var(--m) * 1.12); background-repeat: no-repeat round; }
+.obra__pila { right: calc(50% + var(--m) * 14.2 * var(--e)); width: calc(var(--m) * 9.4); border-top: 1.5px dashed var(--luz); background: url("/assets/img/fajo.svg?v=2") 0 100% / 100% calc(var(--m) * 1.12) repeat-y; background-size: 100% calc(var(--m) * 1.12); background-repeat: no-repeat round; }
 .obra__45 { position: absolute; left: calc(50% + var(--m) * 16 * var(--e)); bottom: calc(var(--m) * (1.2 + 22.4 * var(--tope) * var(--e)) - .62em); font: 400 clamp(1.3rem, 2vw, 2rem)/1 var(--titulo); color: var(--luz); }
 
 /* portátiles con la ventana baja: que entre todo, hasta la nota */

@@ -11,8 +11,8 @@ En la web no se calcula ninguna luz: el visor (`assets/js/visor.js`) solo suma l
 | `limpiar.py`, `exportar.py` | Quitan ruido y empaquetan todo en `assets/maqueta/`. |
 | `plano.py`, `entintar.py` | El alzado en tinta de «Ventajas», con la misma cámara que la toma `frente`. |
 | `portal.py` | El portal en tinta de «Preguntas»: el mismo dibujo, más cerca y sin árboles. |
-| `billete.py` | El billete del sitio, un grabado propio con el edificio; y el mismo en blanco, donde la calculadora escribe el monto. |
-| `dinero.py` | La foto de «Requisitos»: la maqueta al atardecer con unos fajos de esos billetes a los costados. |
+| `billete.py` | El billete del sitio: un grabado propio con aire de dólar y la cúpula de la esquina por retrato; y la variante con el centro limpio, donde la calculadora escribe el monto. No copia ningún billete real: sin próceres, firmas, sellos ni textos oficiales. |
+| `dinero.py` | La foto de «Requisitos»: la maqueta al atardecer con unos fajos de esos billetes a los costados, con su faja mostaza. |
 | `fotos.js`, `fotos.json` | Las fotos fijas del sitio y la imagen para compartir, sacadas con el visor de la página. |
 
 ## Rehacerla
@@ -23,8 +23,8 @@ python exportar.py /tmp/luz ../assets/maqueta 2048 1024
 python plano.py /tmp/plano /tmp/plano.png 88
 # el alzado grande de la guía, assets/img/guia-plano.avif, es ese mismo dibujo a 88 px por metro (AVIF, calidad 38)
 python portal.py /tmp/portal /tmp/portal.png    # assets/img/portal.* (AVIF, calidad 46)
-python billete.py /tmp/plano.png /tmp/billete.png
-python billete.py vacio /tmp/vacio.png          # assets/img/billete.*, a 1200 px de ancho (AVIF 52, WebP 70)
+python billete.py /tmp/cupula /tmp/billete.png  # la primera vez calcula las pasadas de la cúpula, un minuto
+python billete.py /tmp/cupula /tmp/monto.png monto        # assets/img/billete.*, a 1200 px de ancho (AVIF 52, WebP 70)
 python dinero.py /tmp/billete.png               # assets/img/dinero*, unos 10 minutos
 python -m http.server 8000 -d ..                # en otra terminal
 node fotos.js http://localhost:8000/            # necesita playwright y sharp

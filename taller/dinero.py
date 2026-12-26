@@ -1,6 +1,6 @@
 """
 La foto de «Requisitos simples y transparentes»: la maqueta al atardecer y, a sus pies, unos fajos de billetes.
-Los billetes son los de billete.py, a la misma escala de la maqueta (1:100).
+Los billetes son los de billete.py, a la misma escala de la maqueta (1:100), con la faja mostaza de los fajos de cien.
 
     python dinero.py <billete.png>                          la foto final: dinero* en assets/img, unos 10 minutos
     python dinero.py <billete.png> /tmp/prueba.png 400 40   una prueba: archivo, ancho en píxeles y muestras (y «ancha» para la del teléfono)
@@ -11,7 +11,7 @@ import sys
 
 import bpy
 import numpy as np
-from PIL import Image
+from PIL import Image, ImageDraw
 
 sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))
 import edificio as E
@@ -32,23 +32,43 @@ def nodo(m, tipo, **ent):
     return n
 
 
-def papel(nombre, imagen=None, color=(.72, .70, .56), rayas=0):
+def papel(nombre, imagen=None, color=(.72, .70, .60), rayas=0, carga=1.35):
     m = bpy.data.materials.new(nombre); m.use_nodes = True
     nt = m.node_tree; b = nt.nodes['Principled BSDF']
     b.inputs['Roughness'].default_value = .82; b.inputs['Base Color'].default_value = (*color, 1)
     if imagen:
         t = nodo(m, 'TexImage'); t.image = imagen; t.interpolation = 'Cubic'
-        a = nodo(m, 'Gamma'); a.inputs[1].default_value = 1.35                 # el sol lo lava: la tinta va un poco más cargada
+        a = nodo(m, 'Gamma'); a.inputs[1].default_value = carga                # el sol lo lava: la tinta va un poco más cargada
         nt.links.new(t.outputs[0], a.inputs[0]); nt.links.new(a.outputs[0], b.inputs['Base Color'])
-    if rayas:                                              # el canto: cien hojas, ninguna igual a la otra
-        co = nodo(m, 'TexCoord'); mp = nodo(m, 'Mapping'); mp.inputs['Scale'].default_value = (.35, .35, 26.)
-        r = nodo(m, 'TexNoise', Scale=3., Detail=3.); c = nodo(m, 'ValToRGB')
-        c.color_ramp.elements[0].position, c.color_ramp.elements[1].position = .36, .62
-        c.color_ramp.elements[0].color = (.20, .23, .15, 1); c.color_ramp.elements[1].color = (*color, 1)
-        h = nodo(m, 'Bump', Strength=.6, Distance=.05)
-        nt.links.new(co.outputs['Object'], mp.inputs[0]); nt.links.new(mp.outputs[0], r.inputs['Vector']); nt.links.new(r.outputs[0], c.inputs[0])
-        nt.links.new(c.outputs[0], b.inputs['Base Color']); nt.links.new(r.outputs[0], h.inputs['Height']); nt.links.new(h.outputs[0], b.inputs['Normal'])
+    if rayas:                                              # el canto: cien hojas apretadas, ninguna igual a la otra, con algo de tinta en los bordes
+        def ruido(escala, fino, detalle=2.):
+            mp = nodo(m, 'Mapping'); mp.inputs['Scale'].default_value = escala; r = nodo(m, 'TexNoise', Scale=fino, Detail=detalle)
+            nt.links.new(co.outputs['Object'], mp.inputs[0]); nt.links.new(mp.outputs[0], r.inputs['Vector']); return r.outputs[0]
+
+        def rampa(entra, *paradas):
+            c = nodo(m, 'ValToRGB'); e = c.color_ramp.elements
+            for i, (p, q) in enumerate(paradas):
+                e[i].position, e[i].color = p, (*q, 1)
+            nt.links.new(entra, c.inputs[0]); return c.outputs[0]
+
+        co = nodo(m, 'TexCoord'); hojas, grupos = ruido((.07, .07, 58.), 2., 4.), ruido((.05, .05, 8.), 1.6, 3.)
+        x = nodo(m, 'MixRGB', Fac=1.); x.blend_type = 'MULTIPLY'
+        nt.links.new(rampa(hojas, (.38, (.15, .19, .14)), (.60, color)), x.inputs[1]); nt.links.new(rampa(grupos, (.36, (.66, .80, .66)), (.58, (1, 1, 1))), x.inputs[2])
+        h = nodo(m, 'Bump', Strength=.5, Distance=.04)
+        nt.links.new(x.outputs[0], b.inputs['Base Color']); nt.links.new(hojas, h.inputs['Height']); nt.links.new(h.outputs[0], b.inputs['Normal'])
     return m
+
+
+def faja():
+    """El papel de la faja: mostaza, con sus dos rayas y lo que suma el fajo. Sin nombre de ningún banco."""
+    from billete import letra
+    im = Image.new('RGB', (200, 1840), (196, 156, 74)); d = ImageDraw.Draw(im); tinta = (52, 36, 16)
+    for x in (22, 178):
+        d.line([(x, 0), (x, 1840)], fill=tinta, width=7)
+    t = Image.new('L', (900, 200), 0); ImageDraw.Draw(t).text((450, 100), 'USD 10.000', font=letra(66), fill=255, anchor='mm', stroke_width=2)
+    im.paste(Image.new('RGB', (200, 900), tinta), (0, 470), t.rotate(90, expand=True))
+    b = bpy.data.images.new('faja', 200, 1840); b.pixels.foreach_set(np.concatenate([np.asarray(im, np.float32)[::-1] / 255, np.ones((1840, 200, 1), np.float32)], -1).ravel()); b.pack()
+    return b
 
 
 def fajo(nombre, x, y, z, giro, mats, semilla):
@@ -70,15 +90,17 @@ def fajo(nombre, x, y, z, giro, mats, semilla):
     for l in me.loops:
         uv.data[l.index].uv = Q[l.vertex_index]
     o = bpy.data.objects.new(nombre, me)
-    # la faja de papel, con su filete
+    # la faja de papel; el dibujo la recorre entera, de un costado al otro
     h, a, e = ALTO * .90 + .035, 1.0, .04
     s = np.linspace(-.5, .5, k + 1)
     perfil = [(-ANCHO / 2 - e, 0)] + [(q * (ANCHO + 2 * e), h * (1 + .01 * math.sin(q * 7))) for q in s] + [(ANCHO / 2 + e, 0)]
     fv = [(X, yy, zz) for yy, zz in perfil for X in (FAJA * LARGO + q for q in (-a / 2, -a / 2 + .16, a / 2 - .16, a / 2))]
     ff = [(i * 4 + j, i * 4 + j + 1, i * 4 + j + 5, i * 4 + j + 4) for i in range(len(perfil) - 1) for j in range(3)]
     fm = bpy.data.meshes.new(nombre + '-faja'); fm.from_pydata(fv, [], ff)
-    fm.materials.append(mats[2]); fm.materials.append(mats[3])
-    fm.polygons.foreach_set('material_index', [1 if i % 3 != 1 else 0 for i in range(len(ff))])
+    fm.materials.append(mats[2]); fu = fm.uv_layers.new(name='uv')
+    largo = np.r_[0, np.cumsum([math.dist(p, q) for p, q in zip(perfil, perfil[1:])])]; largo /= largo[-1]
+    for l in fm.loops:
+        fu.data[l.index].uv = ((0, .16, .84, 1)[l.vertex_index % 4], largo[l.vertex_index // 4])
     f = bpy.data.objects.new(nombre + '-faja', fm)
     for ob in (o, f):
         ob.location = (x, y, z); ob.rotation_euler = (0, 0, math.radians(giro))
@@ -91,7 +113,7 @@ def armar(billete):
     prendidas = [v['id'] for i, v in enumerate(g.vanos) if v['tipo'] not in ('farol_calle',) and i % 3 != 1]
     S.focos(g, ms, fuerza=30, encendidos=set(prendidas))
     im = bpy.data.images.load(os.path.abspath(billete))
-    mats = [papel('billete', im), papel('canto', rayas=1), papel('faja', color=(.78, .74, .62)), papel('filete', color=(.10, .17, .11))]
+    mats = [papel('billete', im, carga=1.5), papel('canto', rayas=1), papel('faja', faja(), carga=1.25)]
     for i, (x, y, piso, giro) in enumerate(FAJOS):
         fajo('fajo%d' % i, x, y, MESA + piso * (ALTO + .02), giro, mats, i)
 
