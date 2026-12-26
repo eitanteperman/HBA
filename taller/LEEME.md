@@ -10,6 +10,7 @@ En la web no se calcula ninguna luz: el visor (`assets/js/visor.js`) solo suma l
 | `hornear.py` | Calcula la luz en tres capas: S sol, A cielo, W ventanas. Es lo lento: unos 45 minutos con 4 núcleos. Al comienzo del archivo se explica cómo recalcular solo una parte. |
 | `limpiar.py`, `exportar.py` | Quitan ruido y empaquetan todo en `assets/maqueta/`. |
 | `afinar.py` | Redondea la luz de cada vértice para que `maqueta.bin` pese un cuarto menos. `exportar.py` ya lo usa; sirve también para un archivo ya exportado. |
+| `podar.js` | Saca de `maqueta.bin` lo que ninguna toma llega a mostrar. |
 | `plano.py`, `entintar.py` | El alzado en tinta de «Ventajas», con la misma cámara que la toma `frente`. |
 | `portal.py` | El portal en tinta de «Preguntas»: el mismo dibujo, más cerca y sin árboles. |
 | `tinta.py` | Pasa esos dibujos a tinta sobre transparente, de día y de noche, y a los formatos de la página. |
@@ -24,6 +25,7 @@ En la web no se calcula ninguna luz: el visor (`assets/js/visor.js`) solo suma l
 ```sh
 SIN_GENTE=1 python hornear.py /tmp/luz 2048 128 384 SAW LV
 python exportar.py /tmp/luz ../assets/maqueta 2048 1024
+node podar.js                                   # saca lo que nunca se ve: menos trabajo para el teléfono, unos 3 minutos
 QUIETO=1 python plano.py /tmp/plano /tmp/plano.png 88
 python -c "import entintar; entintar.entintar('/tmp/plano', '/tmp/guia.png', 88, 2992)"      # el mismo dibujo, grande, para la guía
 python portal.py /tmp/portal /tmp/portal.png
@@ -39,6 +41,8 @@ Lo que se mueve en el sitio (persianas, postigos y gente) se marca en `edificio.
 Por eso la luz se calcula sin la gente (`SIN_GENTE=1`): su sombra la agrega el visor donde esté cada uno.
 El viento también es del visor: rachas que cruzan la cuadra y mueven árboles, toldos y cortinas. Los toldos (`TOLDOS`) y la madera de cada árbol se reconocen por su lugar en `assets/js/maqueta-datos.js`: si cambian de sitio acá, hay que cambiarlo ahí.
 El humo de las dos chimeneas lo dibuja el visor, sin modelo. Las ventanas que se prenden y se apagan solas salen del mismo reloj, en `animar()`.
+Con la cámara quieta, el visor guarda lo que no se mueve y en cada cuadro dibuja solo copas, gente, persianas, cortinas, toldos, humo y las ventanas que cambiaron.
+`podar.js` prueba con cámaras de azimut 206° a 243°, elevación −1° a 45° y 45 a 420 m: si una toma nueva (`TOMAS`, en `historia.js`) se sale de ahí, hay que ampliar ese abanico y volver a exportar y podar.
 Mientras la maqueta esté a la vista nunca queda quieta: si el equipo no llega, o si nadie toca la página en unos minutos, baja de 30 a 20 y a 12 cuadros por segundo (`MARCHAS`). Solo se detiene con la pestaña oculta o fuera de la vista; con «reducir movimiento» se ven las fotos.
 La nitidez la decide lo que el equipo puede (`calidad()` y `afinar()`, en `historia.js`): con la cámara quieta, un píxel de dibujo por píxel de la pantalla hasta un tope de memoria; mientras se mueve, lo que la placa haga en 10 ms, que se cronometra al empezar.
 El teléfono arranca con la luz de 1024 y, si la conexión anduvo bien, pide la de 2048 cuando la maqueta ya está a la vista (`mejorar()`).

@@ -10,7 +10,7 @@ const compacto = matchMedia('(max-width: 1023px)');                          // 
 const acostado = matchMedia('(max-width: 1023px) and (max-height: 500px) and (orientation: landscape)');
 const angosto = matchMedia('(max-width: 1023px) and (min-height: 501px), (max-width: 1023px) and (orientation: portrait)');  // la maqueta arriba, el texto abajo (parado, el teclado abierto no cuenta como acostado)
 const tactil = matchMedia('(pointer: coarse)').matches;
-const VERSION = '?v=4';                                                    // subirla al volver a exportar la maqueta: el navegador guarda estos archivos un año
+const VERSION = '?v=5';                                                    // subirla al volver a exportar la maqueta: el navegador guarda estos archivos un año
 const banco = new URLSearchParams(location.search).has('banco');            // para las fotos del taller: dibuja aunque no haya placa de video
 
 /* ------------------------------------------------ medidas del edificio (las mismas de taller/edificio.py) */
