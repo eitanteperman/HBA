@@ -9,7 +9,7 @@ const escena = uno('.escena');
 const angosto = matchMedia('(max-width: 1023px) and (min-height: 501px)');  // la maqueta arriba, en una banda
 const acostado = matchMedia('(max-width: 1023px) and (max-height: 500px)');
 const tactil = matchMedia('(pointer: coarse)').matches;
-const VERSION = '?v=3';                                                    // subirla al volver a exportar la maqueta: el navegador guarda estos archivos un año
+const VERSION = '?v=4';                                                    // subirla al volver a exportar la maqueta: el navegador guarda estos archivos un año
 const banco = new URLSearchParams(location.search).has('banco');            // para las fotos del taller: dibuja aunque no haya placa de video
 
 /* ------------------------------------------------ medidas del edificio (las mismas de taller/edificio.py) */
@@ -325,11 +325,19 @@ let vivo = true;
 /* ------------------------------------------------ la maqueta */
 const CAMPOS = ['sol', 'cie', 'cS', 'cA', 'cW', 'fondo', 'exp', 'brillo', 'vin', 'nivel', 'linea'];
 
+/* El armado de la maqueta va de a un paso por vez, y mientras la persona toca o desplaza la página espera (dos segundos y medio en total, como mucho) */
+const gestos = { ultimo: -1e9, cedido: 0 };
+for (const g of ['touchstart', 'touchmove', 'pointerdown', 'wheel', 'scroll', 'keydown']) addEventListener(g, () => { gestos.ultimo = performance.now(); }, { passive: true, capture: true });
+async function turno() {
+  await new Promise((r) => setTimeout(r));
+  for (let t = performance.now(); gestos.cedido < 2500 && t - gestos.ultimo < 300;) { await new Promise((r) => setTimeout(r, 50)); const n = performance.now(); gestos.cedido += n - t; t = n; }
+}
+
 async function empezar() {
   const canvas = escena.querySelector('canvas'), rotulos = escena.querySelector('.cotas');
   const red = navigator.connection || {}, modesto = (navigator.deviceMemory || 8) <= 3 || red.effectiveType === '3g';
-  const base = escena.dataset.base || '/assets/maqueta/', lado = modesto || tactil ? 1024 : 2048, opciones = { movil: tactil || angosto.matches, sinPlaca: banco };
-  const bajar = (u) => fetch(base + u + VERSION).then((r) => { if (!r.ok) throw new Error(u); return r; });
+  const base = escena.dataset.base || '/assets/maqueta/', lado = modesto || tactil ? 1024 : 2048, opciones = { movil: tactil || angosto.matches, sinPlaca: banco, turno };
+  const bajar = (u) => fetch(base + u + VERSION, { priority: 'low' }).then((r) => { if (!r.ok) throw new Error(u); return r; });
   // todo se pide junto, y recién cuando se sabe que hay placa de video
   const archivos = () => { const a = { bin: bajar('maqueta.bin').then((r) => r.arrayBuffer()) }; for (const c of 'SAW') a[c] = bajar(`luz-${c}-${lado}.webp`).then((r) => r.blob()); for (const k in a) a[k].catch(() => {}); return a; };
   let crearVisor, est = null, meta = null, noche = 0, ult = 0, pedido = 0, escala = 1, cuadros = 0, suma = 0, antes = 0, asentada = false, reposo = 0, calma = false;
@@ -555,9 +563,13 @@ async function empezar() {
     if (!pedido && !document.hidden) { ult = 0; clearTimeout(reposo); pedido = requestAnimationFrame(cuadro); }
   }
 
-  medir(); acomodar(scrollY); tamano(); meta = objetivo(scrollY); saltar();
-  // el primer cuadro se dibuja dos veces: algunos teléfonos descartan el que nace junto con el lienzo
-  await new Promise((r) => requestAnimationFrame(() => { dibujar(escala, false); requestAnimationFrame(() => { dibujar(Q.fin); r(); }); }));
+  // el primer cuadro se dibuja dos veces: algunos teléfonos descartan el que nace junto con el lienzo.
+  // Recién se muestra cuando la placa lo terminó, y ya es del tamaño de los que siguen: otro más grande pediría memoria para una sola vez
+  medir(); acomodar(scrollY);
+  for (const fina of [false, !viva || !marcha]) {
+    await new Promise((r) => requestAnimationFrame(() => { tamano(); meta = objetivo(scrollY); saltar(); dibujar(fina ? Q.fin : nitidez(), fina); r(); }));
+    if (v) await v.respiro();
+  }
   if (!v || perdido) throw new Error('sin placa de video');
   raiz.classList.add('con-3d');
   tocada = performance.now(); if (viva) pedir();
@@ -605,5 +617,6 @@ if (escena && raiz.classList.contains('va-3d')) {
   };
   const arrancar = () => empezar().catch(rendirse);
   const tranquilo = () => ('requestIdleCallback' in window ? requestIdleCallback(arrancar, { timeout: 1200 }) : setTimeout(arrancar, 200));
-  document.readyState === 'complete' ? tranquilo() : addEventListener('load', tranquilo, { once: true });
+  // después de todo lo que se ve. Si algo ajeno a la página no termina de llegar, no se lo espera para siempre
+  Promise.race([new Promise((r) => (document.readyState === 'complete' ? r() : addEventListener('load', r, { once: true }))), new Promise((r) => setTimeout(r, 6000))]).then(tranquilo);
 }

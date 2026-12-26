@@ -9,6 +9,7 @@ En la web no se calcula ninguna luz: el visor (`assets/js/visor.js`) solo suma l
 | `escena.py` | Materiales, sol bajo de la tarde, cielo y lámparas de cada ventana. |
 | `hornear.py` | Calcula la luz en tres capas: S sol, A cielo, W ventanas. Es lo lento: unos 45 minutos con 4 núcleos. Al comienzo del archivo se explica cómo recalcular solo una parte. |
 | `limpiar.py`, `exportar.py` | Quitan ruido y empaquetan todo en `assets/maqueta/`. |
+| `afinar.py` | Redondea la luz de cada vértice para que `maqueta.bin` pese un cuarto menos. `exportar.py` ya lo usa; sirve también para un archivo ya exportado. |
 | `plano.py`, `entintar.py` | El alzado en tinta de «Ventajas», con la misma cámara que la toma `frente`. |
 | `portal.py` | El portal en tinta de «Preguntas»: el mismo dibujo, más cerca y sin árboles. |
 | `billete.py` | El billete del sitio: un grabado propio con aire de dólar y la cúpula de la esquina por retrato; y la variante con el centro limpio, donde la calculadora escribe el monto. No copia ningún billete real: sin próceres, firmas, sellos ni textos oficiales. |

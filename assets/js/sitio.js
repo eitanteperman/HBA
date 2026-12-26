@@ -237,6 +237,18 @@ function alzado() {
   new IntersectionObserver((es, io) => { if (es.some((e) => e.isIntersecting)) { cerca = true; prender(); io.disconnect(); } }, { rootMargin: '0px 0px -84% 0px' }).observe(seccion);
 }
 
+/* ── Lo que le da vida a la página se pide cuando ya se ve y responde: primero la maqueta; con todo cargado, los dibujos y las fotos ── */
+function vida() {
+  const raiz = document.documentElement, pedir = (cual) => import('/assets/js/' + cual + '.js');
+  // si la maqueta no llega, quedan las fotos
+  if (uno('.escena') && raiz.classList.contains('va-3d')) requestAnimationFrame(() => setTimeout(() => pedir('historia').catch(() => raiz.classList.remove('va-3d'))));
+  const demas = () => setTimeout(() => {
+    if (uno('img[src*="/plano-"], img[src*="/portal."], .legales .documento')) pedir('dibujo-vivo').catch(() => {});
+    if (uno('.requisitos__foto, .entrada__foto, .salida__foto')) pedir('foto-viva').catch(() => {});
+  }, 150);
+  document.readyState === 'complete' ? demas() : addEventListener('load', demas, { once: true });
+}
+
 addEventListener('load', () => setTimeout(() => document.documentElement.classList.add('suave'), 300));
 menuMovil();
 formulario();
@@ -244,3 +256,4 @@ calculadora();
 preguntas();
 barra();
 alzado();
+vida();
