@@ -3,8 +3,9 @@ El plano de la esquina: la misma geometría de la maqueta, dibujada en tinta con
 Se mira con la misma cámara que usa el sitio en el último tramo, así que cada línea cae
 exactamente donde está la foto.
 
-uso:  python plano.py <carpeta_de_pasadas> <salida.webp> [px_por_metro]
+uso:  [QUIETO=1] python plano.py <carpeta_de_pasadas> <salida.webp> [px_por_metro]
       (si la carpeta ya tiene las pasadas, sólo vuelve a entintar)
+      QUIETO=1 deja afuera lo que en la página se mueve y dibuja assets/js/dibujo-vivo.js: gente, árboles y persianas
 """
 import math
 import os
@@ -16,13 +17,17 @@ sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))
 
 ANCHO, Z0, Z1 = 38.0, -1.2, 32.8          # encuadre en metros, medidos en el plano del blanco (4, 4)
 DIST, BLANCO_Z = 420.0, 11.4
+QUIETO = bool(os.environ.get('QUIETO'))
 
 
 def pasadas(carpeta, ppm):
     import bpy
     import edificio as E
     import escena as S
-    g = E.construir(linderos=False)                      # solo el edificio: las casas de al lado, vacías, no se entienden en un dibujo
+    g = E.construir(linderos=False, gente=not QUIETO)    # solo el edificio: las casas de al lado, vacías, no se entienden en un dibujo
+    if QUIETO:
+        for piezas in (g.L, g.V):
+            piezas[:] = [p for p in piezas if (g.grupos[p['grupo']] or {}).get('t') != 'persiana']
     s = S.limpiar()
     ms = S.materiales()
     ms['vidrio'] = S.material('vidrio', (1, 1, 1))
@@ -93,6 +98,7 @@ def pasadas(carpeta, ppm):
         if k != 'arboles' and hasattr(o, 'hide_render'): o.hide_render = True
     for o in arb: o.hide_render = False
     emitir('blanco'); tomar('arboles', 8, 1.5)
+    if QUIETO: np.save(f'{carpeta}/arboles.npy', np.load(f'{carpeta}/arboles.npy') * 0)
     np.save(f'{carpeta}/claves.npy', np.array([str(k) for k in claves]))
 
 

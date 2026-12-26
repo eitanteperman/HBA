@@ -110,7 +110,7 @@
 
   /* las mismas vistas del alzado, quietas y dentro del texto */
   .vineta { display: block; position: relative; overflow: hidden; background: var(--papel); height: var(--alto); margin: 30px calc(var(--margen) * -1) 0; }
-  .vineta img { position: absolute; max-width: none; width: calc(38 * var(--m)); height: calc(34 * var(--m)); left: calc(50% - (var(--u) + 19) * var(--m)); top: calc(50% - (32.8 - var(--z)) * var(--m)); mix-blend-mode: multiply; }
+  .vineta img { position: absolute; max-width: none; width: calc(38 * var(--m)); height: calc(34 * var(--m)); left: calc(50% - (var(--u) + 19) * var(--m)); top: calc(50% - (32.8 - var(--z)) * var(--m)); } .vineta picture { mix-blend-mode: multiply; }
   .vineta--cupula { --m: calc(100vw / 16.5); --u: 0; --z: 23.9; --alto: calc(100vw * .98); margin-top: -46px; margin-bottom: 14px; -webkit-mask-image: linear-gradient(#000 74%, transparent); mask-image: linear-gradient(#000 74%, transparent); }
   .vineta--puerta { --m: calc(100vw / 13); --u: .2; --z: 4.27; --alto: calc(100vw * .66); margin-top: 40px; }  /* el edificio queda parado sobre el cierre */
   .vineta--nivel { --m: calc((100vw - 84px) / 29.5); --z: 14.4; --alto: calc(var(--m) * 32.6); --borra: var(--papel); --lado: 10px; }

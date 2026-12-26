@@ -1,5 +1,6 @@
 """
 El portal de «Preguntas»: la misma cámara y la misma pluma del alzado, más cerca y sin los árboles.
+La gente que pasa la dibuja la página (assets/js/dibujo-vivo.js), así que acá no está.
 
 uso:  python portal.py <carpeta_de_pasadas> <salida.png>
       (si la carpeta ya tiene las pasadas, sólo vuelve a entintar)
@@ -18,11 +19,11 @@ PPM, RECORTE = 176, (110, 370, 1880, 1825)     # píxeles por metro y lo que se 
 
 if __name__ == '__main__':
     carpeta, salida = sys.argv[1:3]
+    P.QUIETO = True
     P.ANCHO, P.Z0, P.Z1 = 13.4, -0.4, 10.4
     if not os.path.exists(f'{carpeta}/arboles.npy'):
         os.makedirs(carpeta, exist_ok=True)
         P.pasadas(carpeta, PPM)
-        np.save(f'{carpeta}/arboles.npy', np.load(f'{carpeta}/arboles.npy') * 0)
     T.Z0, T.Z1 = P.Z0, P.Z1
     # al doble de detalle, la pluma y las aguadas también van al doble
     k, disco, borroso = PPM / 88, T.disco, T.borroso
