@@ -78,8 +78,47 @@ function formulario() {
     window.open(buildWAUrl(mensaje()), '_blank', 'noopener');
   });
   for (const b of botones) if (b.dataset.wa !== 'enviar') b.addEventListener('click', () => { menu(false); goToLoanForm(); });
+  // lo que falta se marca en la hoja recién después del primer intento
+  form.addEventListener('invalid', () => form.classList.add('revisado'), true);
+  if (matchMedia('(max-width: 1023px) and (pointer: coarse)').matches) conElPulgar();
   estado();
   window.addEventListener('pageshow', estado);
+}
+
+/* ── El formulario en el teléfono: después de cada respuesta lo que sigue queda a la vista, y el teclado no tapa el campo ni el botón.
+   No cambia qué se pide ni qué se manda ── */
+function conElPulgar() {
+  const form = uno('#form-prestamo'), f = form.elements, enviar = uno('[type=submit]', form), vista = window.visualViewport;
+  const preguntas = [f.monto.closest('.campo'), ...todos('fieldset', form), uno('.campo--par', form)];
+  const textos = [f.localidadOtro, f.nombre, f.telefono];
+  const falta = (p) => todos('select, input', p).some((c) => !c.validity.valid);
+  const vacio = (desde) => textos.slice(textos.indexOf(desde) + 1).find((c) => !c.value.trim());
+  // baja lo justo para que el final de «el» se vea, sin que «desde» se meta debajo de la barra
+  const asomar = (el, desde = el) => {
+    const fondo = vista ? vista.offsetTop + vista.height : innerHeight, d = Math.min(el.getBoundingClientRect().bottom + 18 - fondo, desde.getBoundingClientRect().top - uno('.barra__in').offsetHeight - 12);
+    if (d > 1) scrollBy({ top: d });
+  };
+  let toque = false, espera = 0;
+  // el teclado ofrece «siguiente» mientras quede algo por escribir, y nombres con mayúscula y sin corrector
+  const teclado = () => { for (const c of textos) c.enterKeyHint = vacio(c) ? 'next' : 'send'; f.nombre.autocapitalize = 'words'; f.nombre.setAttribute('autocorrect', 'off'); };
+  form.addEventListener('pointerdown', () => { toque = true; clearTimeout(espera); teclado(); }, { passive: true });
+  form.addEventListener('touchstart', () => {}, { passive: true });      // sin esto, Safari no muestra :active
+  form.addEventListener('input', teclado);
+  form.addEventListener('keydown', (e) => {
+    toque = false;
+    const sigue = e.key === 'Enter' && textos.includes(e.target) && vacio(e.target);
+    if (sigue) { e.preventDefault(); sigue.focus(); }
+  });
+  form.addEventListener('change', (e) => {
+    if (!toque || textos.includes(e.target) || document.activeElement === f.localidadOtro) return;
+    const i = preguntas.findIndex((p) => p.contains(e.target)), aviso = uno('.aviso:not([hidden])', preguntas[i]), sigue = aviso || preguntas.slice(i + 1).find(falta);
+    clearTimeout(espera);
+    if (sigue) espera = setTimeout(() => (sigue === preguntas[3] ? asomar(enviar, sigue) : asomar(sigue)), 320);             // primero se ve el tilde
+  });
+  if (vista) vista.addEventListener('resize', () => {
+    const c = document.activeElement;
+    if (textos.includes(c)) asomar(c === f.localidadOtro ? c : enviar, c);
+  });
 }
 
 /* ── Calculadora: cuánto se puede pedir según el valor de la propiedad y el destino. No registra nada ni cambia el mensaje ── */
@@ -190,7 +229,7 @@ function barra() {
     es[es.length - 1].isIntersecting ? visibles.add(el) : visibles.delete(el);
     atajo.classList.toggle('escondido', visibles.size > 0);
   }, { rootMargin, threshold }).observe(el);
-  if (atajo) { esconder(form, '-150px 0px -30% 0px'); esconder(uno('.cierre [data-wa]'), '-64px 0px -12px 0px', 1); esconder(uno('.calculadora .boton'), '-64px 0px -12px 0px', 1); }
+  if (atajo) { esconder(form, '-150px 0px -13% 0px'); esconder(uno('.cierre [data-wa]'), '-64px 0px -12px 0px', 1); esconder(uno('.calculadora .boton'), '-64px 0px -12px 0px', 1); }
 }
 
 /* ── El alzado: cada ventaja señala su abertura en el dibujo ── */
