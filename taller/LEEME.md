@@ -13,8 +13,6 @@ En la web no se calcula ninguna luz: el visor (`assets/js/visor.js`) solo suma l
 | `portal.py` | El portal en tinta de «Preguntas»: el mismo dibujo, más cerca y sin árboles. |
 | `billete.py` | El billete del sitio: un grabado propio con aire de dólar y la cúpula de la esquina por retrato; y la variante con el centro limpio, donde la calculadora escribe el monto. No copia ningún billete real: sin próceres, firmas, sellos ni textos oficiales. |
 | `dinero.py` | La foto de «Requisitos»: la maqueta al atardecer con unos fajos de esos billetes a los costados, con su faja mostaza. |
-| `billete.py` | El billete del sitio, un grabado propio con el edificio; y el mismo en blanco, donde la calculadora escribe el monto. |
-| `dinero.py` | La foto de «Requisitos»: la maqueta al atardecer con unos fajos de esos billetes a los costados. |
 | `viva.py`, `viva.js` | Las capas con que se mueven las fotos de «Requisitos» y de la guía: `assets/img/viva-*`. |
 | `fotos.js`, `fotos.json` | Las fotos fijas del sitio y la imagen para compartir, sacadas con el visor de la página. |
 
