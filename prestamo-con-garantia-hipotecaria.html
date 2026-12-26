@@ -26,6 +26,8 @@
   <link rel="stylesheet" href="/assets/css/sitio.css">
   <link rel="stylesheet" href="/assets/css/guia.css">
   <script src="/assets/js/sitio.js" defer></script>
+  <script src="/assets/js/foto-viva.js" type="module"></script>
+  <script src="/assets/js/dibujo-vivo.js" defer></script>
 </head>
 <body class="guia">
   <svg width="0" height="0" style="position:absolute" aria-hidden="true">
@@ -66,10 +68,10 @@
     <!-- ===== CABECERA ===== -->
     <section class="entrada">
       <picture class="entrada__foto" aria-hidden="true">
-        <source media="(max-width: 1023px)" type="image/avif" srcset="/assets/img/guia-esquina-telefono.avif?v=2">
-        <source media="(max-width: 1023px)" type="image/webp" srcset="/assets/img/guia-esquina-telefono.webp?v=2">
-        <source type="image/avif" srcset="/assets/img/guia-esquina-1400.avif?v=2 1400w, /assets/img/guia-esquina.avif?v=2 2200w" sizes="max(100vw, 180vh)">
-        <img src="/assets/img/guia-esquina.webp?v=2" width="2200" height="1100" alt="" fetchpriority="high" decoding="async">
+        <source media="(max-width: 1023px)" type="image/avif" srcset="/assets/img/guia-esquina-telefono.avif?v=3">
+        <source media="(max-width: 1023px)" type="image/webp" srcset="/assets/img/guia-esquina-telefono.webp?v=3">
+        <source type="image/avif" srcset="/assets/img/guia-esquina-1400.avif?v=3 1400w, /assets/img/guia-esquina.avif?v=3 2200w" sizes="max(100vw, 180vh)">
+        <img src="/assets/img/guia-esquina.webp?v=3" width="2200" height="1100" alt="" fetchpriority="high" decoding="async">
       </picture>
       <div class="entrada__texto">
         <h1>Préstamos con garantía hipotecaria</h1>
@@ -86,14 +88,13 @@
           <li><a href="#que-se-evalua">Qué se evalúa</a></li>
           <li><a href="#como-arranca">Cómo arranca la consulta</a></li>
           <li><a href="#cuanto">Cuánto podrías pedir</a></li>
-          <li><a href="#que-implica">Qué implica la garantía</a></li>
           <li><a href="#tu-propiedad">¿Tu propiedad está en la zona?</a></li>
         </ol>
       </nav>
 
       <div class="texto">
         <section id="que-se-evalua" class="tramo" data-plano="0.2 22.2 15.5 21">
-          <div class="vineta vineta--cupula" aria-hidden="true"><picture><source type="image/avif" srcset="/assets/img/plano-1100.avif?v=3 1100w, /assets/img/plano-1880.avif?v=3 1880w" sizes="230vw"><img src="/assets/img/plano-1100.webp?v=3" width="1880" height="1682" alt="" loading="lazy" decoding="async"></picture></div>
+          <div class="vineta vineta--cupula" aria-hidden="true"><picture><source type="image/avif" srcset="/assets/img/plano-1100.avif?v=4 1100w, /assets/img/plano-1880.avif?v=4 1880w" sizes="230vw"><img src="/assets/img/plano-1100.webp?v=4" width="1880" height="1682" alt="" loading="lazy" decoding="async"></picture></div>
           <h2>Qué se evalúa</h2>
           <ul class="planilla" role="list">
             <li><strong>Ubicación:</strong> <span>principalmente CABA y Zona Norte del Gran Buenos Aires.</span></li>
@@ -114,35 +115,29 @@
 
         <section id="cuanto" class="tramo" data-plano="0 14.5 29.5 33 nivel">
           <h2>Cuánto podrías pedir</h2>
-          <p>HBA informa un tope de hasta el 45% de la tasación, sujeto a evaluación. Si el inmueble se tasara en USD&nbsp;100.000, ese porcentaje equivaldría a USD&nbsp;45.000. Es un ejemplo, no una oferta ni una aprobación.</p>
-          <div class="vineta vineta--nivel" aria-hidden="true"><picture><source type="image/avif" srcset="/assets/img/plano-1100.avif?v=3 1100w, /assets/img/plano-1880.avif?v=3 1880w" sizes="230vw"><img src="/assets/img/plano-1100.webp?v=3" width="1880" height="1682" alt="" loading="lazy" decoding="async"></picture><div class="vineta__marco"><i class="vineta__agua"></i><i class="vineta__linea"></i><i class="cota-v"></i><i class="cota-v cota-v--nivel"></i><span class="vineta__t vineta__t--total">USD 100.000</span><span class="vineta__t vineta__t--mitad">USD 45.000</span><span class="vineta__t vineta__t--por">45%</span></div></div>
-        </section>
-
-        <section id="que-implica" class="tramo" data-plano="0.3 0 11.5 1 piso">
-          <h2>Qué implica la garantía</h2>
-          <div class="escritura"><p>La propiedad queda hipotecada como respaldo del préstamo. Si no se paga según lo acordado, existe el riesgo de que el acreedor ejecute la garantía. Antes de firmar, revisá con el escribano qué gastos y obligaciones quedan a tu cargo.</p></div>
-          <div class="vineta vineta--puerta" aria-hidden="true"><picture><source type="image/avif" srcset="/assets/img/plano-1100.avif?v=3 1100w, /assets/img/plano-1880.avif?v=3 1880w" sizes="230vw"><img src="/assets/img/plano-1100.webp?v=3" width="1880" height="1682" alt="" loading="lazy" decoding="async"></picture></div>
+          <p>Generalmente, HBA presta hasta el 35% de la tasación, y hasta el 45% si es para comprar otra propiedad, sujeto a evaluación. Si el inmueble se tasara en USD&nbsp;100.000, equivaldría a USD&nbsp;35.000, o hasta USD&nbsp;45.000 para comprar otra propiedad. Es un ejemplo, no una oferta ni una aprobación.</p>
+          <div class="vineta vineta--nivel" aria-hidden="true"><picture><source type="image/avif" srcset="/assets/img/plano-1100.avif?v=4 1100w, /assets/img/plano-1880.avif?v=4 1880w" sizes="230vw"><img src="/assets/img/plano-1100.webp?v=4" width="1880" height="1682" alt="" loading="lazy" decoding="async"></picture><div class="vineta__marco"><i class="vineta__agua"></i><i class="vineta__linea vineta__linea--otra"></i><i class="vineta__linea"></i><i class="cota-v"></i><i class="cota-v cota-v--nivel"></i><span class="vineta__t vineta__t--total">USD 100.000</span><span class="vineta__t vineta__t--mitad">USD 35.000</span><span class="vineta__t vineta__t--por">35%</span><span class="vineta__t vineta__t--otra">45%</span></div></div>
         </section>
       </div>
 
-      <!-- El alzado acompaña la lectura: cúpula, balcones, el 45 % y la puerta (decorativo) -->
+      <!-- El alzado acompaña la lectura: cúpula, balcones y el edificio entero con su 35 % (decorativo) -->
       <div class="lamina" aria-hidden="true">
         <div class="lamina__dibujo">
           <picture>
-            <source type="image/avif" srcset="/assets/img/plano-1100.avif?v=3 1100w, /assets/img/plano-1880.avif?v=3 1880w, /assets/img/guia-plano.avif?v=3 3344w" sizes="(max-width: 1023px) 940px, 1700px">
-            <img src="/assets/img/plano-1880.webp?v=3" width="1880" height="1682" alt="" loading="lazy" decoding="async">
+            <source type="image/avif" srcset="/assets/img/plano-1100.avif?v=4 1100w, /assets/img/plano-1880.avif?v=4 1880w, /assets/img/guia-plano.avif?v=4 3344w" sizes="(max-width: 1023px) 940px, 1700px">
+            <img src="/assets/img/plano-1880.webp?v=4" width="1880" height="1682" alt="" loading="lazy" decoding="async">
           </picture>
           <i class="lamina__agua"></i>
         </div>
-        <div class="lamina__cotas"><i class="cota-v" data-c="total"></i><i class="cota-v" data-c="mitad"></i><i class="cota-n" data-c="nivel"></i><span class="cota-t" data-c="t-total">USD 100.000</span><span class="cota-t" data-c="t-mitad">USD 45.000</span><span class="cota-t cota-t--por" data-c="t-por">45%</span></div>
+        <div class="lamina__cotas"><i class="cota-v" data-c="total"></i><i class="cota-v" data-c="mitad"></i><i class="cota-n cota-n--otra" data-c="otra"></i><i class="cota-n" data-c="nivel"></i><span class="cota-t" data-c="t-total">USD 100.000</span><span class="cota-t" data-c="t-mitad">USD 35.000</span><span class="cota-t cota-t--por" data-c="t-por">35%</span><span class="cota-t" data-c="t-otra">45%</span></div>
       </div>
     </article>
 
     <!-- ===== CIERRE ===== -->
     <section id="tu-propiedad" class="salida">
       <picture class="salida__foto" aria-hidden="true">
-        <source type="image/avif" srcset="/assets/img/guia-noche-900.avif?v=2 900w, /assets/img/guia-noche.avif?v=2 1400w" sizes="(max-width: 1023px) 100vw, 60vw">
-        <img src="/assets/img/guia-noche.webp?v=2" width="1400" height="1400" alt="" loading="lazy" decoding="async">
+        <source type="image/avif" srcset="/assets/img/guia-noche-900.avif?v=3 900w, /assets/img/guia-noche.avif?v=3 1400w" sizes="(max-width: 1023px) 100vw, 60vw">
+        <img src="/assets/img/guia-noche.webp?v=3" width="1400" height="1400" alt="" loading="lazy" decoding="async">
       </picture>
       <div class="salida__texto">
         <h2>¿Tu propiedad está en la zona?</h2>
@@ -174,7 +169,7 @@
     var tramos = [].slice.call(document.querySelectorAll('.tramo')), final = document.getElementById('tu-propiedad');
     var enlaces = [].slice.call(document.querySelectorAll('.indice a')), lista = document.querySelector('.indice ol');
     var quieto = matchMedia('(prefers-reduced-motion: reduce)'), ancha = matchMedia('(min-width: 1024px)');
-    var BASE = 45, TOPE = 22.4, NIVEL = TOPE * 0.45;  // px por metro del dibujo sin escalar; altura del edificio hasta el techo y su 45 %
+    var BASE = 45, TOPE = 22.4, NIVEL = TOPE * 0.35, OTRA = TOPE * 0.45;  // px por metro del dibujo sin escalar; altura del edificio hasta el techo, su 35 % y la marca del 45 % (para comprar otra propiedad)
     var c = {}; [].forEach.call(cotas.children, function (e) { c[e.dataset.c] = e; });
     // centro (u, z) y tamaño (ancho, alto) de cada vista, en metros
     var vistas = tramos.map(function (t) { var v = t.dataset.plano.split(' '); return { u: +v[0], z: +v[1], ancho: +v[2], alto: +v[3], tipo: v[4] || '' }; });
@@ -188,8 +183,8 @@
     }
     function camara(i) {
       var v = vistas[i], nivel = v.tipo === 'nivel', izq = nivel ? W * 0.07 : 0, der = nivel ? 98 : 0, m = Math.min((W - izq - der) / v.ancho, H / v.alto);
-      // «piso»: el edificio apoya en el borde de abajo, sobre el cierre
-      return { u: v.u + (der - izq) / 2 / m, z: v.tipo === 'piso' ? H / 2 / m : v.z, escala: Math.log(m), n: nivel ? 1 : 0 };
+      // en la del 35 %, que es la última, la vereda apoya en el borde de abajo, sobre el cierre
+      return { u: v.u + (der - izq) / 2 / m, z: nivel ? H / 2 / m - 1.1 : v.z, escala: Math.log(m), n: nivel ? 1 : 0 };
     }
     function objetivo() {
       var y = scrollY + innerHeight / 2, i = 0;
@@ -211,7 +206,9 @@
         poner(c.total, x2, py(TOPE)); c.total.style.height = TOPE * m + 'px';
         poner(c.mitad, x1, yn); c.mitad.style.height = NIVEL * n * m + 'px';
         poner(c.nivel, x0, yn); c.nivel.style.width = x1 - x0 + 'px';
-        poner(c['t-por'], x2 - 7, yn - 9, ' translate(-100%,-100%)');
+        poner(c.otra, x0, py(OTRA)); c.otra.style.width = x2 - 8 - x0 + 'px';
+        poner(c['t-otra'], x2 - 8, py(OTRA) - 6, ' translate(-100%,-100%)');
+        poner(c['t-por'], x2 - 8, yn - 5, ' translate(-100%,-100%)');
         poner(c['t-total'], x2 + 15, py(TOPE / 2), ' translate(-50%,-50%) rotate(-90deg)');
         poner(c['t-mitad'], x1 + 15, (yn + py(0)) / 2, ' translate(-50%,-50%) rotate(-90deg)');
       }
@@ -232,7 +229,7 @@
     function mover() {
       if (!ancha.matches || !W) return;
       indice();
-      if (quieto.matches) { dibujar(camara(2)); return; }  // sin movimiento: el edificio entero, con su 45 %
+      if (quieto.matches) { dibujar(camara(2)); return; }  // sin movimiento: el edificio entero, con su 35 %
       meta = objetivo();
       if (!ahora) { ahora = {}; for (var q in meta) ahora[q] = meta[q]; dibujar(ahora); return; }
       if (!andando) { andando = true; antes = 0; requestAnimationFrame(cuadro); }

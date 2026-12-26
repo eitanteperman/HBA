@@ -42,32 +42,29 @@
 .ejes li:not(:last-child)::after { content: ""; position: absolute; left: 22.4px; top: 48px; bottom: 0; width: 1.3px; background: repeating-linear-gradient(var(--tinta) 0 18px, transparent 18px 23px, var(--tinta) 23px 26px, transparent 26px 31px); opacity: .6; }
 .ejes li:last-child { padding-bottom: 0; }
 
-/* lo que hay que leer dos veces va en una hoja con su doble margen, como en la escritura */
-.escritura { position: relative; margin-top: clamp(24px, 4.4vh, 48px); padding: clamp(26px, 4.6vh, 50px) clamp(24px, 3vw, 54px) clamp(28px, 5vh, 56px) clamp(48px, 4.6vw, 88px); background: linear-gradient(225deg, transparent 25.5px, #fbf9f4 26px); box-shadow: 0 16px 34px -14px rgb(29 36 29 / .34), 0 1px 3px rgb(29 36 29 / .16); }
-.escritura::before { content: ""; position: absolute; top: 0; bottom: 0; left: clamp(22px, 2.1vw, 42px); width: 5px; border: solid rgb(119 136 115 / .65); border-width: 0 1px; }
-.escritura::after { content: ""; position: absolute; top: 0; right: 0; width: 37px; height: 37px; background: linear-gradient(45deg, #dcd8cc 48%, #c9c5b7 50%, transparent 51%); }
-.escritura p { font-size: clamp(1.18rem, 1.4vw, 1.5rem); line-height: 1.6; color: var(--tinta); }
-
 /* ------------------------------------------------------------ la lámina */
 .lamina { position: sticky; top: 0; align-self: start; height: 100vh; margin-left: -2.2vw; background: var(--papel); overflow: hidden; overflow: clip; container-type: size; -webkit-mask-image: linear-gradient(90deg, transparent, #000 13%); mask-image: linear-gradient(90deg, transparent, #000 13%); }
 /* 45 px por metro es la medida de base; el resto es mover y escalar. Sin JavaScript se ve el edificio entero */
 .lamina__dibujo { position: absolute; left: 0; top: 0; width: 1710px; height: 1530px; transform-origin: 0 0; transform: translate(calc(50cqw - 855px * .3), calc(50cqh - 765px * .3)) scale(.3); will-change: transform; mix-blend-mode: multiply; }
 .lamina img { width: 100%; height: 100%; max-width: none; }
-/* en la vista del 45 % los vecinos se borran (por encima de la línea de tierra): queda sola la propiedad */
+/* en la vista del 35 % los vecinos se borran (por encima de la línea de tierra): queda sola la propiedad */
 .lamina__dibujo::after, .vineta__marco::before { content: ""; position: absolute; inset: 47.6% 0 3.72%; background: linear-gradient(90deg, var(--borra) 14.1%, transparent 14.7%, transparent 85.3%, var(--borra) 85.9%); }
 .lamina__dibujo::after { --borra: #fff; opacity: var(--n, 0); }
-/* el 45 % de la altura: una aguada tibia que sube desde la vereda */
-.lamina__agua, .vineta__agua { position: absolute; left: 14.87%; width: 70.26%; top: 66.82%; height: 29.65%; background: linear-gradient(#f4c57e, #f6d7a4); mix-blend-mode: multiply; transform-origin: 50% 100%; transform: scaleY(var(--n, 0)); }
+/* el 35 % de la altura: una aguada tibia que sube desde la vereda */
+.lamina__agua, .vineta__agua { position: absolute; left: 14.87%; width: 70.26%; top: 73.41%; height: 23.06%; background: linear-gradient(#f4c57e, #f6d7a4); mix-blend-mode: multiply; transform-origin: 50% 100%; transform: scaleY(var(--n, 0)); }
 .lamina__agua { transition: opacity .4s; opacity: .8; }
 .lamina__cotas { position: absolute; inset: 0; opacity: var(--cotas, 0); }
 .lamina__cotas > * { position: absolute; left: 0; top: 0; }
 .cota-t, .vineta__t { font-family: var(--rotulo); line-height: 1; white-space: nowrap; color: var(--tinta); font-size: 17px; }
-.cota-t--por, .vineta__t--por { color: var(--ladrillo); font-size: clamp(18px, 1.84vw, 37px); text-shadow: 0 0 3px var(--papel), 0 0 3px var(--papel), 0 0 5px var(--papel), 0 0 7px var(--papel); }
+.cota-t[data-c="t-mitad"] { font-size: 15px; }
+.cota-t--por, .vineta__t--por { color: var(--ladrillo); font-size: clamp(16px, 1.5vw, 32px); text-shadow: 0 0 3px var(--papel), 0 0 3px var(--papel), 0 0 5px var(--papel), 0 0 7px var(--papel); }
 /* cota vertical: línea con sus marcas a 45° en los extremos */
 .cota-v { width: 1px; background: var(--tinta); transform-origin: 0 0; }
 .cota-v::before, .cota-v::after { content: ""; position: absolute; left: -6px; width: 13px; height: 1.5px; background: var(--tinta); transform: rotate(-45deg); }
 .cota-v::before { top: -1px; } .cota-v::after { bottom: -1px; }
 .cota-n { height: 1.6px; background: var(--ladrillo); }
+/* más fina, la marca del 45 %: solo si es para comprar otra propiedad */
+.cota-n--otra, .vineta__marco .vineta__linea--otra { height: 1px; background: repeating-linear-gradient(90deg, var(--tinta) 0 9px, transparent 9px 14px); }
 
 .vineta { display: none; }
 
@@ -84,6 +81,7 @@
   .entrada__foto::after { background: linear-gradient(rgb(18 24 20 / .86), rgb(18 24 20 / .66) 9%, transparent 25%), linear-gradient(0deg, rgb(18 24 20 / .8), transparent 22%), linear-gradient(90deg, rgb(20 28 23 / .97) 6%, rgb(20 28 23 / .86) 34%, rgb(20 28 23 / .6) 47%, transparent 66%); }
   .lectura { grid-template-columns: 138px minmax(0, 430px) minmax(0, 1fr); column-gap: 34px; }
   .planilla li { grid-template-columns: 9.4rem minmax(0, 1fr); column-gap: 20px; }
+  .cota-t[data-c]:not(.cota-t--por) { font-size: 12px; }  /* «USD 35.000» tiene que entrar en su cota */
 }
 
 /* ============================================================ teléfono y tableta */
@@ -106,23 +104,22 @@
   .planilla li { grid-template-columns: 1fr; padding: 18px 0; font-size: 1.0938rem; }
   .planilla strong { font-size: clamp(1.7rem, 7vw, 2.3rem); }
   .ejes li { padding-left: 64px; font-size: 1.125rem; } .ejes li::before { width: 44px; height: 44px; font-size: 24px; } .ejes li:not(:last-child)::after { left: 21.4px; }
-  .escritura { margin-inline: clamp(-20px, -2.4vw, 0px); }
 
   /* las mismas vistas del alzado, quietas y dentro del texto */
   .vineta { display: block; position: relative; overflow: hidden; background: var(--papel); height: var(--alto); margin: 30px calc(var(--margen) * -1) 0; }
-  .vineta img { position: absolute; max-width: none; width: calc(38 * var(--m)); height: calc(34 * var(--m)); left: calc(50% - (var(--u) + 19) * var(--m)); top: calc(50% - (32.8 - var(--z)) * var(--m)); mix-blend-mode: multiply; }
+  .vineta img { position: absolute; max-width: none; width: calc(38 * var(--m)); height: calc(34 * var(--m)); left: calc(50% - (var(--u) + 19) * var(--m)); top: calc(50% - (32.8 - var(--z)) * var(--m)); } .vineta picture { mix-blend-mode: multiply; }
   .vineta--cupula { --m: calc(100vw / 16.5); --u: 0; --z: 23.9; --alto: calc(100vw * .98); margin-top: -46px; margin-bottom: 14px; -webkit-mask-image: linear-gradient(#000 74%, transparent); mask-image: linear-gradient(#000 74%, transparent); }
-  .vineta--puerta { --m: calc(100vw / 13); --u: .2; --z: 4.27; --alto: calc(100vw * .66); margin-top: 40px; }  /* el edificio queda parado sobre el cierre */
   .vineta--nivel { --m: calc((100vw - 84px) / 29.5); --z: 14.4; --alto: calc(var(--m) * 32.6); --borra: var(--papel); --lado: 10px; }
   .vineta--nivel img, .vineta--nivel .vineta__marco { left: calc(var(--lado) - 4.25 * var(--m)); }
   .vineta__marco { position: absolute; width: calc(38 * var(--m)); height: calc(34 * var(--m)); left: calc(50% - (var(--u) + 19) * var(--m)); top: calc(50% - (32.8 - var(--z)) * var(--m)); }
   .vineta__marco > * { position: absolute; }
   .vineta--nivel .vineta__agua { --n: 1; opacity: .8; }
-  .vineta__linea { left: 11.2%; right: calc(11.2% - 6px); top: 66.82%; height: 1.6px; background: var(--ladrillo); }
-  .vineta .cota-v { top: 30.59%; bottom: 3.53%; left: calc(88.8% + 42px); } .vineta .cota-v--nivel { top: 66.82%; left: calc(88.8% + 6px); }
-  .vineta__t { font-size: 15px; } .vineta__t--por { font-size: 23px; right: calc(11.2% - 37px); bottom: calc(33.18% + 5px); }
+  .vineta__linea { left: 11.2%; right: calc(11.2% - 6px); top: 73.41%; height: 1.6px; background: var(--ladrillo); }
+  .vineta__marco .vineta__linea--otra { top: 66.82%; right: calc(11.2% - 34px); }
+  .vineta .cota-v { top: 30.59%; bottom: 3.53%; left: calc(88.8% + 42px); } .vineta .cota-v--nivel { top: 73.41%; left: calc(88.8% + 6px); }
+  .vineta__t { font-size: 15px; } .vineta__t--mitad { font-size: 13px; } .vineta__t--por { font-size: 18px; right: calc(11.2% - 37px); bottom: calc(26.59% + 5px); } .vineta__t--otra { right: calc(11.2% - 34px); bottom: calc(33.18% + 4px); }
   .vineta__t--total, .vineta__t--mitad { writing-mode: vertical-rl; rotate: 180deg; }
-  .vineta__t--total { left: calc(88.8% + 48px); top: 63.53%; translate: 0 -50%; } .vineta__t--mitad { left: calc(88.8% + 12px); top: 81.65%; translate: 0 -50%; }
+  .vineta__t--total { left: calc(88.8% + 48px); top: 63.53%; translate: 0 -50%; } .vineta__t--mitad { left: calc(88.8% + 12px); top: 84.94%; translate: 0 -50%; }
 
   .salida { display: block; padding: 0 0 44px; }
   .salida__foto { position: relative; right: auto; top: auto; translate: none; display: block; width: 100%; max-width: 760px; margin-inline: auto; margin-bottom: -3vw; }
@@ -139,8 +136,8 @@
   .planilla li { grid-template-columns: 13rem 1fr; }
   /* las vistas del alzado van de borde a borde */
   .vineta { margin-inline: 0; }
-  .vineta--cupula, .vineta--puerta { width: 100vw; margin-inline: calc(var(--margen) * -1) 0; }
-  .vineta--cupula { --m: calc(100vw / 23); --z: 24.8; --alto: calc(100vw * .62); } .vineta--puerta { --m: calc(100vw / 17.5); --z: 4.02; --alto: calc(100vw * .46); }
+  .vineta--cupula { width: 100vw; margin-inline: calc(var(--margen) * -1) 0; }
+  .vineta--cupula { --m: calc(100vw / 23); --z: 24.8; --alto: calc(100vw * .62); }
   .vineta--nivel { --m: calc(34rem / 29.5); --lado: 1.4rem; }
 }
 /* teléfono acostado: título, texto y botón entran juntos */
@@ -155,5 +152,5 @@
   .entrada, .salida { display: block; min-height: 0; padding: 0 0 6mm; color: #000; background: none; }
   .saltar, .entrada__foto, .salida__foto, .indice, .lamina, .vineta, .entrada .boton, .salida .boton { display: none; }
   .entrada__texto p, .salida__texto p, .entrada__rotulo, .cierre--guia, .cierre--guia .cierre__pie, .cierre--guia a { color: #000; background: none; }
-  .lectura { display: block; padding: 0; } .tramo, .tramo:last-child { min-height: 0; padding: 6mm 0 0; break-inside: avoid; } .escritura { background: none; border: 1px solid #999; box-shadow: none; } .escritura::after { display: none; }
+  .lectura { display: block; padding: 0; } .tramo, .tramo:last-child { min-height: 0; padding: 6mm 0 0; break-inside: avoid; }
 }

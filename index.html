@@ -89,7 +89,7 @@
       {
         "@type": "Question",
         "name": "¿Cuánto puedo pedir en relación al valor de la propiedad?",
-        "acceptedAnswer": { "@type": "Answer", "text": "Financiamos hasta el 45% de la tasación de la propiedad." }
+        "acceptedAnswer": { "@type": "Answer", "text": "Generalmente financiamos hasta el 35% de la tasación de la propiedad. Si el préstamo es para comprar otra propiedad, hasta el 45%." }
       },
       {
         "@type": "Question",
@@ -114,7 +114,9 @@
   <link rel="stylesheet" href="/assets/css/sitio.css">
   <noscript><style>.respuesta[hidden] { display: block !important; }</style></noscript>
   <script src="/assets/js/sitio.js" defer></script>
+  <script src="/assets/js/dibujo-vivo.js" defer></script>
   <script src="/assets/js/historia.js" type="module"></script>
+  <script src="/assets/js/foto-viva.js" type="module"></script>
 </head>
 <body class="inicio">
   <svg width="0" height="0" style="position:absolute" aria-hidden="true">
@@ -237,7 +239,7 @@
           <div><dt>Años de experiencia</dt><dd>25+</dd></div>
         </dl>
         <ul class="rotulo" role="list">
-          <li>Hasta 45% del valor de la propiedad</li>
+          <li>Hasta 35% del valor de la propiedad, 45% si es para comprar otra</li>
           <li>Mínimos requisitos</li>
           <li>Rápido y seguro</li>
           <li>Preaprobación online</li>
@@ -255,7 +257,7 @@
       <div class="pasos__riel"><div class="pasos__fijo">
       <ol role="list">
         <li class="paso" data-toma="esquina">
-          <div class="paso__foto" aria-hidden="true"><img src="/assets/img/paso-1.webp?v=3" width="1200" height="1200" alt="" loading="lazy" decoding="async"></div>
+          <div class="paso__foto" aria-hidden="true"><img src="/assets/img/paso-1.webp?v=4" width="1200" height="1200" alt="" loading="lazy" decoding="async"></div>
           <div class="paso__texto">
             <span class="paso__eje">1</span>
             <h3>Consulta de viabilidad</h3>
@@ -263,7 +265,7 @@
           </div>
         </li>
         <li class="paso" data-toma="lote">
-          <div class="paso__foto" aria-hidden="true"><img src="/assets/img/paso-2.webp?v=3" width="1200" height="1200" alt="" loading="lazy" decoding="async"></div>
+          <div class="paso__foto" aria-hidden="true"><img src="/assets/img/paso-2.webp?v=4" width="1200" height="1200" alt="" loading="lazy" decoding="async"></div>
           <div class="paso__texto">
             <span class="paso__eje">2</span>
             <h3>Documentación</h3>
@@ -271,7 +273,7 @@
           </div>
         </li>
         <li class="paso" data-toma="medidas">
-          <div class="paso__foto" aria-hidden="true"><img src="/assets/img/paso-3.webp?v=3" width="1200" height="1200" alt="" loading="lazy" decoding="async"></div>
+          <div class="paso__foto" aria-hidden="true"><img src="/assets/img/paso-3.webp?v=4" width="1200" height="1200" alt="" loading="lazy" decoding="async"></div>
           <div class="paso__texto">
             <span class="paso__eje">3</span>
             <h3>Tasación del inmueble</h3>
@@ -279,16 +281,17 @@
           </div>
         </li>
         <li class="paso" data-toma="nivel">
-          <div class="paso__foto" aria-hidden="true"><img src="/assets/img/paso-4.webp?v=3" width="1200" height="1200" alt="" loading="lazy" decoding="async"></div>
+          <div class="paso__foto" aria-hidden="true"><img src="/assets/img/paso-4.webp?v=4" width="1200" height="1200" alt="" loading="lazy" decoding="async"></div>
           <div class="paso__texto">
             <span class="paso__eje">4</span>
             <h3>Análisis de la solicitud</h3>
             <p>Revisamos la relación préstamo/valor y la capacidad de repago antes de formular una propuesta.</p>
-            <p class="paso__dato">Hasta <strong>45%</strong> <span>del valor de la propiedad</span></p>
+            <p class="paso__dato">Hasta <strong>35%</strong> <span>del valor de la propiedad</span></p>
+            <p class="paso__otra">45% si es para comprar otra.</p>
           </div>
         </li>
         <li class="paso" data-toma="puerta">
-          <div class="paso__foto" aria-hidden="true"><img src="/assets/img/paso-5.webp?v=3" width="1200" height="1200" alt="" loading="lazy" decoding="async"></div>
+          <div class="paso__foto" aria-hidden="true"><img src="/assets/img/paso-5.webp?v=4" width="1200" height="1200" alt="" loading="lazy" decoding="async"></div>
           <div class="paso__texto">
             <span class="paso__eje">5</span>
             <h3>Firma del contrato</h3>
@@ -296,7 +299,7 @@
           </div>
         </li>
         <li class="paso" data-toma="noche">
-          <div class="paso__foto" aria-hidden="true"><img src="/assets/img/paso-6.webp?v=3" width="1200" height="1200" alt="" loading="lazy" decoding="async"></div>
+          <div class="paso__foto" aria-hidden="true"><img src="/assets/img/paso-6.webp?v=4" width="1200" height="1200" alt="" loading="lazy" decoding="async"></div>
           <div class="paso__texto">
             <span class="paso__eje">6</span>
             <h3>Seguimiento</h3>
@@ -312,8 +315,8 @@
     <div class="calco" aria-hidden="true" data-toma="frente"><div class="calco__riel"><div class="calco__hoja">
       <div class="calco__dibujo">
         <picture>
-          <source type="image/avif" srcset="/assets/img/plano-1100.avif?v=3 1100w, /assets/img/plano-1880.avif?v=3 1880w" sizes="(max-width: 1023px) 100vw, 56vw">
-          <img src="/assets/img/plano-1880.webp?v=3" srcset="/assets/img/plano-1100.webp?v=3 1100w, /assets/img/plano-1880.webp?v=3 1880w" sizes="(max-width: 1023px) 100vw, 56vw" width="1880" height="1682" alt="" loading="lazy" decoding="async">
+          <source type="image/avif" srcset="/assets/img/plano-1100.avif?v=4 1100w, /assets/img/plano-1880.avif?v=4 1880w" sizes="(max-width: 1023px) 100vw, 56vw">
+          <img src="/assets/img/plano-1880.webp?v=4" srcset="/assets/img/plano-1100.webp?v=4 1100w, /assets/img/plano-1880.webp?v=4 1880w" sizes="(max-width: 1023px) 100vw, 56vw" width="1880" height="1682" alt="" loading="lazy" decoding="async">
         </picture>
         <i class="luz luz--a"><b>A</b></i><i class="luz luz--b"><b>B</b></i><i class="luz luz--c"><b>C</b></i><i class="luz luz--d"><b>D</b></i><i class="luz luz--e"><b>E</b></i><i class="luz luz--f"><b>F</b></i>
       </div>
@@ -342,10 +345,10 @@
     <!-- ===== REQUISITOS ===== -->
     <section id="requisitos" class="papel requisitos">
       <picture class="requisitos__foto">
-        <source media="(max-width: 1023px)" type="image/avif" srcset="/assets/img/dinero-ancha-860.avif 860w, /assets/img/dinero-ancha.avif 1500w" sizes="100vw">
-        <source media="(max-width: 1023px)" srcset="/assets/img/dinero-ancha.webp">
-        <source type="image/avif" srcset="/assets/img/dinero-900.avif 900w, /assets/img/dinero.avif 1600w" sizes="52vw">
-        <img src="/assets/img/dinero.webp" width="1600" height="2000" alt="" loading="lazy" decoding="async">
+        <source media="(max-width: 1023px)" type="image/avif" srcset="/assets/img/dinero-ancha-860.avif?v=2 860w, /assets/img/dinero-ancha.avif?v=2 1500w" sizes="100vw">
+        <source media="(max-width: 1023px)" srcset="/assets/img/dinero-ancha.webp?v=2">
+        <source type="image/avif" srcset="/assets/img/dinero-900.avif?v=2 900w, /assets/img/dinero.avif?v=2 1600w" sizes="52vw">
+        <img src="/assets/img/dinero.webp?v=2" width="1600" height="2000" alt="" loading="lazy" decoding="async">
       </picture>
       <div class="requisitos__texto">
         <h2>Requisitos simples y transparentes</h2>
@@ -360,26 +363,31 @@
       </div>
     </section>
 
-    <!-- ===== CALCULADORA: el monto se escribe en el billete; la propiedad crece con él ===== -->
+    <!-- ===== CALCULADORA: se elige el valor de la propiedad y el destino; el monto se escribe en el billete ===== -->
     <section id="calculadora" class="calculadora" aria-labelledby="calculadora-titulo">
       <div class="calculadora__cuenta">
-        <h2 id="calculadora-titulo">¿Cuánto querés pedir?</h2>
-        <p class="calculadora__bajada">Prestamos hasta el 45% del valor de la propiedad. Elegí un monto y mirá cuánto tiene que valer la tuya.</p>
+        <h2 id="calculadora-titulo">Calculá cuánto podés pedir</h2>
+        <p class="calculadora__propiedad"><label for="c-propiedad">¿Cuánto vale tu propiedad?</label> <strong id="c-valor">USD 100.000</strong></p>
+        <input type="range" id="c-propiedad" min="0" max="76" step="1" value="16" aria-valuetext="USD 100.000. Podés pedir hasta USD 35.000" disabled><!-- sitio.js habilita los controles: sin él queda este ejemplo -->
+        <p class="calculadora__extremos" aria-hidden="true"><span>USD 20.000</span><span>USD 600.000</span></p>
+        <fieldset class="destino" disabled>
+          <legend>¿Para qué es el préstamo?</legend>
+          <label class="opcion"><input type="radio" name="destino" id="c-libre" value="35" checked><span class="casilla" aria-hidden="true"></span><span class="opcion__texto">Cualquier destino <span class="destino__tope">hasta 35%</span></span></label>
+          <label class="opcion"><input type="radio" name="destino" id="c-compra" value="45"><span class="casilla" aria-hidden="true"></span><span class="opcion__texto">Comprar otra propiedad <span class="destino__tope">hasta 45%</span></span></label>
+        </fieldset>
+        <p class="calculadora__hasta">Podés pedir hasta</p>
         <div class="billete">
-          <picture><source type="image/avif" srcset="/assets/img/billete.avif"><img src="/assets/img/billete.webp" width="1200" height="508" alt="" loading="lazy" decoding="async"></picture>
-          <output for="c-monto" id="c-pedido">USD 40.000</output>
+          <picture><source type="image/avif" srcset="/assets/img/billete.avif?v=2"><img src="/assets/img/billete.webp?v=2" width="1200" height="508" alt="" loading="lazy" decoding="async"></picture>
+          <output for="c-propiedad c-libre c-compra" id="c-pedido" aria-live="off">USD 35.000</output>
         </div>
-        <input type="range" id="c-monto" min="0" max="64" step="1" value="34" aria-label="Monto a pedir" aria-valuetext="USD 40.000" aria-describedby="c-resultado">
-        <p class="calculadora__extremos" aria-hidden="true"><span>USD 6.000</span><span>USD 200.000</span></p>
-        <p class="calculadora__resultado" id="c-resultado"><span>Valor mínimo de la propiedad</span> <strong id="c-valor">USD 88.900</strong></p>
+        <p class="calculadora__nota">El monto final depende de la tasación y de tu capacidad de repago.</p>
         <button type="button" class="boton boton--claro" data-wa="calculadora"><svg aria-hidden="true"><use href="#ico-wa"/></svg>Consultar por este monto</button>
-        <p class="calculadora__nota">Cálculo orientativo. El valor real de mercado lo determina la tasación.</p>
       </div>
       <div class="calculadora__dibujo" aria-hidden="true">
         <div class="obra">
-          <picture><source type="image/avif" srcset="/assets/img/plano-1100.avif?v=3"><img src="/assets/img/plano-1100.webp?v=3" width="1100" height="984" alt="" loading="lazy" decoding="async"></picture>
+          <picture><source type="image/avif" srcset="/assets/img/plano-1100.avif?v=4"><img src="/assets/img/plano-1100.webp?v=4" width="1100" height="984" alt="" loading="lazy" decoding="async"></picture>
           <i class="obra__nivel"></i><i class="obra__pila"></i>
-          <span class="obra__45">45%</span><i class="obra__cota"></i>
+          <span class="obra__45">35%</span><i class="obra__cota"></i>
         </div>
       </div>
     </section>
@@ -406,7 +414,7 @@
           </div>
           <div class="pregunta">
             <h3><button type="button" aria-expanded="false" aria-controls="respuesta-4" id="pregunta-4"><svg class="puerta" viewBox="0 0 44 44" aria-hidden="true"><path class="puerta__muro" d="M0 34h9v8H0zM35 34h9v8h-9z"/><path class="puerta__arco" d="M35 38A26 26 0 0 0 9 12"/><path class="puerta__hoja" d="M9 35.6h26v4.8H9z"/></svg><span>¿Cuánto puedo pedir en relación al valor de la propiedad?</span></button></h3>
-            <div class="respuesta" id="respuesta-4" role="region" aria-labelledby="pregunta-4" hidden><div><p>Financiamos hasta el 45% de la tasación de la propiedad.</p></div></div>
+            <div class="respuesta" id="respuesta-4" role="region" aria-labelledby="pregunta-4" hidden><div><p>Generalmente financiamos hasta el 35% de la tasación de la propiedad. Si el préstamo es para comprar otra propiedad, hasta el 45%.</p></div></div>
           </div>
           <div class="pregunta">
             <h3><button type="button" aria-expanded="false" aria-controls="respuesta-5" id="pregunta-5"><svg class="puerta" viewBox="0 0 44 44" aria-hidden="true"><path class="puerta__muro" d="M0 34h9v8H0zM35 34h9v8h-9z"/><path class="puerta__arco" d="M35 38A26 26 0 0 0 9 12"/><path class="puerta__hoja" d="M9 35.6h26v4.8H9z"/></svg><span>¿Se puede usar la propiedad de un familiar como garantía?</span></button></h3>
@@ -417,8 +425,8 @@
       <!-- el portal del edificio, parado sobre la línea de tierra: cuando se abre una pregunta, prende la luz (decorativo) -->
       <div class="portal" aria-hidden="true">
         <picture>
-          <source type="image/avif" srcset="/assets/img/portal-900.avif 900w, /assets/img/portal.avif 1770w" sizes="(max-width: 1023px) 80vw, 50vw">
-          <img src="/assets/img/portal.webp" width="1770" height="1455" alt="" loading="lazy" decoding="async">
+          <source type="image/avif" srcset="/assets/img/portal-900.avif?v=2 900w, /assets/img/portal.avif?v=2 1770w" sizes="(max-width: 1023px) 80vw, 50vw">
+          <img src="/assets/img/portal.webp?v=2" width="1770" height="1455" alt="" loading="lazy" decoding="async">
         </picture>
         <svg viewBox="0 0 1770 1455"><path d="M892 927a177 171 0 0 1 354 0zM625 819h68l-19 76h-38zM1443 819h71l-19 76h-39z"/></svg>
       </div>

@@ -13,8 +13,9 @@ const VERSION = '?v=3';                                                    // su
 const banco = new URLSearchParams(location.search).has('banco');            // para las fotos del taller: dibuja aunque no haya placa de video
 
 /* ------------------------------------------------ medidas del edificio (las mismas de taller/edificio.py) */
-/* el valor de la propiedad se mide hasta la crestería del techo; la cúpula sobresale, como en el código urbanístico */
-const C = 4.4, L = 18.84, ALTO = 29.4, TECHO = 22.4, NIVEL = 0.45 * TECHO, PISOS = [5.15, 9.72, 13.42, 16.9, 18.5, 21.75], EJES = [5.02, 8.32, 11.62, 14.92, 18.22];
+/* el valor de la propiedad se mide hasta la crestería del techo; la cúpula sobresale, como en el código urbanístico.
+   Se presta hasta el 35 %, y hasta el 45 % si es para comprar otra propiedad */
+const C = 4.4, L = 18.84, ALTO = 29.4, TECHO = 22.4, NIVEL = 0.35 * TECHO, NIVEL_OTRA = 0.45 * TECHO, PISOS = [5.15, 9.72, 13.42, 16.9, 18.5, 21.75], EJES = [5.02, 8.32, 11.62, 14.92, 18.22];
 const BLANCO = [4, 4, 11.4];
 const TODO = [[-7.75, -7.75, -1.55], [-7.75, 24.79, -1.55], [25.59, -7.75, -1.55], [-7.75, -7.75, -0.2], [4.36, 4.36, ALTO]];
 const REGLA = [-0.4, 25.05];                      // la regla de alturas, por fuera de la medianera vecina
@@ -69,10 +70,11 @@ function plano() {
     if (nz !== ALTO) linea([-0.1, L, nz], [h[0], h[1] + 0.35, nz], 2, t, t + 0.12, 0.7);
   }
   linea([4.36, 4.36, ALTO], [h[0], h[1] + 0.35, ALTO], 2, 0.8, 1, 0.7);
-  // 3 · el 45 %
+  // 3 · el 35 % y, más fina, la marca del 45 %
   linea([...h, 0], [...h, TECHO], 3, 0, 0.8, 0.8);
   linea([...h, 0], [...h, NIVEL], 3, 0, 1, 3.4);
   linea([-0.1, L, TECHO], [h[0], h[1] + 0.35, TECHO], 3, 0.7, 0.9, 0.8);
+  linea([-0.1, L, NIVEL_OTRA], [h[0], h[1] + 0.35, NIVEL_OTRA], 3, 0.6, 0.8, 0.8);
   linea([h[0], h[1] - 0.45, 0], [h[0], h[1] + 0.45, 0], 3, 0, 0.1, 1);
   // 4 · la maqueta apoyada sobre el catastro: las otras tres esquinas y el resto de la manzana, dibujados en la mesa
   const M = -1.53, R = 17.32, V = 2.9;
@@ -93,10 +95,13 @@ function plano() {
   return s;
 }
 /* rótulos: texto, dónde, grupo de líneas, cuándo aparece y cómo se apoya.
-   linea: acompaña la cota por abajo · alto: de pie, junto a la regla · muro: pintado en la medianera (metros por renglón) */
+   linea: acompaña la cota por abajo · alto: de pie, junto a la regla · lado: colgado de su marca, a la izquierda de la regla · muro: pintado en la medianera (metros por renglón) */
 const ROTULOS = [
   ['Frente', [-4.7, 11.6, 0], 1, 0.4, 'linea', [0, -1, 0]], ['Frente', [11.6, -4.7, 0], 1, 0.4, 'linea', [1, 0, 0]], ['Ochava', [-1.12, -1.12, 0], 1, 0.75, 'linea', [0.7, -0.7, 0]],
-  ['Altura', [...REGLA, 13], 2, 0.6, 'alto'], ['45%', [0.1, 23.9, NIVEL + 3.25], 3, 0.6, 'muro', 3.1], ['Valor de la propiedad', [...REGLA, (NIVEL + TECHO) / 2], 3, 0.8, 'alto'],
+  ['Altura', [...REGLA, 13], 2, 0.6, 'alto'], ['35%', [0.1, 23.75, NIVEL + 2.45], 3, 0.6, 'muro', 2.65],
+  // donde no hay lugar al lado de la regla, solo la cifra sobre la medianera: el resto lo dice el texto del paso
+  ['45% para\ncomprar otra\npropiedad', [REGLA[0], REGLA[1] + 0.35, NIVEL_OTRA], 3, 0.8, 'lado'], ['45%', [0.1, 23.75, NIVEL_OTRA + 1.95], 3, 0.8, 'muro es-chico', 1.8],
+  ['Valor de la propiedad', [...REGLA, (NIVEL_OTRA + TECHO) / 2 + 0.4], 3, 0.8, 'alto'],
 ];
 
 /* ------------------------------------------------ utilidades */
@@ -131,7 +136,7 @@ const borde = uno('.escena-borde'), velo = uno('.escena__velo');
 const datos = uno('.portada__datos'), riel = uno('.pasos__riel'), fijo = uno('.pasos__fijo'), titulo = uno('.pasos__titulo'), pasos = [...document.querySelectorAll('.paso')], ULTIMO = pasos.length - 1;
 const sonda = document.createElement('div');
 let W = 0, H = 0, puntos = [], tapado = [], v = null, alCambiar = () => {};
-let paradas = [], secciones = [], T = 1, hoja = 0, lamina = 0, notas = 0, final = 0;   // dónde descansa cada paso, cuánto hay entre uno y otro, y dónde empiezan la hoja, la lámina, las ventajas y el cierre
+let paradas = [], secciones = [], T = 1, hoja = 0, lamina = 0, notas = 0, final = 0, lectura = 0, leidos = 0;   // dónde descansa cada paso, cuánto hay entre uno y otro, y dónde empiezan la hoja, la lámina, las ventajas y el cierre; lectura y leidos, los datos de la portada
 
 function medir() {
   const chico = angosto.matches, y = scrollY;
@@ -143,6 +148,8 @@ function medir() {
   const poner = (id, desde, hasta, cam, corte = 0) => puntos.push({ id, desde, hasta: Math.max(desde, hasta), cam, corte });
   const f = caja(uno('.portada__marco img')), k = f.w / FOTO.lado, r0 = caja(riel);
   hoja = caja(uno('#consultar')).y; lamina = caja(uno('.calco')).y; notas = caja(uno('#beneficios')).y; final = caja(uno('.cierre')).y;
+  // los datos de la portada: dónde se leen enteros en el teléfono, y desde dónde la mitad ya pasó por debajo de la barra
+  { const d = caja(datos); lectura = chico ? d.y - barra : 0; leidos = d.y + d.h / 2 - barra; }
   T = (r0.h - fijo.offsetHeight) / (ULTIMO + 1); paradas = pasos.map((_, i) => r0.y + i * T);
   const inicio = caja(uno('.pasos')).y - barra + 6;
   topes = angosto.matches || acostado.matches ? [inicio, ...paradas, notas] : [...paradas, notas];
@@ -195,7 +202,6 @@ function acomodar(y) {
     const d = (y - paradas[i]) / T, q = i ? d : Math.max(0, d), o = i === ULTIMO && d > 0 ? sale : 1 - suave(tope((Math.abs(q) - 0.12) / 0.3));
     estilo('paso' + i, o <= 0 ? '0' : `${o.toFixed(3)} ${(-q * alto).toFixed(1)}`, (x) => { const [op, dy] = x.split(' '); e.style.opacity = op; e.style.transform = dy && +dy ? `translateY(${dy}px)` : 'none'; });
   });
-  estilo('datos', chico || acostado.matches ? 1 : +(1 - suave(tope((y / H - 0.1) / 0.16))).toFixed(3), (x) => { datos.style.opacity = x; });   // se va antes de pasar por delante del edificio
   estilo('n', n, (x) => {
     pasos.forEach((e, i) => { e.classList.toggle('activo', i === x); i === x ? escalones[i].setAttribute('aria-current', 'step') : escalones[i].removeAttribute('aria-current'); });
     if (x) for (const i of document.querySelectorAll(x < 3 ? '.calco img' : '.papeles img')) i.loading = 'eager';      // el alzado en tinta ya tiene que estar cuando la maqueta le deja el lugar
@@ -295,7 +301,7 @@ function asistir() {
     if (!dedo && scrollY === y) lugar = y;
     if (viaje || dedo || !vivo || suelto || scrollY !== y) return;                         // si todavía se mueve (un enlace, una máquina lenta), se espera
     const k = topes.findIndex((t) => t > y);
-    if (!k) { if (sentido > 0 && topes[0] - y > 1 && topes[0] - y < H * 0.3) viajar(topes[0]); return; }
+    if (!k) { if (sentido > 0 && topes[0] - y > 1 && y > Math.max(topes[0] - H * 0.3, leidos)) viajar(topes[0]); return; }      // mientras se puedan leer los datos, no se los lleva
     if (k < 0) return arrimar(y);
     const a = topes[k - 1], b = topes[k], poco = Math.min(40, (b - a) * 0.12);            // con moverse un poquito alcanza para pasar
     if (y - a > 1.5 && b - y > 1.5) viajar(sentido > 0 ? (y - a > poco ? b : a) : b - y > poco ? a : b);
@@ -309,8 +315,8 @@ function asistir() {
     if (y !== ref) { sentido = y > ref ? 1 : -1; veloz = dt > 0 && dt < 100 ? (veloz + (y - ref) / dt) / 2 : 0; ref = y; cuando = e.timeStamp; }
     if (dedo) envion = true;
     if (viaje) return;
-    // un envión del dedo que viene del formulario no se saltea los pasos: frena en el comienzo
-    if (envion && tactil && !dedo && !suelto && vivo && veloz > 0.7 && antes < topes[0] && y > topes[0] - H * 0.7) { viajar(y < topes[0] - 60 ? topes[0] : paradas[0], veloz); raiz.classList.add('frenando'); return; }
+    // un envión del dedo que viene del formulario no se saltea los datos ni los pasos: frena en el comienzo
+    if (envion && tactil && !dedo && !suelto && vivo && veloz > 0.7 && antes < topes[0] && y > (lectura ? lectura - H * 0.2 : Math.max(topes[0] - H * 0.7, leidos))) { viajar([lectura, topes[0]].find((t) => y < t - 60) || paradas[0], veloz); raiz.classList.add('frenando'); return; }
     quieta();
   }, { passive: true });
 }
@@ -355,6 +361,7 @@ async function empezar() {
     const [x, y] = v.proyectar(p), f = (n) => n.toFixed(4), va = (q) => { const [a, b] = v.proyectar(p.map((c, i) => c + q[i])); return [a - x, b - y]; };
     if (modo === 'linea') { const [a, b] = va(dato); return `matrix(1,${f(b / a)},0,1,${x.toFixed(1)},${y.toFixed(1)}) translate(-50%,8px)`; }
     if (modo === 'alto') return `translate(${x.toFixed(1)}px,${y.toFixed(1)}px) rotate(-90deg) translate(-50%,-150%)`;
+    if (modo === 'lado') return `translate(${x.toFixed(1)}px,${y.toFixed(1)}px) translate(-100%,-11px)`;
     const u = va([0, -1, 0]), w = va([0, 0, -1]), k = dato / 100;
     return `matrix(${f(u[0] * k)},${f(u[1] * k)},${f(w[0] * k)},${f(w[1] * k)},${x.toFixed(1)},${y.toFixed(1)})`;
   };
@@ -370,6 +377,8 @@ async function empezar() {
   const alLlegar = [lista('ochava2')[0], p3[6], pb[6]];
   const porRespuesta = [[pb[0], pb[3], p1[0]], [...lista('puerta'), ...lista('ochava1')], [p2[1], p1[5], bu[6]], [...lista('ochava3'), p3[1]], [...lista('tambor'), ...lista('tambor_fondo'), ...alto]];
   const entrada = [...lista('puerta'), ...lista('ochava1')];
+  const contestan = new Set(porRespuesta.flat()), vecinas = [...p1, ...p2, ...p3, ...bu, ...lista('ochava2')].filter((id) => !contestan.has(id));   // las que prende el formulario no se tocan
+  const cupula = [...lista('tambor'), ...lista('tambor_fondo'), ...alto], televisores = [bu[1], bu[5], p3[2]];
   let respuestas = [], llegadas = 0;
   const prendidas = new Float32Array(64), destino = new Float32Array(64);
   function ventanas(t, avance) {
@@ -445,10 +454,16 @@ async function empezar() {
     return a;
   };
   /* ---- vida: la gente camina, las persianas suben y bajan, los postigos se mueven y corre un poco de viento.
-     Es el único movimiento que no pide nadie: va a 30 cuadros, se detiene si la maqueta no se ve y también a los dos minutos sin tocar la página */
-  const RITMO = 31, azar = (a, b) => { const x = Math.sin(a * 127.1 + b * 311.7) * 43758.5453; return x - Math.floor(x); };
-  let reloj = 0, viva = !banco || new URLSearchParams(location.search).get('banco') === 'vivo', fina = !modesto && !tactil, medidos = 0, tardo = 0, tocada = 0;
-  const vive = (ahora) => viva && !document.hidden && ahora - tocada < 120000;
+     Es el único movimiento que no pide nadie y nunca se corta mientras la maqueta esté a la vista: si el equipo no llega a los 30 cuadros,
+     o si nadie toca la página en un rato, baja la marcha. Sólo para con la pestaña oculta, fuera de la vista o si se pidió menos movimiento */
+  const MARCHAS = [31, 31, 50, 83];                     // milisegundos por cuadro: con todo el detalle, con menos, a 20 y a 12 por segundo
+  const azar = (a, b) => { const x = Math.sin(a * 127.1 + b * 311.7) * 43758.5453; return x - Math.floor(x); };
+  let reloj = 0, viva = !banco || new URLSearchParams(location.search).get('banco') === 'vivo', medidos = 0, tardo = 0, tocada = 0, bien = 0, paciencia = 12, pulso = 0;
+  const primera = modesto || tactil ? 1 : 0; let marcha = primera;
+  const vive = () => viva && !document.hidden, ritmo = (ahora) => Math.max(MARCHAS[marcha], ahora - tocada > 360000 ? 83 : ahora - tocada > 120000 ? 50 : 0);
+  const nitidez = () => (marcha > 1 ? Math.max(1, escala * 0.8) : escala);
+  // las rachas cruzan la cuadra de izquierda a derecha, a unos 6 metros por segundo: cuánto sopla en cada lugar, de 0 a 1
+  const racha = (x, y) => { const t = reloj - (x - y) * 0.11; return (0.5 + 0.5 * Math.sin(t * 0.83 + 1.3 * Math.sin(t * 0.29))) ** 1.4; };
   // cada persiana decide cada tanto a qué altura quedarse, y va despacio
   const ciclo = (i, cada) => { const t = reloj / cada + azar(i, 1), k = Math.floor(t), d = (n) => (n < 1 ? 0 : tope(azar(i, n + 2) * 1.5 - 0.25)); return mezclar(d(k), d(k + 1), suave(tope(((t - k) * cada) / 3.2))); };
   function andar({ ruta: [ad, at], paso }) {
@@ -460,19 +475,33 @@ async function empezar() {
     return [vuelve ? ad - s : s - at, g];
   }
   function animar() {
-    const { a, b, gente, viento } = v.vida, brisa = suave(tope(reloj / 4));
+    const { a, b, gente, viento, arbol } = v.vida, brisa = suave(tope(reloj / 4)), lejos = tope(1.5 - est.cam.px / 50, 0.7, 1.35);   // de lejos hace falta más viento para que se note
     viento[0] = reloj; viento[1] = brisa;
+    v.info.arboles.forEach(([x, y], i) => {
+      const k = 4 * (i + 1), r = racha(x, y), f = 6.28 * azar(i, 3), w = 1.9 + 0.35 * azar(i, 4), fuerza = brisa * lejos;
+      const va = fuerza * (0.34 * r + (0.1 + 0.16 * r) * (Math.sin(reloj * w + f) + 0.35 * Math.sin(reloj * w * 1.63 + 2 * f))), cruza = fuerza * (0.05 + 0.08 * r) * Math.sin(reloj * w * 0.77 + 3 * f);
+      arbol[k] = 0.707 * (va + cruza); arbol[k + 1] = 0.707 * (cruza - va); arbol[k + 2] = fuerza * (0.4 + 0.6 * r); arbol[k + 3] = f;
+    });
+    // los vecinos: cada tanto se enciende una ventana o se apaga otra. Por encima del corte del paso 4 queda todo a oscuras
+    for (const id of vecinas) {
+      const cada = 42 + 30 * azar(id, 7), t = reloj / cada + azar(id, 8), n = Math.floor(t), s = (t - n) * cada, o = v.on[id];
+      v.on[id] = o + (1 - 2 * o) * brisa * suave(tope(s / 0.6)) * (1 - suave(tope((s - 7 - 9 * azar(id, n + 9)) / 0.6))) * (altura[id] > est.nivel ? 1 - est.linea : 1);
+    }
+    // de noche, arriba, donde no llegan los árboles ni la gente: la linterna de la cúpula respira y en algún ambiente hay un televisor
+    for (const id of cupula) v.on[id] *= 1 - 0.2 * brisa * (1 + Math.sin(reloj * 1.3));
+    for (const id of televisores) v.on[id] *= 1 - 0.22 * brisa * (1 + Math.sin(reloj * 2.9 + id) * Math.sin(reloj * 1.7 + 2 * id));
     let n = 0, hojas = 0;
     v.info.grupos.forEach((q, i) => {
       if (!q) return;
       const k = i * 4;
       b[k + 3] = 1;
-      if (q.t === 'persiana') a[k + 2] = q.alto * 0.8 * ciclo(i, 11 + 7 * azar(i, 0));
-      else if (q.t === 'hoja') { const par = 100 + (hojas++ >> 1); b[k] = q.x; b[k + 1] = q.y; a[k + 3] = q.a * (0.85 * ciclo(par, 13 + 8 * azar(par, 0)) + brisa * (0.05 + 0.05 * Math.sin(reloj * 0.9 + i * 1.7))); }
+      if (q.t === 'persiana') a[k + 2] = q.alto * 0.8 * ciclo(i, 8 + 5 * azar(i, 0));
+      else if (q.t === 'hoja') { const par = 100 + (hojas++ >> 1); b[k] = q.x; b[k + 1] = q.y; a[k + 3] = q.a * (0.85 * ciclo(par, 9 + 6 * azar(par, 0)) + brisa * (0.04 + 0.12 * racha(q.x, q.y)) * (1 + Math.sin(reloj * 1.5 + i * 1.7))); }
       else {
-        const [s, g] = andar(q), x = s * q.mira * Math.cos(q.a), y = s * q.mira * Math.sin(q.a), f = (s / 0.62) * Math.PI;
-        a[k] = x; a[k + 1] = y; a[k + 2] = 0.03 * Math.abs(Math.sin(f)); a[k + 3] = g;
-        b[k] = q.x; b[k + 1] = q.y; b[k + 2] = q.a; if (q.paso) b[k + 3] = 0.25 + 0.75 * Math.abs(Math.cos(f));
+        // el que estaba parado en la senda ahora cruza: de la vereda al borde de la maqueta y vuelta
+        const [s, g] = andar(q.ruta[1] ? q : { ruta: [3.6, 2.1] }), x = s * q.mira * Math.cos(q.a), y = s * q.mira * Math.sin(q.a), f = (s / 0.62) * Math.PI;
+        a[k] = x; a[k + 1] = y; a[k + 2] = 0.03 * Math.abs(Math.sin(f)) - 0.17 * suave(tope((-2.72 - q.y - y) / 0.3)); a[k + 3] = g;
+        b[k] = q.x; b[k + 1] = q.y; b[k + 2] = q.a; b[k + 3] = q.paso ? 0.25 + 0.75 * Math.abs(Math.cos(f)) : 1 + (q.alto < 1 ? 0.2 : 0.9) * Math.abs(Math.sin(f));
         gente.set([q.x + x, q.y + y, q.alto], n++ * 3);
       }
     });
@@ -480,11 +509,17 @@ async function empezar() {
 
   function cuadro(ahora) {
     pedido = 0;
-    if (calma && ult && ahora - ult < RITMO - 6) { pedido = requestAnimationFrame(cuadro); return; }
+    const cada = ritmo(ahora);
+    if (cada !== pulso) { pulso = cada; medidos = tardo = 0; }
+    if (calma && ult && ahora - ult < cada - 6) { pedido = requestAnimationFrame(cuadro); return; }
     if (calma && ult && ahora - ult < 1000) {
-      // si no llega a los 30 cuadros, primero dibuja con menos detalle; si ni así, la maqueta queda quieta
+      // si no llega, baja la marcha; si después anda holgada un buen rato, prueba con la anterior, cada vez con más paciencia
       tardo += ahora - ult;
-      if (++medidos >= 40) { if (tardo / medidos > 46) { if (fina) fina = false; else viva = false; } medidos = tardo = 0; }
+      if (++medidos >= 40) {
+        if (tardo / medidos > cada * 1.48) { if (marcha < 3) { marcha++; paciencia *= 2; } bien = 0; }
+        else if (marcha > primera && ++bien >= paciencia) { marcha--; bien = 0; }
+        medidos = tardo = 0;
+      }
     }
     const dt = ult ? Math.min(0.06, (ahora - ult) / 1000) : 0.016;
     const ms = ult ? ahora - ult : 0;
@@ -497,7 +532,7 @@ async function empezar() {
       cuadros = suma = 0;
     }
     ult = ahora; mov = 0;
-    if (vive(ahora)) reloj += dt;
+    if (vive()) reloj += Math.min(0.12, ms / 1000 || 0.016);
     const k = 1 - Math.exp(-dt * 7.5), kl = 1 - Math.exp(-dt * 5), ks = 1 - Math.exp(-dt * 3);
     for (const c in meta.cam) est.cam[c] = ir(est.cam[c], meta.cam[c], k);
     est.foco = ir(est.foco, meta.foco, k); est.par = ir(est.par, meta.par, k); est.lineas = ir(est.lineas, meta.lineas, 1 - Math.exp(-dt * 2.2));
@@ -507,9 +542,9 @@ async function empezar() {
     if (meta.toma === 'noche' && noche < 1) { noche = Math.min(1, noche + dt / CUOTAS); ventanas('noche', noche); mov = 1; }
     puntero.ax = ir(puntero.ax, puntero.x, ks); puntero.ay = ir(puntero.ay, puntero.y, ks);
     for (let i = 0; i < 64; i++) { const d = destino[i] - prendidas[i]; if (d) { mov = Math.max(mov, Math.abs(d)); prendidas[i] = Math.abs(d) < 0.004 ? destino[i] : prendidas[i] + d * (1 - Math.exp(-dt * 6)); } }
-    if (!dibujar(calma && fina ? Q.fin : escala, calma && fina)) return;
+    if (!dibujar(calma && !marcha ? Q.fin : nitidez(), calma && !marcha)) return;
     if (mov > 0.004) { calma = false; pedido = requestAnimationFrame(cuadro); }
-    else if (vive(ahora)) { calma = true; pedido = requestAnimationFrame(cuadro); }
+    else if (vive()) { calma = true; pedido = requestAnimationFrame(cuadro); }
     else { ult = 0; calma = false; clearTimeout(reposo); reposo = setTimeout(() => { if (!pedido && !document.hidden) dibujar(Q.fin); }, 60); }
   }
   const saltar = () => { est = copia(meta); prendidas.set(destino); };
@@ -534,7 +569,7 @@ async function empezar() {
   alLlegar.forEach((_, i) => setTimeout(() => { llegadas = i + 1; pedir(); }, 1400 + i * 1500));
 
   if (banco) window.HBA = {
-    get v() { return v; }, vivir(t) { reloj = t; if (est) dibujar(Q.fin); }, get reloj() { return reloj; }, get viva() { return viva; }, get escala() { return escala; }, TOMAS, encuadrar, get est() { return est; }, get puntos() { return puntos; }, get paradas() { return paradas; }, get secciones() { return secciones; }, irAlPaso, set suelto(x) { suelto = x; },
+    get v() { return v; }, vivir(t) { reloj = t; if (est) dibujar(Q.fin); }, get reloj() { return reloj; }, get viva() { return viva; }, get escala() { return escala; }, get marcha() { return marcha; }, TOMAS, encuadrar, get est() { return est; }, get puntos() { return puntos; }, get paradas() { return paradas; }, get secciones() { return secciones; }, irAlPaso, set suelto(x) { suelto = x; },
     ir(y) { scrollTo({ top: y, behavior: 'instant' }); meta = objetivo(y); if (meta.toma === 'noche') ventanas('noche', (noche = 1)); saltar(); acomodar(y); dibujar(Q.fin); },
     foto(id, w, h, cam, esc = 2, avance = 1) { W = w; H = h; canvas.width = w; canvas.height = h; const T = TOMAS[id]; ventanas(id, avance); prendidas.set(destino); est = { ...copia(T.luz), cam: cam.w ? encuadrar({ ...T, ...cam }, cam) : camara({ ...T, ...cam }, cam.px, cam.cx, cam.cy), foco: T.foco, par: 0, corte: 0, lineas: T.lineas || SIN }; dibujar(esc); return canvas.toDataURL('image/png'); },
   };
@@ -565,7 +600,7 @@ if (escena && raiz.classList.contains('va-3d')) {
     for (const x of lejos) x.style.visibility = 'hidden';
     requestAnimationFrame(() => requestAnimationFrame(() => { for (const x of lejos) x.style.visibility = ''; }));
     raiz.classList.remove('va-3d', 'con-3d');
-    for (const x of [escena, borde, titulo, datos, ...pasos]) x.removeAttribute('style');
+    for (const x of [escena, borde, titulo, ...pasos]) x.removeAttribute('style');
     if (leido && scrollY > 0) scrollBy({ top: leido.getBoundingClientRect().top - y, behavior: 'instant' });
   };
   const arrancar = () => empezar().catch(rendirse);
