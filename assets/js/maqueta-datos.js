@@ -70,6 +70,13 @@ function escama(i, s) {
   return [A, B];
 }
 
+/* los toldos salieron de la luz sin grupo propio: se los reconoce por su lugar. Llevan el 32, el primero libre después de los de exportar.py */
+const TOLDOS = [[1, 8.9, 11], [0, 5.6, 7.7], [0, 15.5, 17.6]];
+function toldo(m, x, y, z) {
+  if ((m !== 19 && m !== 3) || z < 1130 || z > 1520) return false;
+  return TOLDOS.some(([deY, a, b]) => { const largo = (deY ? y : x) * 0.002, sale = (deY ? x : y) * -0.002; return sale > 0.03 && sale < 1.2 && largo > a - 0.08 && largo < b + 0.08; });
+}
+
 const PUNTAS = [[-1, -0.7], [0.8, -1], [1, 0.7], [-0.7, 1]];
 
 self.onmessage = async (ev) => {
@@ -87,7 +94,11 @@ self.onmessage = async (ev) => {
         const h = i * 8, k = i * 16;
         i16[h] = x[i]; i16[h + 1] = y[i]; i16[h + 2] = z[i];
         u8[k + 8] = s[i]; u8[k + 9] = a[i]; u8[k + 10] = w[i]; i8[k + 11] = t[i];
-        u8[k + 12] = m[i]; u8[k + 13] = b[i]; u8[k + 14] = g[i];
+        u8[k + 12] = m[i]; u8[k + 13] = b[i]; u8[k + 14] = g[i] || (toldo(m[i], x[i], y[i], z[i]) ? 32 : 0);
+        // qué lo mueve el viento: 1 a 6, la madera de cada árbol; 7, las cortinas
+        let n = m[i] === 11 ? 7 : 0;
+        if (m[i] === 13) { let d = 1e9; cab.arboles.forEach(([tx, ty], j) => { const e = (x[i] - tx * 500) ** 2 + (y[i] - ty * 500) ** 2; if (e < d) { d = e; n = j + 1; } }); }
+        u8[k + 15] = n;
       }
     }
 
@@ -103,7 +114,7 @@ self.onmessage = async (ev) => {
         u8[k + 6] = m[i]; u8[k + 7] = b[i];
         u16[h + 4] = u[i]; u16[h + 5] = v[i];
         i16[h + 6] = q[i]; i16[h + 7] = r[i];
-        i8[k + 16] = t[i]; u8[k + 17] = g[i];
+        i8[k + 16] = t[i]; u8[k + 17] = g[i] || (toldo(m[i], x[i], y[i], z[i]) ? 32 : 0);
       }
     }
 
@@ -131,6 +142,7 @@ self.onmessage = async (ev) => {
             i16[h] = x * cg - y * sg + tx * E;
             i16[h + 1] = x * sg + y * cg + ty * E;
             i16[h + 2] = z;
+            u8[k + 6] = arbol + 1;
             for (let c = 0; c < 3; c++) { u8[k + 8 + c] = l[c][i]; u8[k + 12 + c] = l[c + 3][i]; }
             u8[k + 11] = (i * 37) & 255;
           }
@@ -156,7 +168,7 @@ self.onmessage = async (ev) => {
 
     const Vi = p.Vi[0], Li = p.Li[0], Gi = p.Gi[0];
     self.postMessage(
-      { info: { sol: cab.sol, grupos: cab.grupos, esc: cab.esc, k: cab.k, vanos: cab.vanos, puerta: cab.puerta, farol: cab.farol, altura: cab.altura, colores: cab.colores }, V, Vi, L, Li, H, Hi, G, Gi },
+      { info: { sol: cab.sol, grupos: cab.grupos, arboles: cab.arboles, esc: cab.esc, k: cab.k, vanos: cab.vanos, puerta: cab.puerta, farol: cab.farol, altura: cab.altura, colores: cab.colores }, V, Vi, L, Li, H, Hi, G, Gi },
       [V, Vi.buffer, L, Li.buffer, H, Hi.buffer, G, Gi.buffer]
     );
   } catch (e) {
