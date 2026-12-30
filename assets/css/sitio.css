@@ -96,8 +96,8 @@ p a:active, nav a:active, .pregunta button:active { opacity: .6; }
 .barra__in { display: flex; align-items: center; gap: clamp(18px, 2.4vw, 40px); height: var(--barra); padding-inline: var(--margen); }
 .barra.es-papel { color: var(--tinta); } .barra.es-papel::before { background: var(--papel-capa); opacity: 1; }
 .marca { display: inline-flex; align-items: center; gap: 12px; text-decoration: none; color: inherit; margin-right: auto; }
-.marca__sello { width: 50px; height: 38px; background: var(--salvia); border-radius: 9px; display: grid; place-items: center; flex: none; }
-.marca__sello svg { width: 34px; height: 24px; }
+.marca__sello { width: 50px; aspect-ratio: 1; border-radius: 50%; overflow: hidden; display: grid; place-items: center; flex: none; }
+.marca__sello img { display: block; width: 100%; height: 100%; }
 .marca__nombre { font-family: var(--titulo); font-size: 1.5rem; line-height: 1; white-space: nowrap; }
 .marca__donde { display: none; }
 .menu { display: flex; gap: clamp(16px, 2vw, 34px); }
@@ -441,7 +441,7 @@ html:not(.va-3d) .cierre[data-toma]::before { content: ""; position: absolute; z
 
 /* ============================================================ computadora angosta */
 @media (min-width: 1024px) and (max-width: 1279px) {
-  .barra__in { gap: 16px; } .marca { gap: 9px; } .marca__nombre { font-size: 1.28rem; } .marca__sello { width: 44px; height: 34px; border-radius: 8px; }
+  .barra__in { gap: 16px; } .marca { gap: 9px; } .marca__nombre { font-size: 1.28rem; } .marca__sello { width: 44px; }
   .menu { gap: 15px; } .menu a { font-size: .9rem; } .barra .boton { font-size: .88rem; padding-inline: .85em; } .barra__acciones { gap: 7px; }
   .portada { grid-template-columns: minmax(240px, 25vw) minmax(0, 1fr) minmax(376px, 34vw); }
   .portada__bajada { font-size: 1.02rem; max-width: 15.5em; }
@@ -462,7 +462,7 @@ html:not(.va-3d) .cierre[data-toma]::before { content: ""; position: absolute; z
 /* pantallas grandes: todo crece un poco */
 @media (min-width: 1680px) and (min-height: 860px) {
   :root { font-size: clamp(112.5%, min(.98vw, 1.74vh), 200%); --margen: clamp(57px, 3.4vw, 130px); --barra: max(68px, 3.5rem); }
-  .marca { gap: .7rem; } .marca__sello { width: 2.75rem; height: 2.1rem; border-radius: .5rem; } .marca__sello svg { width: 1.87rem; height: 1.32rem; } .barra .boton { min-height: 2.35rem; }
+  .marca { gap: .7rem; } .marca__sello { width: 2.75rem; } .barra .boton { min-height: 2.35rem; }
   .cotas span:not(.es-cifra) { font-size: .92rem; }
   .portada { grid-template-columns: minmax(290px, 27.5vw) minmax(0, 1fr) clamp(27.7rem, 28vw, 34rem); }
   .portada__datos { margin-right: max(62px, 3.3rem); }
@@ -490,7 +490,7 @@ html:not(.va-3d) .cierre[data-toma]::before { content: ""; position: absolute; z
   @supports (height: 1svh) { :root { --banda: min(max(58svh, 100svh - 306px), 100svh - var(--texto-paso)); } }
   .menu, .barra__acciones { display: none; }
   .barra__in { gap: 10px; }
-  .marca { position: relative; gap: 11px; min-height: 46px; } .marca__sello { width: 42px; height: 33px; border-radius: 8px; } .marca__sello svg { width: 29px; height: 20px; } .marca__nombre { font-size: 1.38rem; }
+  .marca { position: relative; gap: 11px; min-height: 46px; } .marca__sello { width: 42px; } .marca__nombre { font-size: 1.38rem; }
   /* debajo del nombre, la sección que se está leyendo */
   .marca__donde { display: block; position: absolute; left: 53px; bottom: 3px; font-size: .82rem; line-height: 1.15; white-space: nowrap; opacity: 0; }
   .marca__nombre { transition: translate .25s var(--sale); } .marca__donde { transition: opacity .2s; }
